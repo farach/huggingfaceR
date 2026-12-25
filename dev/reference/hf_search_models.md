@@ -17,7 +17,12 @@ hf_search_models(
   direction = "desc",
   limit = 30,
   token = NULL,
-  inference_provider = NULL
+  inference_provider = NULL,
+  gated = NULL,
+  apps = NULL,
+  trained_dataset = NULL,
+  num_parameters = NULL,
+  expand = NULL
 )
 ```
 
@@ -49,8 +54,8 @@ hf_search_models(
 
 - sort:
 
-  Character string. Sort by field: "downloads", "likes", "created",
-  "updated". Default: "downloads".
+  Sort by "downloads", "likes", "created", "updated" or
+  "trending_score". Default: "downloads".
 
 - direction:
 
@@ -70,6 +75,28 @@ hf_search_models(
   Providers (e.g., `"groq"` or `c("together", "fireworks-ai")`). Use
   `"all"` for models served by any provider. See \[hf_list_providers()\]
   for provider names.
+
+- gated:
+
+  Optional logical. Filter to gated or ungated repositories.
+
+- apps:
+
+  Vector of compatible apps, for example \`c("ollama", "vllm")\`.
+
+- trained_dataset:
+
+  Dataset IDs used in training.
+
+- num_parameters:
+
+  Parameter range in Hub syntax, e.g. \`"min:1B,max:8B"\`.
+
+- expand:
+
+  Optional vector of Hub fields such as \`"trendingScore"\` or
+  \`"inferenceProviderMapping"\`. Returns the selected API fields with
+  their native names and \`id\` instead of the standard summary columns.
 
 ## Value
 

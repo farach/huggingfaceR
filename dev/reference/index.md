@@ -8,6 +8,8 @@ Set up and verify your Hugging Face API token.
   : Set Hugging Face API Token
 - [`hf_whoami()`](https://farach.github.io/huggingfaceR/dev/reference/hf_whoami.md)
   : Get Current Hugging Face User Information
+- [`hf_get_credits()`](https://farach.github.io/huggingfaceR/dev/reference/hf_get_credits.md)
+  : Inspect Hugging Face Credits
 
 ## Text Classification
 
@@ -17,6 +19,8 @@ Classify text using pre-trained models or custom label sets.
   : Text Classification
 - [`hf_classify_zero_shot()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_zero_shot.md)
   : Zero-Shot Classification
+- [`hf_decide()`](https://farach.github.io/huggingfaceR/dev/reference/hf_decide.md)
+  : Ask a Decision Model for Probabilities
 
 ## Text Tasks
 
@@ -97,6 +101,9 @@ Interact with open-source language models, tools, streaming, and vision.
 
 - [`hf_chat()`](https://farach.github.io/huggingfaceR/dev/reference/hf_chat.md)
   : LLM Chat Interface
+- [`hf_responses()`](https://farach.github.io/huggingfaceR/dev/reference/hf_responses.md)
+  [`hf_messages()`](https://farach.github.io/huggingfaceR/dev/reference/hf_responses.md)
+  : Call the Responses or Messages API
 - [`hf_tool()`](https://farach.github.io/huggingfaceR/dev/reference/hf_tool.md)
   : Define a Chat Tool
 - [`hf_run_tools()`](https://farach.github.io/huggingfaceR/dev/reference/hf_run_tools.md)
@@ -136,6 +143,14 @@ Transcribe audio, generate images, and analyze image collections.
   : Transcribe Audio
 - [`hf_text_to_image()`](https://farach.github.io/huggingfaceR/dev/reference/hf_text_to_image.md)
   : Generate an Image from Text
+- [`hf_text_to_video()`](https://farach.github.io/huggingfaceR/dev/reference/hf_text_to_video.md)
+  : Generate Video with Fal AI via the Hugging Face Router
+- [`hf_image_to_image()`](https://farach.github.io/huggingfaceR/dev/reference/hf_image_to_image.md)
+  : Edit an Image with Fal AI via the Hugging Face Router
+- [`hf_segment_image()`](https://farach.github.io/huggingfaceR/dev/reference/hf_segment_image.md)
+  : Segment an Image
+- [`hf_classify_audio()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_audio.md)
+  : Classify Audio with a Compatible Inference Endpoint
 - [`hf_text_to_speech()`](https://farach.github.io/huggingfaceR/dev/reference/hf_text_to_speech.md)
   : Convert Text to Speech
 - [`hf_classify_image()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_image.md)
@@ -164,6 +179,8 @@ repositories.
   : Check Inference API Availability
 - [`hf_list_providers()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_providers.md)
   : List Inference Providers for a Model
+- [`hf_router_models()`](https://farach.github.io/huggingfaceR/dev/reference/hf_router_models.md)
+  : Browse Chat Models and Compare Providers
 - [`hf_clear_provider_cache()`](https://farach.github.io/huggingfaceR/dev/reference/hf_clear_provider_cache.md)
   : Clear the Cached Inference Provider Mappings
 - [`hf_list_repo_files()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_repo_files.md)
@@ -199,6 +216,11 @@ Load, search, filter, and summarize dataset splits from the Hub.
   : Get Column Statistics for a Dataset Split
 - [`hf_dataset_validity()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_validity.md)
   : Check Which Dataset Viewer Features Work for a Dataset
+- [`hf_dataset_size()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_size.md)
+  [`hf_dataset_splits()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_size.md)
+  [`hf_dataset_parquet()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_size.md)
+  [`hf_dataset_croissant()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_size.md)
+  : Inspect a Dataset Before Downloading It
 
 ## Tidymodels
 

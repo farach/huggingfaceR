@@ -162,6 +162,48 @@ hf_search_datasets(task = "text-classification", limit = 10)
 hf_search_datasets(search = "translation", sort = "likes", limit = 5)
 ```
 
+## Plan a dataset download
+
+Suppose you only need the labels in the IMDb test split. First find the
+configuration name and check the dataset’s row count. The Croissant
+record describes the dataset and its source.
+
+``` r
+
+dataset <- "stanfordnlp/imdb"
+splits <- hf_dataset_splits(dataset)
+splits
+size <- hf_dataset_size(dataset)$size$dataset
+size$num_rows
+metadata <- hf_dataset_croissant(dataset)
+metadata$name
+```
+
+The Parquet manifest lists one row per file. Sum its `size` column to
+estimate the test split download in bytes. Check
+`attr(shards, "partial")` before treating the manifest as complete.
+
+``` r
+
+shards <- hf_dataset_parquet("stanfordnlp/imdb", config = "plain_text")
+test_files <- subset(shards, split == "test")
+sum(test_files$size)
+```
+
+For a small sample, request rows directly. `columns` limits the fields
+converted to R and keeps the provenance columns. With
+`format = "parquet"` the client still downloads each required shard in
+full.
+
+``` r
+
+sample_labels <- hf_load_dataset(
+  "stanfordnlp/imdb", config = "plain_text", split = "test",
+  columns = "label", limit = 20
+)
+table(sample_labels$label)
+```
+
 ## Loading Datasets with hf_load_dataset()
 
 ### Basic Usage
@@ -293,9 +335,11 @@ names(info)
 
 [`step_hf_embed()`](https://farach.github.io/huggingfaceR/dev/reference/step_hf_embed.md)
 is a tidymodels recipe step that converts text columns into embedding
-features during the `prep()`/`bake()` workflow. Each text column is
-replaced by numeric columns named `{column}_emb_1`, `{column}_emb_2`, …,
-`{column}_emb_384` (one per embedding dimension).
+features during the
+[`prep()`](https://recipes.tidymodels.org/reference/prep.html)/[`bake()`](https://recipes.tidymodels.org/reference/bake.html)
+workflow. Each text column is replaced by numeric columns named
+`{column}_emb_1`, `{column}_emb_2`, …, `{column}_emb_384` (one per
+embedding dimension).
 
 ``` r
 
@@ -390,8 +434,9 @@ recipe(sentiment ~ text, data = train_data) |>
 ### Inspecting and Tuning the Step
 
 [`tidy()`](https://generics.r-lib.org/reference/tidy.html) extracts the
-step’s configuration, and `tunable()` reports which parameters support
-tuning.
+step’s configuration, and
+[`tunable()`](https://generics.r-lib.org/reference/tunable.html) reports
+which parameters support tuning.
 
 ``` r
 
@@ -404,15 +449,18 @@ tunable(rec_prepped$steps[[1]])
 
 ### Practical Considerations
 
-- **API rate limits.** `bake()` makes one API call per text row. For
-  large datasets, pre-compute embeddings using
+- **API rate limits.**
+  [`bake()`](https://recipes.tidymodels.org/reference/bake.html) makes
+  one API call per text row. For large datasets, pre-compute embeddings
+  using
   [`hf_embed_chunks()`](https://farach.github.io/huggingfaceR/dev/reference/hf_embed_chunks.md)
   which processes texts in parallel, writes checkpoints to disk (parquet
   format), and supports resume on interruption. Then read results with
   [`hf_read_chunks()`](https://farach.github.io/huggingfaceR/dev/reference/hf_read_chunks.md).
 - **Caching strategy.** Compute embeddings once on the training set
-  during `prep()`, then reuse for predictions. The recipe stores the
-  trained step configuration.
+  during [`prep()`](https://recipes.tidymodels.org/reference/prep.html),
+  then reuse for predictions. The recipe stores the trained step
+  configuration.
 - **Batch processing.** For datasets too large for
   [`step_hf_embed()`](https://farach.github.io/huggingfaceR/dev/reference/step_hf_embed.md),
   use

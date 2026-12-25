@@ -18,6 +18,79 @@ The default model for chat and generation is
 model. You can substitute any chat-compatible model available on the
 Hub.
 
+## Pick a response format
+
+Start with
+[`hf_chat()`](https://farach.github.io/huggingfaceR/dev/reference/hf_chat.md)
+for a single-row tibble. Ask for details to see the finish reason and
+the usage record. A finish reason of `"length"` signals that the model
+hit a limit. Cached token counts are optional.
+
+``` r
+
+reply <- hf_chat("Name one base R function for counting rows.",
+                 max_tokens = 32, details = TRUE)
+reply[c("content", "finish_reason")]
+reply$usage[[1]]
+```
+
+Use
+[`hf_responses()`](https://farach.github.io/huggingfaceR/dev/reference/hf_responses.md)
+for the Responses API (beta). The output can contain several items,
+including reasoning and tool calls. Filter for messages before reading
+their content.
+
+``` r
+
+result <- hf_responses(
+  "Which function counts rows in an R data frame?",
+  instructions = "Reply with the function name only.",
+  max_output_tokens = 64
+)
+messages <- Filter(function(x) identical(x$type, "message"), result$output)
+messages[[1]]$content
+```
+
+Use
+[`hf_messages()`](https://farach.github.io/huggingfaceR/dev/reference/hf_responses.md)
+for Anthropic-style content blocks. Here the output budget is 64 tokens.
+Set `stream = TRUE` to receive decoded events instead. A callback
+consumes the events as they arrive.
+
+``` r
+
+blocks <- hf_messages(
+  "Which function counts columns in R?",
+  system = "Reply with the function name only.", max_tokens = 64
+)
+blocks$content
+```
+
+## Keep a conversation on one session
+
+Reuse a session UUID and keep the system prompt unchanged across turns.
+This gives providers that support prompt caching a chance to reuse the
+prefix. Generate a new UUID for each unrelated conversation. The history
+still lives in the R object.
+
+``` r
+
+tutor <- hf_conversation(
+  system = "Answer in one short sentence.",
+  session_id = "537c98c5-42c2-4c7a-98bc-2d60c781f1f4"
+)
+tutor <- chat(tutor, "How do I count rows in R?", max_tokens = 48)
+tutor <- chat(tutor, "And columns?", max_tokens = 48)
+tail(tutor$history, 1)[[1]]$content
+```
+
+For models with configurable reasoning, check the selected provider’s
+`supported_parameters` in
+[`hf_router_models()`](https://farach.github.io/huggingfaceR/dev/reference/hf_router_models.md).
+Chat uses `reasoning_effort = "low"` and Responses uses
+`reasoning = list(effort = "low")` when the provider supports that
+level.
+
 ## Single-Turn Chat with hf_chat()
 
 ### Basic Question-Answer

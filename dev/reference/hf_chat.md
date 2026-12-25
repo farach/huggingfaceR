@@ -22,7 +22,10 @@ hf_chat(
   callback = NULL,
   image = NULL,
   endpoint_url = NULL,
-  ...
+  ...,
+  session_id = NULL,
+  reasoning_effort = NULL,
+  details = FALSE
 )
 ```
 
@@ -39,8 +42,9 @@ hf_chat(
 - model:
 
   Character string. Model ID from Hugging Face Hub. Default:
-  "meta-llama/Llama-3.1-8B-Instruct". Use \`:provider\` suffix to select
-  a specific provider (e.g.,
+  "meta-llama/Llama-3.1-8B-Instruct". Append \`:fastest\` for
+  throughput, \`:cheapest\` for price, or a \`:provider\` suffix to
+  select a specific provider (e.g.,
   "meta-llama/Llama-3.1-8B-Instruct:together").
 
 - max_tokens:
@@ -63,10 +67,8 @@ hf_chat(
 
 - tool_choice:
 
-  Character string or list controlling tool use. The public Hugging Face
-  router currently supports "auto" and "none"; a tool name, "required",
-  or full list can be used with compatible custom endpoints. Default:
-  NULL.
+  Tool selection. Use "auto", "none", "required", a function name or a
+  full list. Support depends on the provider.
 
 - stream:
 
@@ -91,12 +93,30 @@ hf_chat(
 
 - ...:
 
-  Additional parameters passed to the model.
+  Additional chat fields such as \`top_p\`, \`seed\`, \`stop\`,
+  \`response_format\` and \`stream_options\`.
+
+- session_id:
+
+  Optional UUID sent in X-HF-Session-Id to keep a conversation on one
+  provider for prompt caching. Reuse it only within that conversation.
+
+- reasoning_effort:
+
+  Optional reasoning level such as "low" or "high". See
+  \[hf_router_models()\] for model-specific choices.
+
+- details:
+
+  Include the finish reason and full reported usage as extra columns.
+  Usage may include cached prompt tokens. If no completion count is
+  supplied, \`tokens_used\` is estimated from the text length.
 
 ## Value
 
 A tibble with columns: role, content, model, tokens_used, and
-tool_calls.
+tool_calls. With \`details = TRUE\`, also includes finish_reason and
+usage.
 
 ## Examples
 

@@ -1,6 +1,69 @@
 # Changelog
 
-## huggingfaceR (development version)
+## huggingfaceR 2.5.0
+
+### Inference Providers and Hub updates
+
+- [`hf_get_credits()`](https://farach.github.io/huggingfaceR/dev/reference/hf_get_credits.md)
+  reads an individual or organization credit balance. Classification and
+  embedding errors now include the provider’s billing instructions when
+  a request fails with HTTP 402.
+- [`hf_router_models()`](https://farach.github.io/huggingfaceR/dev/reference/hf_router_models.md)
+  compares provider pricing, speed, uptime, context, capabilities and
+  reasoning options in one catalog request.
+  [`hf_list_providers()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_providers.md)
+  adds the same metrics and skips the catalog for known task-only
+  models.
+- [`hf_chat()`](https://farach.github.io/huggingfaceR/dev/reference/hf_chat.md)
+  accepts `reasoning_effort`, `session_id` and `details`. Streaming now
+  preserves tool calls and reported token usage.
+  [`hf_conversation()`](https://farach.github.io/huggingfaceR/dev/reference/hf_conversation.md)
+  reuses a session UUID for provider prompt caching.
+- [`hf_responses()`](https://farach.github.io/huggingfaceR/dev/reference/hf_responses.md)
+  and
+  [`hf_messages()`](https://farach.github.io/huggingfaceR/dev/reference/hf_responses.md)
+  expose the native API formats and streamed events.
+  [`hf_decide()`](https://farach.github.io/huggingfaceR/dev/reference/hf_decide.md)
+  asks multiple probability questions in one call.
+- Embedding helpers accept router models, dimensions and base64
+  transport. Batch results follow response indices and preserve missing
+  inputs.
+- Hosted
+  [`hf_text_to_speech()`](https://farach.github.io/huggingfaceR/dev/reference/hf_text_to_speech.md)
+  uses the audio API.
+  [`hf_transcribe()`](https://farach.github.io/huggingfaceR/dev/reference/hf_transcribe.md)
+  supports multipart uploads, language hints and word or segment
+  timestamps.
+  [`hf_text_to_image()`](https://farach.github.io/huggingfaceR/dev/reference/hf_text_to_image.md)
+  accepts Fal AI models with the `:fal-ai` suffix.
+  [`hf_text_to_video()`](https://farach.github.io/huggingfaceR/dev/reference/hf_text_to_video.md)
+  and
+  [`hf_image_to_image()`](https://farach.github.io/huggingfaceR/dev/reference/hf_image_to_image.md)
+  submit and poll Fal AI jobs.
+  [`hf_segment_image()`](https://farach.github.io/huggingfaceR/dev/reference/hf_segment_image.md)
+  decodes masks and
+  [`hf_classify_audio()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_audio.md)
+  supports deployed audio classifiers.
+- Hub search supports field selection, trending sort and additional
+  filters. Paper queries now use ranked search. Repository listings
+  follow cursors and support subdirectories and limits. Uploads use the
+  preupload and commit APIs for regular files and Git LFS basic
+  transfers.
+- [`hf_dataset_splits()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_size.md),
+  [`hf_dataset_size()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_size.md),
+  [`hf_dataset_parquet()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_size.md)
+  and
+  [`hf_dataset_croissant()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_size.md)
+  inspect datasets without loading rows.
+  `hf_load_dataset(columns = ...)` limits conversion to requested
+  fields.
+- Request preparation reuses validated JSON settings across batches. The
+  offline benchmark in `scripts/profile-router.R` compares timings and
+  checks output equality against an installed baseline.
+- Hosted
+  [`hf_inference()`](https://farach.github.io/huggingfaceR/dev/reference/hf_inference.md)
+  parses JSON once, retaining full score precision. Setting
+  `stop_on_error = TRUE` no longer rejects successful responses.
 
 ### New features
 

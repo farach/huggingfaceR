@@ -12,7 +12,12 @@ hf_search_datasets(
   size = NULL,
   sort = "downloads",
   limit = 30,
-  token = NULL
+  token = NULL,
+  author = NULL,
+  gated = NULL,
+  tags = NULL,
+  benchmark = NULL,
+  expand = NULL
 )
 ```
 
@@ -32,12 +37,12 @@ hf_search_datasets(
 
 - size:
 
-  Character string. Filter by size: "small", "medium", "large".
+  Hub size category, for example \`"1K\<n\<10K"\`.
 
 - sort:
 
-  Character string. Sort by: "downloads", "likes", "created", "updated".
-  Default: "downloads".
+  Sort by "downloads", "likes", "created", "updated" or
+  "trending_score". Default: "downloads".
 
 - limit:
 
@@ -46,6 +51,28 @@ hf_search_datasets(
 - token:
 
   Character string or NULL. API token for authentication.
+
+- author:
+
+  Dataset owner.
+
+- gated:
+
+  Optional logical. Filter to gated or ungated repositories.
+
+- tags:
+
+  Additional Hub filters.
+
+- benchmark:
+
+  Optional benchmark name.
+
+- expand:
+
+  Optional vector of Hub fields such as \`"trendingScore"\` or
+  \`"inferenceProviderMapping"\`. Returns the selected API fields with
+  their native names and \`id\` instead of the standard summary columns.
 
 ## Value
 

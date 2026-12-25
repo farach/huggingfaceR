@@ -11,7 +11,11 @@ hf_search_spaces(
   sort = "likes",
   direction = "desc",
   limit = 30,
-  token = NULL
+  token = NULL,
+  models = NULL,
+  datasets = NULL,
+  tags = NULL,
+  expand = NULL
 )
 ```
 
@@ -40,6 +44,20 @@ hf_search_spaces(
 - token:
 
   Character string or NULL. API token for authentication.
+
+- models, datasets:
+
+  Hub IDs linked to a Space.
+
+- tags:
+
+  Space filters, such as \`"gradio"\`.
+
+- expand:
+
+  Optional vector of Hub fields such as \`"trendingScore"\` or
+  \`"inferenceProviderMapping"\`. Returns the selected API fields with
+  their native names and \`id\` instead of the standard summary columns.
 
 ## Value
 

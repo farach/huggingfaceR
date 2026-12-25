@@ -2,22 +2,14 @@
 
 ## What is huggingfaceR?
 
-huggingfaceR provides R users with access to machine learning models
-hosted on the [Hugging Face Hub](https://huggingface.co) via the Hugging
-Face Inference API. You can perform natural language processing tasks –
-classification, embeddings, chat, text generation, and more – without
-installing Python or managing model weights locally. Note that the
-Inference API serves a curated subset of the 500,000+ models on the Hub;
-not every model is available for serverless inference.
-
-Key design principles:
-
-- **No Python required.** Authentication and a network connection are
-  all you need.
-- **Tidyverse-native.** Every function accepts character vectors and
-  returns tibbles.
-- **Pipe-friendly.** Functions compose naturally with dplyr, tidyr, and
-  the rest of the tidyverse.
+Use huggingfaceR to search the Hub, load datasets, and call hosted
+models from R. You can explore public metadata without a token or
+Python. Most task helpers return tibbles.
+[`hf_responses()`](https://farach.github.io/huggingfaceR/dev/reference/hf_responses.md),
+[`hf_messages()`](https://farach.github.io/huggingfaceR/dev/reference/hf_responses.md)
+and
+[`hf_decide()`](https://farach.github.io/huggingfaceR/dev/reference/hf_decide.md)
+keep the original structure of the API response.
 
 ## Capability matrix
 
@@ -46,6 +38,27 @@ install.packages("huggingfaceR")
 devtools::install_github("farach/huggingfaceR")
 ```
 
+## Check a model before calling it
+
+Start with the default chat model. A Hub repository can exist even when
+no provider serves it. Check for a live provider and compare context
+limits before sending a prompt. Missing prices mean the provider did not
+report a price.
+
+``` r
+
+library(huggingfaceR)
+chat_model <- hf_default_model("chat")
+routes <- hf_router_models(chat_model)
+subset(routes, status == "live",
+       select = c(provider, context_length, input_price, output_price))
+```
+
+For other tasks, use
+[`hf_list_providers()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_providers.md).
+It also checks the Hub’s model mappings for tasks such as embeddings and
+classification.
+
 ## Authentication
 
 Hugging Face requires an API token for inference requests. To obtain
@@ -59,11 +72,11 @@ one:
     inference requests are rejected without the Inference Providers
     permission.
 
-Inference is billed per request. PRO, Team, and Enterprise plans include
-a small monthly credit, while Free accounts include none and must buy
-credits first. See [Inference Providers
+Inference can use credits. Check your [billing
+settings](https://huggingface.co/settings/billing) and [Inference
+Providers
 pricing](https://huggingface.co/docs/inference-providers/pricing). Hub
-search and dataset loading do not use credits.
+search and public dataset reads do not use inference credits.
 
 Then configure the token in R:
 
@@ -71,17 +84,17 @@ Then configure the token in R:
 
 library(huggingfaceR)
 
-# Store your token persistently (writes HF_TOKEN to .Renviron)
-hf_set_token("hf_your_token_here", store = TRUE)
+# Skip this prompt if HF_TOKEN is already set.
+hf_set_token()
 
 # Verify authentication
-hf_whoami()
+hf_whoami()$token_role
+hf_get_credits()$balanceUsd
 ```
 
-After storing the token, it is loaded automatically in future sessions.
-huggingfaceR reads `HF_TOKEN` and falls back to the legacy
-`HUGGING_FACE_HUB_TOKEN`, so tokens configured for the `hf` CLI or the
-Python client are picked up automatically.
+The prompt sets the token for this session. To reuse it across sessions,
+set `HF_TOKEN` in your R environment. The package also recognizes the
+legacy variable `HUGGING_FACE_HUB_TOKEN`.
 
 If you belong to a Team or Enterprise organization and want usage billed
 to the organization rather than to you personally, set `HF_BILL_TO`:
@@ -262,15 +275,16 @@ thousands of texts efficiently.
 
 By default, huggingfaceR sends requests through the Hugging Face router
 to Inference Providers. Task functions such as
-[`hf_classify()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify.md),
-[`hf_embed()`](https://farach.github.io/huggingfaceR/dev/reference/hf_embed.md),
+[`hf_classify()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify.md)
 and
 [`hf_summarize()`](https://farach.github.io/huggingfaceR/dev/reference/hf_summarize.md)
 use the first-party `hf-inference` provider, which has focused on
-CPU-friendly models since July 2025. Chat and generation go to
-third-party providers instead. If you need a model that no provider
-serves, or you need dedicated capacity for production workloads, you can
-deploy a [Dedicated Inference
+CPU-friendly models since July 2025. Chat and generation use the router.
+Embeddings can use either route. Set `api = "router"` in
+[`hf_embed()`](https://farach.github.io/huggingfaceR/dev/reference/hf_embed.md)
+to choose the versioned embeddings API directly. If you need a model
+that no provider serves, or you need dedicated capacity for production
+workloads, you can deploy a [Dedicated Inference
 Endpoint](https://huggingface.co/docs/inference-endpoints) and point
 huggingfaceR at it with the `endpoint_url` parameter.
 
@@ -301,11 +315,11 @@ hf_chat(
 )
 ```
 
-The `endpoint_url` parameter is available on all inference functions,
-including batch variants
-([`hf_embed_batch()`](https://farach.github.io/huggingfaceR/dev/reference/hf_embed_batch.md),
-[`hf_classify_batch()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_batch.md),
-etc.).
+Check the function’s help page for the expected endpoint format.
+[`hf_embed_batch()`](https://farach.github.io/huggingfaceR/dev/reference/hf_embed_batch.md)
+and
+[`hf_classify_batch()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_batch.md)
+also accept `endpoint_url`.
 
 ## Additional Resources
 

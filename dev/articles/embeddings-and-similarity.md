@@ -100,6 +100,36 @@ embeddings_alt <- hf_embed(
 | `BAAI/bge-base-en-v1.5`          | 768        | Higher quality, slower       |
 | `intfloat/multilingual-e5-small` | 384        | Multilingual support         |
 
+## Choose an embedding route and format
+
+Use `api = "router"` to send several texts to the versioned embeddings
+endpoint. The provider may return vectors out of order. The package uses
+their indices to put them back and reserves a row for each missing
+input.
+
+``` r
+
+queries <- c("reset a password", NA, "change my password")
+encoded <- hf_embed(queries, model = "Qwen/Qwen3-Embedding-8B", api = "router")
+encoded[c("text", "n_dims")]
+hf_similarity(encoded[!is.na(encoded$text), ])
+```
+
+Some providers can return shorter vectors or encode float32 values as
+base64. Check support for both options on the chosen deployment. This
+example uses a compatible endpoint set in `HF_EMBEDDING_ENDPOINT`. Use
+the same model and dimension for both documents and queries.
+
+``` r
+
+compact <- hf_embed(
+  c("bank transfer", "wire payment"), model = "Qwen/Qwen3-Embedding-8B",
+  api = "router", dimensions = 256L, encoding_format = "base64",
+  endpoint_url = Sys.getenv("HF_EMBEDDING_ENDPOINT")
+)
+length(compact$embedding[[1]])
+```
+
 ## Pairwise Similarity with hf_similarity()
 
 [`hf_similarity()`](https://farach.github.io/huggingfaceR/dev/reference/hf_similarity.md)

@@ -15,7 +15,8 @@ hf_upload_file(
   commit_message = NULL,
   token = NULL,
   overwrite = FALSE,
-  confirm = FALSE
+  confirm = FALSE,
+  revision = "main"
 )
 ```
 
@@ -40,8 +41,7 @@ hf_upload_file(
 
 - commit_message:
 
-  Character string or NULL. Commit message when supported by the Hub
-  upload endpoint.
+  Optional commit summary.
 
 - token:
 
@@ -55,10 +55,14 @@ hf_upload_file(
 
   Logical. Must be TRUE to perform the write operation.
 
+- revision:
+
+  Target branch. Defaults to main.
+
 ## Value
 
-The parsed Hub API response, or the response path when the endpoint
-returns no JSON body.
+The parsed Hub commit response. Supports regular files and Git LFS basic
+transfers. Use the Hugging Face CLI for multipart or Xet-only uploads.
 
 ## Examples
 

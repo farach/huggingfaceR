@@ -10,7 +10,9 @@ hf_list_repo_files(
   repo_type = "model",
   revision = "main",
   recursive = TRUE,
-  token = NULL
+  token = NULL,
+  path = NULL,
+  limit = Inf
 )
 ```
 
@@ -35,6 +37,14 @@ hf_list_repo_files(
 - token:
 
   Character string or NULL. API token for private repositories.
+
+- path:
+
+  Optional subdirectory within the repository.
+
+- limit:
+
+  Maximum number of entries to return across pages. Defaults to all.
 
 ## Value
 

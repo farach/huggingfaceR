@@ -14,7 +14,9 @@ hf_transcribe(
   endpoint_url = NULL,
   content_type = NULL,
   max_active = getOption("huggingfaceR.max_active", 1L),
-  ...
+  ...,
+  api = "auto",
+  language = NULL
 )
 ```
 
@@ -62,7 +64,18 @@ hf_transcribe(
 
 - ...:
 
-  Additional arguments (currently unused).
+  Additional scalar multipart fields such as prompt or temperature.
+
+- api:
+
+  Use \`"router"\` for multipart transcription or \`"task"\` for raw
+  audio. Auto keeps the task API for the default Whisper model and
+  dedicated endpoints, and uses the router for other hosted models or
+  router options.
+
+- language:
+
+  Optional language code for router transcription.
 
 ## Value
 

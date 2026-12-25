@@ -8,7 +8,8 @@ Create and manage a multi-turn conversation with an LLM.
 hf_conversation(
   system = NULL,
   model = hf_default_model("chat"),
-  endpoint_url = NULL
+  endpoint_url = NULL,
+  session_id = NULL
 )
 ```
 
@@ -26,6 +27,11 @@ hf_conversation(
 - endpoint_url:
 
   Character string or NULL. A custom Inference Endpoint URL.
+
+- session_id:
+
+  Optional UUID sent in X-HF-Session-Id to keep a conversation on one
+  provider for prompt caching. Reuse it only within that conversation.
 
 ## Value
 

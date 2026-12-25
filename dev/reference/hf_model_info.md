@@ -5,7 +5,7 @@ Retrieve detailed information about a specific model.
 ## Usage
 
 ``` r
-hf_model_info(model_id, token = NULL)
+hf_model_info(model_id, token = NULL, revision = NULL, expand = NULL)
 ```
 
 ## Arguments
@@ -17,6 +17,15 @@ hf_model_info(model_id, token = NULL)
 - token:
 
   Character string or NULL. API token for authentication.
+
+- revision:
+
+  Optional branch, tag or commit to inspect.
+
+- expand:
+
+  Optional vector of metadata fields to request, e.g. \`c("inference",
+  "inferenceProviderMapping")\`.
 
 ## Value
 

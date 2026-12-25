@@ -25,6 +25,7 @@
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_chat.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_check_inference.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_classify.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_classify_audio.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_classify_batch.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_classify_chunks.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_classify_image.html</loc></url>
@@ -38,8 +39,10 @@
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_filter.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_info.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_search.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_size.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_statistics.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_validity.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_decide.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_default_model.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_delete_repo.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_describe_image.html</loc></url>
@@ -93,9 +96,11 @@
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_fill_mask.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_fill_mask_payload.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_generate.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_get_credits.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_get_existing_chunks.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_get_token.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_hub_download.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_image_to_image.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_inference.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_list_authors.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_list_datasets.html</loc></url>
@@ -125,12 +130,15 @@
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_question_answering_payload.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_read_chunks.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_resolve_dataset.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_responses.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_router_models.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_rows_to_tibble.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_run_tools.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_search_datasets.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_search_models.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_search_papers.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_search_spaces.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_segment_image.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_sentence_encode.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_sentence_similarity_payload.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_set_device.html</loc></url>
@@ -145,6 +153,7 @@
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_text_generation_payload.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_text_to_image.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_text_to_speech.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_text_to_video.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_token_classification_payload.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_tool.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_transcribe.html</loc></url>

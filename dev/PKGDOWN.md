@@ -1,9 +1,10 @@
 # Stable and development documentation
 
-The root site is the accepted CRAN release. `/dev/` is the
-four-component development version on `main`. `_pkgdown.yml` uses
-pkgdown’s supported `development: mode: auto` routing and retains the
-existing theme. Newly built sites include a Versions menu, version
+The root site is the accepted CRAN release. `/dev/` follows `main`,
+including three-component release candidates. The development build sets
+pkgdown’s `development.mode` to `devel` in its staging copy to keep
+those builds under `/dev/`. The release tag and CRAN checks still
+protect the root. Newly built sites include a Versions menu, version
 notice, and installation instructions. pkgdown marks development pages
 `noindex`.
 
@@ -88,12 +89,13 @@ CRAN version. Older tags that lack the workflow can also be staged
 through a main dispatch, provided their committed docs pass the same
 checks.
 
-Main pushes and manual dev runs build main and reject a three-component
-version. Manual dispatches must select main as the workflow branch.
-Before Actions deployment, the combined root is checked against CRAN
-again. If CRAN advances, stage the new release’s committed stable docs
-before publishing dev. No package release, tag, merge, or Pages
-configuration change is performed by this workflow.
+Main pushes and manual dev runs build main under `/dev/` for both
+release candidates and development versions. Manual dispatches must
+select main as the workflow branch. Before Actions deployment, the
+combined root is checked against CRAN again. If CRAN advances, stage the
+new release’s committed stable docs before publishing dev. No package
+release, tag, merge, or Pages configuration change is performed by this
+workflow.
 
 ## Local checks
 

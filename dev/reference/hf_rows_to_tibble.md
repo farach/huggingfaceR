@@ -6,7 +6,7 @@ datasets server into a tibble.
 ## Usage
 
 ``` r
-hf_rows_to_tibble(rows)
+hf_rows_to_tibble(rows, columns = NULL)
 ```
 
 ## Arguments
@@ -14,6 +14,10 @@ hf_rows_to_tibble(rows)
 - rows:
 
   A list of row payloads, each a named list of field values.
+
+- columns:
+
+  Optional character vector of fields to convert.
 
 ## Value
 

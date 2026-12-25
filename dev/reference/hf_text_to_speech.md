@@ -14,7 +14,9 @@ hf_text_to_speech(
   endpoint_url = NULL,
   overwrite = FALSE,
   max_active = getOption("huggingfaceR.max_active", 1L),
-  ...
+  ...,
+  voice = NULL,
+  api = "auto"
 )
 ```
 
@@ -60,21 +62,25 @@ hf_text_to_speech(
 
 - ...:
 
-  Additional generation parameters passed to the model.
+  Generation options such as \`response_format\` and \`speed\`.
+
+- voice:
+
+  Voice ID. Defaults to "af_heart" for hosted Kokoro.
+
+- api:
+
+  Use \`"router"\` for the versioned audio API or \`"task"\` for a task
+  endpoint. Default \`"auto"\` chooses based on the endpoint.
 
 ## Value
 
 A tibble with columns: text, path, content_type, audio.
 
-## Provider availability
+## Details
 
-huggingfaceR's task functions speak the Hugging Face task API contract,
-which only the first-party \`hf-inference\` provider implements. At the
-time of writing \`hf-inference\` serves no text-to-speech model, so
-serverless text-to-speech is not reachable through this function: calls
-raise an error naming the third-party providers that do serve the model.
-To synthesise speech today, deploy the model as a dedicated Inference
-Endpoint and pass \`endpoint_url\`.
+Hosted speech uses the router's audio API. A dedicated endpoint keeps
+the task API by default.
 
 ## See also
 

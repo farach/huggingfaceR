@@ -15,7 +15,8 @@ hf_load_dataset(
   offset = 0,
   token = NULL,
   format = c("rows", "parquet"),
-  max_active = 4L
+  max_active = 4L,
+  columns = NULL
 )
 ```
 
@@ -60,6 +61,13 @@ hf_load_dataset(
   Integer. The most page or shard requests sent at once. Dataset viewer
   reads are not billed, so the default is 4. Use 1 to send requests one
   at a time.
+
+- columns:
+
+  Optional character vector of columns in the desired order. For
+  Parquet, Arrow reads only these columns from each downloaded shard.
+  For JSON, the viewer sends full rows and R converts the requested
+  fields.
 
 ## Value
 

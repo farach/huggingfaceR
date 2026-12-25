@@ -21,7 +21,8 @@ hf_default_model(task = NULL)
   "summarize", "translate", "ner", "question_answer",
   "table_question_answer", "vision_chat", "transcribe",
   "text_to_speech", "text_to_image", "classify_image", "caption_image",
-  "detect_objects". When \`NULL\` (the default), the full registry is
+  "detect_objects", "decide", "text_to_video", "image_to_image",
+  "segment_image". When \`NULL\` (the default), the full registry is
   returned as a tibble.
 
 ## Value
