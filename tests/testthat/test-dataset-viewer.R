@@ -139,6 +139,10 @@ test_that("hf_load_dataset reads Parquet shards in order and slices rows", {
   expect_equal(all_rows$id, 0:9)
   expect_equal(all_rows$text, letters[1:10])
   expect_equal(unique(all_rows$.dataset), "org/data")
+  selected <- hf_load_dataset("org/data", config = "default", limit = Inf,
+                              format = "parquet", columns = "text")
+  expect_named(selected, c("text", ".dataset", ".split"))
+  expect_equal(selected$text, all_rows$text)
 
   downloaded <- character()
   middle <- hf_load_dataset("org/data", config = "default", offset = 3, limit = 4,

@@ -15,7 +15,12 @@ hf_search_models(
   direction = "desc",
   limit = 30,
   token = NULL,
-  inference_provider = NULL
+  inference_provider = NULL,
+  gated = NULL,
+  apps = NULL,
+  trained_dataset = NULL,
+  num_parameters = NULL,
+  expand = NULL
 )
 }
 \arguments{
@@ -31,7 +36,7 @@ hf_search_models(
 
 \item{tags}{Character vector. Filter by tags.}
 
-\item{sort}{Character string. Sort by field: "downloads", "likes", "created", "updated".
+\item{sort}{Sort by "downloads", "likes", "created", "updated" or "trending_score".
 Default: "downloads".}
 
 \item{direction}{Character string. Sort direction: "asc" or "desc". Default: "desc".}
@@ -44,6 +49,18 @@ Default: "downloads".}
 by these Inference Providers (e.g., \code{"groq"} or
 \code{c("together", "fireworks-ai")}). Use \code{"all"} for models served
 by any provider. See [hf_list_providers()] for provider names.}
+
+\item{gated}{Optional logical. Filter to gated or ungated repositories.}
+
+\item{apps}{Vector of compatible apps, for example `c("ollama", "vllm")`.}
+
+\item{trained_dataset}{Dataset IDs used in training.}
+
+\item{num_parameters}{Parameter range in Hub syntax, e.g. `"min:1B,max:8B"`.}
+
+\item{expand}{Optional vector of Hub fields such as `"trendingScore"` or
+`"inferenceProviderMapping"`. Returns the selected API fields with their
+native names and `id` instead of the standard summary columns.}
 }
 \value{
 A tibble with model information.

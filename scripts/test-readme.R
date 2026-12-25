@@ -1,6 +1,7 @@
 # Test Script for README.Rmd
 #
-# Executes all code examples from the README to verify correctness.
+# Legacy workflow checks with fixed inputs. To execute the current README
+# and vignette chunks directly, use scripts/test-examples.R.
 #
 # Usage:
 #   Rscript scripts/test-readme.R

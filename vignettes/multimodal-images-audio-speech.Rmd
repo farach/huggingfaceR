@@ -110,18 +110,64 @@ ggplot(boxes) +
 
 ## Text to speech
 
-`hf_text_to_speech()` has the same file-output contract as
-`hf_text_to_image()`, but the `hf-inference` provider currently serves no
-text-to-speech model. huggingfaceR's task functions speak the Hugging Face task
-API contract, which only `hf-inference` implements, so a provider suffix will
-not help here: the third-party providers that do serve TTS models expose their
-own request and response formats. Calling the function without `endpoint_url`
-raises an error naming those providers. To synthesise speech today, deploy a TTS
-model as a dedicated Inference Endpoint and pass `endpoint_url`.
+Hosted speech uses the router's audio endpoint. Voice names and supported
+formats depend on the model. To transcribe a local file without copying its
+contents into R, select multipart transcription and provide a language hint.
 
-```{r, eval = FALSE}
-hf_text_to_speech(
-  "Hello from R.",
-  endpoint_url = "https://your-tts-endpoint.endpoints.huggingface.cloud"
+```{r media-speech, eval = FALSE}
+spoken <- hf_text_to_speech("The train leaves at noon.", voice = "af_heart")
+stopifnot(file.exists(spoken$path))
+heard <- hf_transcribe(spoken$path, api = "router", language = "en")
+heard$text
+```
+
+## Classify a recording
+
+To label a clip, point `HF_AUDIO_ENDPOINT` at a trusted deployment for
+the specified model. This task needs a compatible audio classification
+endpoint. Only use an endpoint you trust with your token and audio.
+
+```{r endpoint-audio, eval = FALSE}
+clip <- "https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"
+sounds <- hf_classify_audio(
+  clip, model = "superb/wav2vec2-base-superb-ks", top_k = 2L,
+  endpoint_url = Sys.getenv("HF_AUDIO_ENDPOINT")
 )
+sounds[c("label", "score")]
+```
+
+## Save a segmentation mask
+
+Object detection gives bounding boxes. Segmentation identifies the pixels
+in each region. Each `mask` is a raw vector you can write directly to a file.
+
+```{r media-segment, eval = FALSE}
+photo <- "https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/cats.png"
+regions <- hf_segment_image(photo)
+regions[c("label", "score")]
+mask_file <- tempfile(fileext = ".png")
+writeBin(regions$mask[[1]], mask_file)
+file.size(mask_file)
+```
+
+## Fal AI images and video
+
+The `:fal-ai` suffix selects Fal AI for images. Video jobs are billed on
+submission and may continue after you interrupt R. The function waits for
+each clip before starting the next.
+
+```{r media-edit, eval = FALSE}
+lake <- hf_text_to_image(
+  "A red canoe on a still lake", model = "black-forest-labs/FLUX.1-schnell:fal-ai"
+)
+sunset <- hf_image_to_image(lake$path, "Change the time of day to sunset.")
+file.size(c(lake$path, sunset$path))
+```
+
+This separate example generates a video directly from a prompt. It does
+not use the previous image. Check the provider's price before running it.
+
+```{r media-video, eval = FALSE}
+video <- hf_text_to_video("A canoe crossing a still lake", seed = 40)
+video[c("path", "content_type")]
 ```

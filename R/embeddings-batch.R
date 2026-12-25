@@ -11,6 +11,14 @@
 #' @param max_active Integer. Maximum concurrent requests. Default: 10.
 #' @param progress Logical. Show progress bar. Default: TRUE.
 #' @param endpoint_url Character string or NULL. A custom Inference Endpoint URL.
+#' @param api One of `"auto"`, `"task"` or `"router"`. Auto keeps the task
+#'   format for dedicated endpoints and hf-inference models. It selects
+#'   `/v1/embeddings` for other live providers or router-specific options.
+#'   Use `api = "router"` to skip the provider lookup.
+#' @param dimensions Optional positive integer output dimension for router
+#'   models supporting shortened embeddings.
+#' @param encoding_format Optional `"float"` or `"base64"` router encoding.
+#'   Both yield numeric vectors. Base64 transports little-endian float32 values.
 #'
 #' @returns A tibble with columns:
 #'   - `text`: Original input text
@@ -42,7 +50,8 @@ hf_embed_batch <- function(text,
                             batch_size = 100L,
                             max_active = 10L,
                             progress = TRUE,
-                            endpoint_url = NULL) {
+                            endpoint_url = NULL, api = "auto",
+                            dimensions = NULL, encoding_format = NULL) {
 
   if (length(text) == 0) {
     return(tibble::tibble(
@@ -55,16 +64,28 @@ hf_embed_batch <- function(text,
     ))
   }
 
-  # Split into batches
-  batches <- batch_vector(text, batch_size)
+  valid <- which(!is.na(text))
+  batches <- batch_vector(text[valid], batch_size)
+  inputs <- lapply(batches, `[[`, "value")
+  router <- length(valid) > 0L && hf_embedding_router(
+    api, model, token, endpoint_url, dimensions, encoding_format
+  )
 
   # Build requests for each batch from one resolved template
-  reqs <- hf_build_batch_requests(
-    model_id = model,
-    inputs = lapply(batches, `[[`, "value"),
-    token = token,
-    endpoint_url = endpoint_url
-  )
+  reqs <- if (!length(valid)) {
+    list()
+  } else if (router) {
+    body <- hf_router_body(model = model, dimensions = dimensions,
+                           encoding_format = encoding_format)
+    base <- hf_router_request("embeddings", token, endpoint_url) |>
+      httr2::req_body_json(body)
+    lapply(inputs, function(x) {
+      body$input <- unname(as.list(x))
+      hf_json_data(base, body)
+    })
+  } else {
+    hf_build_batch_requests(model, inputs, token = token, endpoint_url = endpoint_url)
+  }
 
   # Perform parallel requests
   batch_results <- hf_perform_batch(
@@ -82,11 +103,20 @@ hf_embed_batch <- function(text,
   error_msg <- rep(NA_character_, length(text))
 
   for (i in seq_along(batches)) {
-    rows <- batches[[i]]$indices
+    rows <- valid[batches[[i]]$indices]
     if (failed[[i]]) {
       # All texts in this batch failed
       error[rows] <- TRUE
       error_msg[rows] <- messages[[i]]
+    } else if (router) {
+      vectors <- tryCatch(hf_router_vectors(responses[[i]], length(rows)),
+                          error = identity)
+      if (inherits(vectors, "error")) {
+        error[rows] <- TRUE
+        error_msg[rows] <- conditionMessage(vectors)
+      } else {
+        embedding[rows] <- vectors
+      }
     } else {
       embedding[rows] <- hf_parse_embeddings(responses[[i]], length(rows))
     }
@@ -106,6 +136,71 @@ hf_embed_batch <- function(text,
 }
 
 
+hf_embedding_router <- function(api, model, token, endpoint_url, dimensions, encoding_format) {
+  api <- match.arg(api, c("auto", "router", "task"))
+  if (!is.null(dimensions) &&
+      (!rlang::is_integerish(dimensions, n = 1L, finite = TRUE) || dimensions < 1)) {
+    stop("`dimensions` must be a positive integer.", call. = FALSE)
+  }
+  if (!is.null(encoding_format) && (!rlang::is_string(encoding_format) ||
+      !encoding_format %in% c("float", "base64"))) {
+    stop("`encoding_format` must be 'float' or 'base64'.", call. = FALSE)
+  }
+  options_set <- !is.null(dimensions) || !is.null(encoding_format)
+  if (api == "router") return(TRUE)
+  if (api == "task" || !is.null(endpoint_url)) {
+    if (options_set) stop("Use `api = 'router'` for router options.", call. = FALSE)
+    return(FALSE)
+  }
+  if (options_set) return(TRUE)
+  spec <- hf_parse_model(model)
+  if (!is.null(spec$provider)) return(spec$provider != "hf-inference")
+  providers <- hf_live_providers(spec$model, hf_get_token(token), "feature-extraction")
+  length(providers) > 0L && !"hf-inference" %in% providers
+}
+
+
+# Use the response indices rather than assuming providers preserve batch order.
+hf_router_vectors <- function(resp, n) {
+  parsed <- hf_embedding_json(resp, "vector")
+  if (is.null(parsed)) parsed <- httr2::resp_body_json(resp)
+  records <- parsed[["data"]]
+  indices <- vapply(records, function(x) x$index %||% NA_real_, numeric(1))
+  if (length(indices) != n || anyNA(indices) || anyDuplicated(indices) ||
+      !all(indices %in% (seq_len(n) - 1L))) {
+    stop("Missing, duplicate or invalid embedding indices.", call. = FALSE)
+  }
+  lapply(records[match(seq_len(n) - 1L, indices)], function(record) {
+    x <- record$embedding
+    if (is.character(x)) {
+      bytes <- jsonlite::base64_dec(x)
+      if (length(bytes) %% 4L) stop("Invalid float32 embedding.", call. = FALSE)
+      x <- readBin(bytes, "numeric", n = length(bytes) %/% 4L, size = 4L,
+                   endian = "little")
+    } else if (is.list(x)) {
+      if (!all(lengths(x) == 1L)) stop("Invalid embedding values.", call. = FALSE)
+      x <- unlist(x, use.names = FALSE)
+    }
+    if (!is.numeric(x) || !length(x) || !all(is.finite(x))) {
+      stop("Invalid embedding values.", call. = FALSE)
+    }
+    x
+  })
+}
+
+
+# The versioned endpoint wraps vectors in records. Task responses are
+# usually rectangular arrays, which can be simplified one level further.
+hf_embedding_json <- function(resp, simplify) {
+  if (!hf_use_simdjson()) return(NULL)
+  httr2::resp_check_content_type(resp, "application/json", "json")
+  tryCatch(
+    RcppSimdJson::fparse(httr2::resp_body_raw(resp), max_simplify_lvl = simplify),
+    error = function(e) NULL
+  )
+}
+
+
 # Parses one feature-extraction response into one embedding per input.
 #
 # jsonlite allocates an R object for every number, which dominates the R-side
@@ -115,16 +210,10 @@ hf_embed_batch <- function(text,
 # jsonlite, so the choice of parser does not change which embeddings are
 # returned.
 hf_parse_embeddings <- function(resp, n) {
-  if (hf_use_simdjson()) {
-    httr2::resp_check_content_type(resp, "application/json", "json")
-    parsed <- tryCatch(
-      RcppSimdJson::fparse(httr2::resp_body_raw(resp), max_simplify_lvl = "matrix"),
-      error = function(e) NULL
-    )
-    if (is.matrix(parsed) && is.double(parsed) && nrow(parsed) == n &&
-        ncol(parsed) > 0L && !anyNA(parsed)) {
-      return(lapply(seq_len(n), function(i) parsed[i, ]))
-    }
+  parsed <- hf_embedding_json(resp, "matrix")
+  if (is.matrix(parsed) && is.double(parsed) && nrow(parsed) == n &&
+      ncol(parsed) > 0L && !anyNA(parsed)) {
+    return(lapply(seq_len(n), function(i) parsed[i, ]))
   }
 
   hf_embedding_rows(httr2::resp_body_json(resp), n)
@@ -184,6 +273,7 @@ hf_embedding_rows <- function(result, n) {
 #' @param batch_size Integer. Number of texts per API request. Default: 100.
 #' @param max_active Integer. Maximum concurrent requests. Default: 10.
 #' @param resume Logical. Skip already-completed chunks. Default: TRUE.
+#' @inheritParams hf_embed_batch
 #' @param progress Logical. Show progress bar. Default: TRUE.
 #' @param endpoint_url Character string or NULL. A custom Inference Endpoint URL.
 #'
@@ -212,7 +302,8 @@ hf_embed_chunks <- function(text,
                              max_active = 10L,
                              resume = TRUE,
                              progress = TRUE,
-                             endpoint_url = NULL) {
+                             endpoint_url = NULL, api = "auto",
+                             dimensions = NULL, encoding_format = NULL) {
 
   if (!requireNamespace("arrow", quietly = TRUE)) {
     stop("Package 'arrow' is required for chunk operations. Install with: install.packages('arrow')",
@@ -265,7 +356,8 @@ hf_embed_chunks <- function(text,
       batch_size = batch_size,
       max_active = max_active,
       progress = progress,
-      endpoint_url = endpoint_url
+      endpoint_url = endpoint_url,
+      api = api, dimensions = dimensions, encoding_format = encoding_format
     )
 
     # Adjust input indices to global positions

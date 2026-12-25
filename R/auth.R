@@ -1,3 +1,30 @@
+#' Inspect Hugging Face Credits
+#'
+#' Read the authenticated user's credits or an organization's credits.
+#' This function only requests the balance. It never initiates a purchase.
+#'
+#' @param organization Optional organization name. The default is the
+#'   authenticated individual, independent of HF_BILL_TO.
+#' @param token Hugging Face token with access to the requested account.
+#' @returns A list with the native Hub balance, billing mode and breakdown.
+#' @examples
+#' \dontrun{
+#' hf_get_credits()
+#' hf_get_credits(organization = "my-org")
+#' }
+#' @export
+hf_get_credits <- function(organization = NULL, token = NULL) {
+  if (!is.null(organization) && (!rlang::is_string(organization) ||
+      !grepl("^[A-Za-z0-9][A-Za-z0-9_.-]*$", organization))) {
+    stop("Supply a single organization name.", call. = FALSE)
+  }
+  account <- if (is.null(organization)) "settings" else paste0("organizations/", organization)
+  hf_hub_get_json(paste0("https://huggingface.co/api/", account, "/billing/credits"),
+                  token = hf_get_token(token, required = TRUE),
+                  error = "Unable to read Hugging Face credits for this account.")
+}
+
+
 #' Set Hugging Face API Token
 #'
 #' Set or update your Hugging Face API token for authentication. The token is

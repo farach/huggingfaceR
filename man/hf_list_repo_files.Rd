@@ -9,7 +9,9 @@ hf_list_repo_files(
   repo_type = "model",
   revision = "main",
   recursive = TRUE,
-  token = NULL
+  token = NULL,
+  path = NULL,
+  limit = Inf
 )
 }
 \arguments{
@@ -23,6 +25,10 @@ hf_list_repo_files(
 \item{recursive}{Logical. If TRUE, list files recursively.}
 
 \item{token}{Character string or NULL. API token for private repositories.}
+
+\item{path}{Optional subdirectory within the repository.}
+
+\item{limit}{Maximum number of entries to return across pages. Defaults to all.}
 }
 \value{
 A tibble with columns: path, type, size, oid.

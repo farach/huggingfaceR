@@ -1,18 +1,17 @@
 
-hf_make_api_request <- function(model, payload, use_auth_token = NULL, stop_on_error = FALSE){
-
-  req <- httr2::request(glue::glue("https://router.huggingface.co/hf-inference/models/{model}"))
-
-  if (is.null(use_auth_token)) use_auth_token <- hf_get_token(required = FALSE)
-  if(!is.null(use_auth_token)) req <- req %>% httr2::req_auth_bearer_token(token = use_auth_token)
-
-  req %>%
-    httr2::req_body_json(
-      payload
-    ) %>%
-    httr2::req_error(is_error = function(resp) stop_on_error) %>%
-    httr2::req_perform() %>%
-    httr2::resp_body_json(auto_unbox = TRUE)
+hf_make_api_request <- function(model, payload, use_auth_token = NULL,
+                                stop_on_error = FALSE, flatten = FALSE) {
+  req <- httr2::request(hf_inference_url(model))
+  token <- hf_get_token(use_auth_token)
+  if (!is.null(token)) req <- httr2::req_auth_bearer_token(req, token)
+  req |>
+    hf_req_bill_to() |>
+    httr2::req_body_json(payload) |>
+    hf_req_retry() |>
+    httr2::req_error(is_error = function(resp) isTRUE(stop_on_error) &&
+                       httr2::resp_status(resp) >= 400L, body = hf_error_body()) |>
+    httr2::req_perform() |>
+    httr2::resp_body_json(simplifyVector = flatten, flatten = flatten)
 }
 
 ################# Fill Mask ##################

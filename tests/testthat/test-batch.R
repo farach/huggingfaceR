@@ -1,4 +1,6 @@
 test_that("batch_vector splits correctly", {
+  expect_error(batch_vector(letters, 0), "positive integer")
+  expect_error(batch_vector(letters, 1.5), "positive integer")
   # Empty input
   result <- batch_vector(character(), 10)
   expect_equal(length(result), 0)
@@ -64,6 +66,20 @@ test_that("hf_perform_batch returns empty tibble for empty input", {
   expect_s3_class(result, "tbl_df")
   expect_equal(nrow(result), 0)
   expect_true(all(c(".input_idx", "response", ".error", ".error_msg") %in% names(result)))
+})
+
+test_that("batch and single text calls retain the provider's billing instructions", {
+  httr2::local_mocked_responses(function(req) {
+    httr2::response(402L, headers = list("Content-Type" = "application/json"),
+                    body = charToRaw('{"error":{"message":"Verify your card with 3D Secure"}}'))
+  })
+  result <- hf_classify_batch("test", endpoint_url = "https://test.example",
+                              token = "fake", progress = FALSE)
+  expect_true(result$.error)
+  expect_match(result$.error_msg, "Verify your card")
+  expect_false(grepl("used up", result$.error_msg))
+  expect_error(hf_embed("test", endpoint_url = "https://test.example",
+                        token = "fake"), "Verify your card")
 })
 
 batch_test_request <- function(path) {

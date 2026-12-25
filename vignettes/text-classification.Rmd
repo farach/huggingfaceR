@@ -150,6 +150,32 @@ The quality of zero-shot results depends heavily on label wording:
 - **Experiment.** Try synonyms and rephrasings -- small changes can noticeably
   affect scores.
 
+## Ask several questions about one ticket
+
+Use `hf_decide()` when one ticket needs both a routing category and a
+yes-or-no assessment. A `choice` question returns a category and its
+probability distribution. A `noul` question estimates the probability
+of yes. Each name in `questions` becomes a key in `answers`.
+
+```{r inference-routing, eval = FALSE}
+decision <- hf_decide(
+  "The parcel arrived today, but the screen is cracked. Can I get a refund?",
+  questions = list(
+    team = list(
+      type = "choice", instructions = "Which team should respond?",
+      criteria = c(returns = "Refund or replacement", shipping = "Delivery status")
+    ),
+    damaged = list(type = "noul", instructions = "Did the item arrive damaged?")
+  )
+)
+decision$answers$team$choice
+decision$answers$team$probabilities
+decision$answers$damaged$noul
+```
+
+Check the scores against labeled examples before using a threshold to
+route tickets automatically.
+
 ## Data Frame Workflows
 
 ### Adding Sentiment to a Data Frame

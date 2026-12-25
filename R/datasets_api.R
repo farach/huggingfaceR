@@ -176,15 +176,23 @@ hf_parse_split <- function(split, dataset, config, token = NULL) {
 #' yields exactly one output row.
 #'
 #' @param rows A list of row payloads, each a named list of field values.
+#' @param columns Optional character vector of fields to convert.
 #'
 #' @returns A tibble with one row per element of `rows`.
 #' @keywords internal
-hf_rows_to_tibble <- function(rows) {
+hf_rows_to_tibble <- function(rows, columns = NULL) {
   if (length(rows) == 0) {
     return(tibble::tibble())
   }
 
   field_names <- unique(unlist(lapply(rows, names)))
+  if (!is.null(columns)) {
+    absent <- setdiff(columns, field_names)
+    if (length(absent)) {
+      stop("Unknown dataset columns: ", paste(absent, collapse = ", "), call. = FALSE)
+    }
+    field_names <- columns
+  }
   if (is.null(field_names)) {
     return(tibble::tibble())
   }
@@ -511,7 +519,8 @@ hf_download_files <- function(urls, paths, token = NULL, max_active = 1L) {
 # `max_active` at a time. The Parquet decoding, concatenation, and slicing all
 # happen in Arrow's C++ library.
 hf_parquet_split <- function(dataset, config, split, offset, limit,
-                             token = NULL, max_active = 1L, error_body = NULL) {
+                             token = NULL, max_active = 1L, error_body = NULL,
+                             columns = NULL) {
   if (!requireNamespace("arrow", quietly = TRUE)) {
     stop(
       "Package 'arrow' is required for format = \"parquet\". ",
@@ -578,7 +587,12 @@ hf_parquet_split <- function(dataset, config, split, offset, limit,
     hf_download_files(urls[shards], paths[shards], token = token, max_active = max_active)
 
     for (k in shards) {
-      table <- arrow::read_parquet(paths[[k]], as_data_frame = FALSE, mmap = FALSE)
+      table <- if (is.null(columns)) {
+        arrow::read_parquet(paths[[k]], as_data_frame = FALSE, mmap = FALSE)
+      } else {
+        arrow::read_parquet(paths[[k]], col_select = dplyr::all_of(columns),
+                            as_data_frame = FALSE, mmap = FALSE)
+      }
       tables[[length(tables) + 1L]] <- table
       rows_read <- rows_read + table$num_rows
       unlink(paths[[k]])
@@ -628,6 +642,9 @@ hf_parquet_split <- function(dataset, config, split, offset, limit,
 #' @param limit Integer. Maximum number of rows to fetch. Default: 1000.
 #'   Set to Inf to fetch all rows (may be slow for large datasets).
 #' @param offset Integer. Row offset for pagination. Default: 0.
+#' @param columns Optional character vector of columns in the desired order.
+#'   For Parquet, Arrow reads only these columns from each downloaded shard.
+#'   For JSON, the viewer sends full rows and R converts the requested fields.
 #' @param token Character string or NULL. API token for private datasets.
 #' @param format Either \code{"rows"} (default), which reads JSON pages from
 #'   the dataset viewer, or \code{"parquet"}, which reads the split's Parquet
@@ -663,9 +680,13 @@ hf_load_dataset <- function(dataset,
                             offset = 0,
                             token = NULL,
                             format = c("rows", "parquet"),
-                            max_active = 4L) {
+                            max_active = 4L, columns = NULL) {
 
   format <- match.arg(format)
+  if (!is.null(columns) && (!is.character(columns) || !length(columns) ||
+      anyNA(columns) || any(!nzchar(columns)) || anyDuplicated(columns))) {
+    stop("`columns` must contain distinct, non-empty column names.", call. = FALSE)
+  }
   max_active <- hf_max_active(max_active)
   token <- hf_get_token(token, required = FALSE)
 
@@ -688,7 +709,8 @@ hf_load_dataset <- function(dataset,
   df <- if (format == "parquet") {
     hf_parquet_split(
       dataset, config, split_info$split, offset, limit,
-      token = token, max_active = max_active, error_body = error_body
+      token = token, max_active = max_active, error_body = error_body,
+      columns = columns
     )
   } else {
     page <- hf_viewer_pages(
@@ -700,7 +722,7 @@ hf_load_dataset <- function(dataset,
       error_body = error_body,
       max_active = max_active
     )
-    hf_rows_to_tibble(lapply(page$rows, .subset2, "row"))
+    hf_rows_to_tibble(lapply(page$rows, .subset2, "row"), columns)
   }
 
   if (nrow(df) == 0L) {

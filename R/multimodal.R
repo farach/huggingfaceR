@@ -14,7 +14,11 @@
 #' @param content_type Character string or NULL. MIME type to use for raw audio
 #'   inputs. Paths and URLs are inferred when possible.
 #' @inheritParams hf_summarize
-#' @param ... Additional arguments (currently unused).
+#' @param api Use `"router"` for multipart transcription or `"task"` for raw
+#'   audio. Auto keeps the task API for the default Whisper model and dedicated
+#'   endpoints, and uses the router for other hosted models or router options.
+#' @param language Optional language code for router transcription.
+#' @param ... Additional scalar multipart fields such as prompt or temperature.
 #'
 #' @returns A tibble with columns: audio, text, chunks.
 #' @export
@@ -32,7 +36,7 @@ hf_transcribe <- function(audio,
                           endpoint_url = NULL,
                           content_type = NULL,
                           max_active = getOption("huggingfaceR.max_active", 1L),
-                          ...) {
+                          ..., api = "auto", language = NULL) {
   audios <- hf_as_input_list(audio)
   if (length(audios) == 0) {
     return(tibble::tibble(audio = character(), text = character(), chunks = list()))
@@ -45,16 +49,22 @@ hf_transcribe <- function(audio,
   }
 
   keep <- !vapply(audios, hf_is_missing_media, logical(1))
-  results <- hf_scatter(keep, hf_binary_task_requests(
-    model = model,
-    inputs = audios[keep],
-    token = token,
-    endpoint_url = endpoint_url,
-    content_type = content_type,
-    query = query,
-    task = "automatic-speech-recognition",
-    max_active = max_active
-  ))
+  api <- match.arg(api, c("auto", "task", "router"))
+  options <- hf_router_body(language = language, ...)
+  router <- api == "router" || (api == "auto" && is.null(endpoint_url) &&
+    (length(options) || (model != hf_default_model("transcribe") &&
+                         !endsWith(model, ":hf-inference"))))
+  if (!router && length(options)) stop("Use api = 'router' for multipart fields.", call. = FALSE)
+  results <- hf_scatter(keep, if (router) {
+    hf_transcribe_router(audios[keep], model, return_timestamps, options, token,
+                         endpoint_url, content_type, max_active)
+  } else {
+    hf_binary_task_requests(
+      model = model, inputs = audios[keep], token = token,
+      endpoint_url = endpoint_url, content_type = content_type, query = query,
+      task = "automatic-speech-recognition", max_active = max_active
+    )
+  })
   results <- lapply(results, function(result) if (is.list(result)) result else list())
 
   tibble::tibble(
@@ -75,16 +85,13 @@ hf_transcribe <- function(audio,
 #' Generate speech audio from text and write it to disk using a text-to-speech
 #' model.
 #'
-#' @section Provider availability:
-#' huggingfaceR's task functions speak the Hugging Face task API contract, which
-#' only the first-party `hf-inference` provider implements. At the time of
-#' writing `hf-inference` serves no text-to-speech model, so serverless
-#' text-to-speech is not reachable through this function: calls raise an error
-#' naming the third-party providers that do serve the model. To synthesise
-#' speech today, deploy the model as a dedicated Inference Endpoint and pass
-#' `endpoint_url`.
+#' Hosted speech uses the router's audio API. A dedicated endpoint keeps
+#' the task API by default.
 #'
 #' @param text Character vector of text to synthesize.
+#' @param voice Voice ID. Defaults to "af_heart" for hosted Kokoro.
+#' @param api Use `"router"` for the versioned audio API or `"task"` for a
+#'   task endpoint. Default `"auto"` chooses based on the endpoint.
 #' @param output Character path(s) or NULL. When NULL, files are written to
 #'   temporary paths with an extension inferred from the response content type.
 #' @param model Character string. Model ID from Hugging Face Hub. Default:
@@ -93,7 +100,7 @@ hf_transcribe <- function(audio,
 #' @param endpoint_url Character string or NULL. A custom Inference Endpoint URL.
 #' @param overwrite Logical. If TRUE, overwrite existing output files.
 #' @inheritParams hf_summarize
-#' @param ... Additional generation parameters passed to the model.
+#' @param ... Generation options such as `response_format` and `speed`.
 #'
 #' @returns A tibble with columns: text, path, content_type, audio.
 #' @export
@@ -110,18 +117,26 @@ hf_text_to_speech <- function(text,
                               endpoint_url = NULL,
                               overwrite = FALSE,
                               max_active = getOption("huggingfaceR.max_active", 1L),
-                              ...) {
+                              ..., voice = NULL, api = "auto") {
+  api <- match.arg(api, c("auto", "task", "router"))
+  router <- api == "router" || (api == "auto" && is.null(endpoint_url) &&
+                                !endsWith(model, ":hf-inference"))
+  if (router && is.null(voice) &&
+      identical(hf_parse_model(model)$model, "hexgrad/Kokoro-82M")) {
+    voice <- "af_heart"
+  }
   hf_generate_binary_outputs(
     inputs = text,
     input_name = "text",
     raw_name = "audio",
     output = output,
-    default_ext = ".wav",
+    default_ext = if (router) ".mp3" else ".wav",
     model = model,
     token = token,
     endpoint_url = endpoint_url,
     overwrite = overwrite,
-    parameters = list(...),
+    parameters = hf_router_body(voice = voice, ...),
+    generate = if (router) hf_speech_requests else hf_binary_generation_requests,
     task = "text-to-speech",
     max_active = max_active
   )
@@ -134,13 +149,9 @@ hf_text_to_speech <- function(text,
 #' model via the Hugging Face Inference Providers API.
 #'
 #' @section Provider availability:
-#' huggingfaceR's task functions speak the Hugging Face task API contract, which
-#' only the first-party `hf-inference` provider implements. Popular third-party
-#' image models (for example `black-forest-labs/FLUX.1-schnell`, served by
-#' nscale, Fal AI, and WaveSpeed) expose their own request and response formats
-#' and are therefore not reachable through this function; passing one raises an
-#' error naming the providers that serve it. Use a model served by
-#' `hf-inference`, or pass `endpoint_url` for a dedicated Inference Endpoint.
+#' Append `:fal-ai` to a supported Hub model ID to use Fal AI via the
+#' Hugging Face router. For example, use `"black-forest-labs/FLUX.1-schnell:fal-ai"`.
+#' The default route uses the hf-inference task API.
 #'
 #' @param prompt Character vector of prompts.
 #' @param output Character path(s) or NULL. When NULL, files are written to
@@ -186,6 +197,11 @@ hf_text_to_image <- function(prompt,
     endpoint_url = endpoint_url,
     overwrite = overwrite,
     parameters = c(list(seed = seed), list(...)),
+    generate = if (is.null(endpoint_url) && endsWith(model, ":fal-ai")) {
+      hf_fal_requests
+    } else {
+      hf_binary_generation_requests
+    },
     task = "text-to-image",
     max_active = max_active
   )
@@ -393,7 +409,8 @@ hf_detect_objects <- function(image,
 hf_generate_binary_outputs <- function(inputs, input_name, raw_name, output,
                                        default_ext, model, token, endpoint_url,
                                        overwrite, parameters, task = NULL,
-                                       max_active = 1L) {
+                                       max_active = 1L,
+                                       generate = hf_binary_generation_requests) {
   if (length(inputs) == 0) {
     out <- tibble::tibble(
       path = character(),
@@ -439,7 +456,7 @@ hf_generate_binary_outputs <- function(inputs, input_name, raw_name, output,
     content_types[[i]] <<- binary$content_type
   }
 
-  binaries <- hf_scatter(keep, hf_binary_generation_requests(
+  binaries <- hf_scatter(keep, generate(
     model = model,
     inputs = inputs[keep],
     parameters = parameters,
@@ -544,8 +561,9 @@ hf_validate_output_paths <- function(output, n) {
   if (is.null(output)) {
     return(invisible(NULL))
   }
-  if (!is.character(output) || !length(output) %in% c(1L, n) || anyNA(output)) {
-    stop("`output` must be NULL, one path, or one path per input.", call. = FALSE)
+  if (!is.character(output) || length(output) != n || anyNA(output) ||
+      any(!nzchar(output)) || anyDuplicated(output)) {
+    stop("`output` must be NULL or one distinct path per input.", call. = FALSE)
   }
   invisible(NULL)
 }
@@ -585,6 +603,12 @@ hf_extension_from_content_type <- function(content_type) {
     "audio/wave" = ".wav",
     "audio/x-wav" = ".wav",
     "audio/mpeg" = ".mp3",
+    "audio/mp3" = ".mp3",
+    "audio/aac" = ".aac",
+    "audio/ogg" = ".ogg",
+    "audio/opus" = ".opus",
+    "video/mp4" = ".mp4",
+    "video/webm" = ".webm",
     "audio/mp4" = ".m4a",
     "audio/flac" = ".flac",
     "audio/x-flac" = ".flac",

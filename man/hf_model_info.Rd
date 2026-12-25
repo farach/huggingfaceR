@@ -4,12 +4,17 @@
 \alias{hf_model_info}
 \title{Get Model Information}
 \usage{
-hf_model_info(model_id, token = NULL)
+hf_model_info(model_id, token = NULL, revision = NULL, expand = NULL)
 }
 \arguments{
 \item{model_id}{Character string. The model ID (e.g., "bert-base-uncased").}
 
 \item{token}{Character string or NULL. API token for authentication.}
+
+\item{revision}{Optional branch, tag or commit to inspect.}
+
+\item{expand}{Optional vector of metadata fields to request, e.g.
+`c("inference", "inferenceProviderMapping")`.}
 }
 \value{
 A list with detailed model information.

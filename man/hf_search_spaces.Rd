@@ -10,7 +10,11 @@ hf_search_spaces(
   sort = "likes",
   direction = "desc",
   limit = 30,
-  token = NULL
+  token = NULL,
+  models = NULL,
+  datasets = NULL,
+  tags = NULL,
+  expand = NULL
 )
 }
 \arguments{
@@ -25,6 +29,14 @@ hf_search_spaces(
 \item{limit}{Integer. Maximum number of Spaces to return.}
 
 \item{token}{Character string or NULL. API token for authentication.}
+
+\item{models, datasets}{Hub IDs linked to a Space.}
+
+\item{tags}{Space filters, such as `"gradio"`.}
+
+\item{expand}{Optional vector of Hub fields such as `"trendingScore"` or
+`"inferenceProviderMapping"`. Returns the selected API fields with their
+native names and `id` instead of the standard summary columns.}
 }
 \value{
 A tibble with Space metadata.

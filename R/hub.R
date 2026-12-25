@@ -12,7 +12,14 @@
 #'   by these Inference Providers (e.g., \code{"groq"} or
 #'   \code{c("together", "fireworks-ai")}). Use \code{"all"} for models served
 #'   by any provider. See [hf_list_providers()] for provider names.
-#' @param sort Character string. Sort by field: "downloads", "likes", "created", "updated".
+#' @param gated Optional logical. Filter to gated or ungated repositories.
+#' @param apps Vector of compatible apps, for example `c("ollama", "vllm")`.
+#' @param trained_dataset Dataset IDs used in training.
+#' @param num_parameters Parameter range in Hub syntax, e.g. `"min:1B,max:8B"`.
+#' @param expand Optional vector of Hub fields such as `"trendingScore"` or
+#'   `"inferenceProviderMapping"`. Returns the selected API fields with their
+#'   native names and `id` instead of the standard summary columns.
+#' @param sort Sort by "downloads", "likes", "created", "updated" or "trending_score".
 #'   Default: "downloads".
 #' @param direction Character string. Sort direction: "asc" or "desc". Default: "desc".
 #' @param limit Integer. Maximum number of models to return. Default: 30.
@@ -45,23 +52,23 @@ hf_search_models <- function(search = NULL,
                              direction = "desc",
                              limit = 30,
                              token = NULL,
-                             inference_provider = NULL) {
+                             inference_provider = NULL, gated = NULL, apps = NULL,
+                             trained_dataset = NULL, num_parameters = NULL,
+                             expand = NULL) {
   
   token <- hf_get_token(token, required = FALSE)
   
   params <- list(
-    sort = sort,
+    sort = hf_hub_sort(sort),
+    gated = hf_hub_gated(gated),
+    apps = apps, num_parameters = num_parameters, expand = expand,
     direction = if (direction == "desc") -1 else 1
   )
   
   if (!is.null(search)) params$search <- search
   if (!is.null(task)) params$pipeline_tag <- task
   if (!is.null(author)) params$author <- author
-  if (!is.null(language)) params$language <- language
-  if (!is.null(library)) params$library <- library
-  if (!is.null(tags) && length(tags) > 0) {
-    params$tags <- paste(tags, collapse = ",")
-  }
+  params$filter <- c(language, library, tags, hf_tag("dataset", trained_dataset))
   if (!is.null(inference_provider)) {
     if (!is.character(inference_provider) || length(inference_provider) == 0L ||
         anyNA(inference_provider) || !all(nzchar(inference_provider))) {
@@ -79,6 +86,7 @@ hf_search_models <- function(search = NULL,
     error = "Failed to search models"
   )
   
+  if (!is.null(expand)) return(hf_rows_to_tibble(models))
   # Convert to tibble
   if (length(models) == 0) {
     return(tibble::tibble(
@@ -87,7 +95,8 @@ hf_search_models <- function(search = NULL,
       task = character(),
       downloads = integer(),
       likes = integer(),
-      tags = list()
+      tags = list(),
+      library = character()
     ))
   }
   
@@ -110,6 +119,9 @@ hf_search_models <- function(search = NULL,
 #' Retrieve detailed information about a specific model.
 #'
 #' @param model_id Character string. The model ID (e.g., "bert-base-uncased").
+#' @param revision Optional branch, tag or commit to inspect.
+#' @param expand Optional vector of metadata fields to request, e.g.
+#'   `c("inference", "inferenceProviderMapping")`.
 #' @param token Character string or NULL. API token for authentication.
 #'
 #' @returns A list with detailed model information.
@@ -120,23 +132,16 @@ hf_search_models <- function(search = NULL,
 #' # Get model details
 #' hf_model_info("sentence-transformers/all-MiniLM-L6-v2")
 #' }
-hf_model_info <- function(model_id, token = NULL) {
+hf_model_info <- function(model_id, token = NULL, revision = NULL, expand = NULL) {
   
   token <- hf_get_token(token, required = FALSE)
   
-  req <- httr2::request(paste0("https://huggingface.co/api/models/", model_id))
-  
-  if (!is.null(token)) {
-    req <- httr2::req_auth_bearer_token(req, token)
+  url <- paste0("https://huggingface.co/api/models/", model_id)
+  if (!is.null(revision)) {
+    url <- paste0(url, "/revision/", utils::URLencode(revision, reserved = TRUE))
   }
-  
-  resp <- req |>
-    httr2::req_error(body = function(resp) {
-      paste0("Model '", model_id, "' not found")
-    }) |>
-    httr2::req_perform()
-  
-  httr2::resp_body_json(resp)
+  hf_hub_get_json(url, list(expand = expand), token,
+                  error = paste0("Failed to retrieve model '", model_id, "'"))
 }
 
 
@@ -176,7 +181,8 @@ hf_check_inference <- function(model_id, token = NULL, quiet = FALSE) {
 
   # Query the model metadata from the Hub API
   info <- tryCatch(
-    hf_model_info(model_id, token = token),
+    hf_model_info(model_id, token = token,
+                  expand = c("pipeline_tag", "inference", "inferenceProviderMapping")),
     error = function(e) NULL
   )
 
@@ -195,36 +201,16 @@ hf_check_inference <- function(model_id, token = NULL, quiet = FALSE) {
 
   pipeline_tag <- info$pipeline_tag %||% NA_character_
 
-  providers <- hf_list_providers(model_id, token = token)
-  # `status` can be NA when the Hub omits it; comparing NA yields NA, which
-  # would put an NA into `live_providers` and suppress the tag fallback below.
+  mapping <- hf_normalize_provider_mapping(info[["inferenceProviderMapping"]])
+  providers <- hf_provider_table(model_id, token, mapping)
+  # Ignore providers whose status is missing.
   live_providers <- providers$provider[
     !is.na(providers$status) & providers$status == "live"
   ]
   live_providers <- live_providers[!is.na(live_providers)]
 
-  # Check for inference provider availability via tags
-  tags <- unlist(info$tags) %||% character(0)
-
-  # Detect inference provider from tags (these indicate the model is served)
-  inference_provider <- NA_character_
-  provider_tags <- grep(
-    "^text-embeddings-inference$|^text-generation-inference$",
-    tags, value = TRUE
-  )
-  if (length(live_providers) > 0) {
-    inference_provider <- live_providers[[1]]
-  } else if (length(provider_tags) > 0) {
-    inference_provider <- provider_tags[1]
-  }
-
-  # A model is likely available on the Inference API if:
-
-  # 1. It has a recognized inference provider tag, OR
-  # 2. It is marked endpoints_compatible AND has a pipeline_tag
-  has_provider <- !is.na(inference_provider)
-  has_endpoints <- "endpoints_compatible" %in% tags && !is.na(pipeline_tag)
-  available <- has_provider || has_endpoints || length(live_providers) > 0
+  inference_provider <- live_providers[1L]
+  available <- length(live_providers) > 0L || identical(info[["inference"]], "warm")
 
   result <- list(
     model_id = model_id,
@@ -274,7 +260,7 @@ hf_check_inference <- function(model_id, token = NULL, quiet = FALSE) {
 #' }
 hf_list_tasks <- function(pattern = NULL) {
   
-  # Common HF tasks (as of 2024)
+  # Common Hub pipeline tags and provider tasks.
   tasks <- c(
     "text-classification",
     "token-classification",
@@ -292,6 +278,22 @@ hf_list_tasks <- function(pattern = NULL) {
     "image-segmentation",
     "object-detection",
     "image-to-text",
+    "image-text-to-text",
+    "image-to-image",
+    "image-to-video",
+    "video-classification",
+    "video-text-to-text",
+    "text-to-video",
+    "text-to-audio",
+    "audio-to-audio",
+    "audio-text-to-text",
+    "document-question-answering",
+    "zero-shot-image-classification",
+    "zero-shot-object-detection",
+    "depth-estimation",
+    "mask-generation",
+    "image-feature-extraction",
+    "any-to-any",
     "text-to-image",
     "audio-classification",
     "automatic-speech-recognition",
@@ -315,9 +317,13 @@ hf_list_tasks <- function(pattern = NULL) {
 #' @param search Character string. Search query to filter datasets.
 #' @param task Character string. Filter by task.
 #' @param language Character string. Filter by language.
-#' @param size Character string. Filter by size: "small", "medium", "large".
-#' @param sort Character string. Sort by: "downloads", "likes", "created", "updated".
+#' @param size Hub size category, for example `"1K<n<10K"`.
+#' @param author Dataset owner.
+#' @param tags Additional Hub filters.
+#' @param benchmark Optional benchmark name.
+#' @param sort Sort by "downloads", "likes", "created", "updated" or "trending_score".
 #'   Default: "downloads".
+#' @inheritParams hf_search_models
 #' @param limit Integer. Maximum number of datasets to return. Default: 30.
 #' @param token Character string or NULL. API token for authentication.
 #'
@@ -335,16 +341,17 @@ hf_search_datasets <- function(search = NULL,
                                size = NULL,
                                sort = "downloads",
                                limit = 30,
-                               token = NULL) {
+                               token = NULL, author = NULL, gated = NULL,
+                               tags = NULL, benchmark = NULL, expand = NULL) {
   
   token <- hf_get_token(token, required = FALSE)
   
-  params <- list(sort = sort)
-  
-  if (!is.null(search)) params$search <- search
-  if (!is.null(task)) params$task <- task
-  if (!is.null(language)) params$language <- language
-  if (!is.null(size)) params$size <- size
+  params <- list(
+    sort = hf_hub_sort(sort), search = search, author = author,
+    gated = hf_hub_gated(gated), expand = expand,
+    filter = c(tags, hf_tag("task_categories", task), hf_tag("language", language),
+               hf_tag("size_categories", size), hf_tag("benchmark", benchmark))
+  )
   
   datasets <- hf_hub_paginated_get(
     "https://huggingface.co/api/datasets",
@@ -355,6 +362,7 @@ hf_search_datasets <- function(search = NULL,
   )
   
   # Convert to tibble
+  if (!is.null(expand)) return(hf_rows_to_tibble(datasets))
   if (length(datasets) == 0) {
     return(tibble::tibble(
       dataset_id = character(),
@@ -386,6 +394,9 @@ hf_search_datasets <- function(search = NULL,
 #' @param sort Character string. Sort field passed to the Hub API.
 #' @param direction Character string. Sort direction: "asc" or "desc".
 #' @param limit Integer. Maximum number of Spaces to return.
+#' @param models,datasets Hub IDs linked to a Space.
+#' @param tags Space filters, such as `"gradio"`.
+#' @inheritParams hf_search_models
 #' @param token Character string or NULL. API token for authentication.
 #'
 #' @returns A tibble with Space metadata.
@@ -400,9 +411,11 @@ hf_search_spaces <- function(search = NULL,
                              sort = "likes",
                              direction = "desc",
                              limit = 30,
-                             token = NULL) {
+                             token = NULL, models = NULL, datasets = NULL,
+                             tags = NULL, expand = NULL) {
   token <- hf_get_token(token, required = FALSE)
-  params <- list(sort = sort, direction = if (direction == "desc") -1 else 1)
+  params <- list(sort = hf_hub_sort(sort), direction = if (direction == "desc") -1 else 1,
+                 models = models, datasets = datasets, filter = tags, expand = expand)
   if (!is.null(search)) params$search <- search
   if (!is.null(author)) params$author <- author
 
@@ -414,12 +427,14 @@ hf_search_spaces <- function(search = NULL,
     error = "Failed to search Spaces"
   )
 
+  if (!is.null(expand)) return(hf_rows_to_tibble(spaces))
   if (length(spaces) == 0) {
     return(tibble::tibble(
       space_id = character(),
       author = character(),
       sdk = character(),
       likes = integer(),
+      last_modified = character(),
       tags = list()
     ))
   }
@@ -455,10 +470,13 @@ hf_search_spaces <- function(search = NULL,
 hf_search_papers <- function(search = NULL, limit = 30, token = NULL) {
   token <- hf_get_token(token, required = FALSE)
   params <- list()
-  if (!is.null(search)) params$search <- search
-
+  url <- "https://huggingface.co/api/papers"
+  if (!is.null(search)) {
+    params$q <- search
+    url <- paste0(url, "/search")
+  }
   papers <- hf_hub_paginated_get(
-    "https://huggingface.co/api/papers",
+    url,
     params = params,
     limit = limit,
     token = token,
@@ -470,12 +488,14 @@ hf_search_papers <- function(search = NULL, limit = 30, token = NULL) {
       paper_id = character(),
       title = character(),
       upvotes = integer(),
+      published_at = character(),
       authors = list(),
       url = character()
     ))
   }
 
   hf_bind_records(papers, function(paper) {
+    paper <- paper[["paper"]] %||% paper
     list(
       paper_id = paper$id %||% NA_character_,
       title = paper$title %||% NA_character_,
@@ -499,6 +519,8 @@ hf_search_papers <- function(search = NULL, limit = 30, token = NULL) {
 #' @param revision Character string. Git revision, branch, or tag. Default:
 #'   "main".
 #' @param recursive Logical. If TRUE, list files recursively.
+#' @param path Optional subdirectory within the repository.
+#' @param limit Maximum number of entries to return across pages. Defaults to all.
 #' @param token Character string or NULL. API token for private repositories.
 #'
 #' @returns A tibble with columns: path, type, size, oid.
@@ -512,14 +534,16 @@ hf_list_repo_files <- function(repo_id,
                                repo_type = "model",
                                revision = "main",
                                recursive = TRUE,
-                               token = NULL) {
+                               token = NULL, path = NULL, limit = Inf) {
   repo_type <- hf_match_repo_type(repo_type)
   token <- hf_get_token(token, required = FALSE)
 
-  url <- hf_repo_api_url(repo_type, repo_id, "tree", revision)
+  url <- paste0(hf_repo_api_url(repo_type, repo_id, "tree"), "/",
+                utils::URLencode(revision, reserved = TRUE))
+  if (!is.null(path)) url <- paste0(url, "/", hf_file_path(path))
   params <- list(recursive = if (isTRUE(recursive)) "true" else "false")
-  files <- hf_hub_get_json(url, params = params, token = token,
-                           error = paste0("Failed to list files for repo '", repo_id, "'"))
+  files <- hf_hub_paginated_get(url, params, limit, token, page_size = 1000L,
+                               error = paste0("Failed to list files for repo '", repo_id, "'"))
 
   if (length(files) == 0) {
     return(tibble::tibble(
@@ -579,6 +603,7 @@ hf_hub_download <- function(repo_id,
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
 
   req <- httr2::request(url) |>
+    hf_req_retry() |>
     httr2::req_error(body = function(resp) {
       paste0("Failed to download '", filename, "' from repo '", repo_id, "'.")
     })
@@ -604,7 +629,6 @@ hf_hub_download <- function(repo_id,
 #'
 #' @returns A tibble with one row per provider, including a `task` column naming
 #'   the task each provider serves.
-#' @export
 #' @details
 #' The Hub provider mapping is cached for the current R session (successful
 #' lookups for 15 minutes). Call [hf_clear_provider_cache()] first if you need a
@@ -623,82 +647,92 @@ hf_list_providers <- function(model_id, token = NULL) {
   token <- hf_get_token(token, required = FALSE)
 
   mapping <- hf_fetch_provider_mapping(model_id, token = token)
-  router <- hf_router_providers(model_id, token = token)
-
-  if (length(mapping) == 0 && nrow(router) == 0) {
-    return(hf_empty_providers(model_id))
-  }
-
-  if (length(mapping) == 0) {
-    return(router)
-  }
-
-  base <- hf_bind_records(mapping, function(entry) {
-    list(
-      model_id = model_id,
-      provider = entry$provider,
-      status = entry$status,
-      task = entry$task
-    )
-  })
-
-  if (nrow(router) == 0) {
-    template <- hf_empty_providers(model_id)
-    for (column in setdiff(names(template), names(base))) {
-      base[[column]] <- rep(template[[column]][NA_integer_], nrow(base))
-    }
-    return(base[names(template)])
-  }
-
-  dplyr::left_join(
-    base,
-    dplyr::select(router, -"model_id", -dplyr::any_of(c("task", "status"))),
-    by = "provider"
-  )
+  hf_provider_table(model_id, token, mapping)
 }
 
 
-# Retrieves router catalogue metrics for chat-completion models. Task-only
-# models are absent from the router and yield an empty tibble.
-hf_router_providers <- function(model_id, token = NULL) {
-  req <- httr2::request("https://router.huggingface.co/v1/models") |>
-    httr2::req_url_path_append(model_id) |>
-    httr2::req_timeout(15)
-  if (!is.null(token)) {
-    req <- httr2::req_auth_bearer_token(req, token)
+hf_provider_table <- function(model_id, token, mapping) {
+  # The router catalogue only covers chat. A known task-only model needs
+  # neither a second metadata lookup nor a predictable 404.
+  chat <- !length(mapping) || any(vapply(mapping, function(x) {
+    is.na(x$task) || x$task %in% c("conversational", "text-generation", "image-text-to-text")
+  }, logical(1)))
+  router <- if (chat) {
+    tryCatch(hf_router_models(model_id, token), error = function(e) hf_empty_providers())
+  } else {
+    hf_empty_providers()
   }
+  if (!length(mapping)) return(router)
 
-  resp <- tryCatch(
-    req |> httr2::req_perform(),
-    error = function(e) NULL
-  )
-  if (is.null(resp)) {
-    return(hf_empty_providers(model_id)[0, ])
-  }
-
-  body <- httr2::resp_body_json(resp, simplifyVector = FALSE)
-  providers <- body$data$providers %||% list()
-  if (length(providers) == 0) {
-    return(hf_empty_providers(model_id)[0, ])
-  }
-
-  hf_bind_records(providers, function(provider_info) {
-    list(
-      model_id = model_id,
-      provider = provider_info$provider %||% NA_character_,
-      status = provider_info$status %||% NA_character_,
-      task = "conversational",
-      context_length = provider_info$context_length %||% NA_integer_,
-      input_price = provider_info$pricing$input %||% NA_real_,
-      output_price = provider_info$pricing$output %||% NA_real_,
-      is_free = provider_info$is_free %||% NA,
-      supports_tools = provider_info$supports_tools %||% NA,
-      supports_structured_output = provider_info$supports_structured_output %||% NA,
-      first_token_latency_ms = provider_info$first_token_latency_ms %||% NA_real_,
-      throughput = provider_info$throughput %||% NA_real_,
-      is_model_author = provider_info$is_model_author %||% NA
-    )
+  base <- hf_bind_records(mapping, function(entry) {
+    list(model_id = model_id, provider = entry$provider,
+         status = entry$status, task = entry$task)
   })
+  # The Hub and router can update at different times. Keep router-only rows.
+  extra <- router[!router$provider %in% base$provider, ]
+  metrics <- router[match(base$provider, router$provider), setdiff(names(router), names(base))]
+  dplyr::bind_rows(dplyr::bind_cols(base, metrics), extra)
+}
+
+
+#' Browse Chat Models and Compare Providers
+#'
+#' Fetch all chat models in one request, or inspect one model. Each row is a
+#' model and provider pair. Optional metrics include tokens per second,
+#' first-token latency in milliseconds, daily uptime percent, and prices in
+#' USD per million tokens. Missing scalar measurements are NA. List columns
+#' retain supported parameters, input and output modalities, and model
+#' reasoning settings including supported efforts when available.
+#'
+#' @param model_id Optional Hub ID without a routing suffix.
+#' @param token Optional Hugging Face token.
+#' @returns A tibble of provider capabilities and metrics.
+#' @seealso [hf_list_providers()], \url{https://huggingface.co/docs/inference-providers/hub-api}
+#' @examples
+#' \dontrun{
+#' models <- hf_router_models()
+#' subset(models, status == "live" & supports_tools & context_length >= 32000)
+#' }
+#' @export
+hf_router_models <- function(model_id = NULL, token = NULL) {
+  url <- hf_router_url("models")
+  if (!is.null(model_id)) url <- paste0(url, "/", model_id)
+  body <- hf_hub_get_json(url, token = hf_get_token(token), error = "Router catalogue unavailable")
+  data <- body[["data"]] %||% body
+  models <- if (!is.null(data[["providers"]]) || !is.null(data[["id"]])) list(data) else data
+  rows <- lapply(models, function(m) {
+    lapply(m$providers, function(p) {
+      price <- p[["pricing"]]
+      list(
+        model_id = m$id %||% model_id %||% NA_character_,
+        provider = p[["provider"]] %||% NA_character_,
+        status = p$status %||% NA_character_,
+        task = "conversational",
+        context_length = p$context_length %||% NA_integer_,
+        input_price = price[["input"]] %||% NA_real_,
+        output_price = price[["output"]] %||% NA_real_,
+        is_free = p$is_free %||% NA,
+        supports_tools = p$supports_tools %||% NA,
+        supports_structured_output = p$supports_structured_output %||% NA,
+        first_token_latency_ms = p$first_token_latency_ms %||% NA_real_,
+        throughput = p$throughput %||% NA_real_,
+        is_model_author = p$is_model_author %||% NA,
+        provider_name = p$provider_name %||% NA_character_,
+        max_completion_tokens = p$max_completion_tokens %||% NA_integer_,
+        cache_read_price = price$input_cache_read %||% NA_real_,
+        cache_write_price = price$input_cache_write %||% NA_real_,
+        quantization = p$quantization %||% NA_character_,
+        uptime_last_day_percent = p$uptime_last_day_percent %||% NA_real_,
+        supported_parameters = list(unlist(p$supported_parameters, use.names = FALSE)),
+        input_modalities = list(unlist(m$architecture$input_modalities, use.names = FALSE)),
+        output_modalities = list(unlist(m$architecture$output_modalities, use.names = FALSE)),
+        reasoning = list(m$reasoning)
+      )
+    })
+  })
+  rows <- unlist(rows, recursive = FALSE, use.names = FALSE)
+  if (!length(rows)) return(hf_empty_providers())
+  hf_bind_records(rows, identity)
 }
 
 
@@ -763,14 +797,14 @@ hf_create_repo <- function(repo_id,
 #' @param path_in_repo Character string or NULL. Destination path in the repo.
 #'   Defaults to `basename(path)`.
 #' @param repo_type Character string. One of "model", "dataset", or "space".
-#' @param commit_message Character string or NULL. Commit message when supported
-#'   by the Hub upload endpoint.
+#' @param commit_message Optional commit summary.
+#' @param revision Target branch. Defaults to main.
 #' @param token Character string or NULL. API token with write scope.
 #' @param overwrite Logical. If FALSE, error when `path_in_repo` already exists.
 #' @param confirm Logical. Must be TRUE to perform the write operation.
 #'
-#' @returns The parsed Hub API response, or the response path when the endpoint
-#'   returns no JSON body.
+#' @returns The parsed Hub commit response. Supports regular files and Git LFS
+#'   basic transfers. Use the Hugging Face CLI for multipart or Xet-only uploads.
 #' @export
 #'
 #' @examples
@@ -784,40 +818,119 @@ hf_upload_file <- function(path,
                            commit_message = NULL,
                            token = NULL,
                            overwrite = FALSE,
-                           confirm = FALSE) {
+                           confirm = FALSE, revision = "main") {
   hf_confirm_write(confirm, "upload a file to the Hub")
   repo_type <- hf_match_repo_type(repo_type)
   token <- hf_get_token(token, required = TRUE)
-  if (!file.exists(path)) {
+  if (!file.exists(path) || dir.exists(path)) {
     stop("File not found: ", path, call. = FALSE)
   }
   path_in_repo <- path_in_repo %||% basename(path)
 
+  if (!rlang::is_string(path_in_repo) || !nzchar(path_in_repo) ||
+      startsWith(path_in_repo, "/") || endsWith(path_in_repo, "/") ||
+      grepl("\\\\", path_in_repo) ||
+      any(strsplit(path_in_repo, "/", fixed = TRUE)[[1L]] %in% c("", ".", ".."))) {
+    stop("Supply a relative file path in `path_in_repo`.", call. = FALSE)
+  }
+  revision <- utils::URLencode(revision, reserved = TRUE, repeated = TRUE)
+  request <- function(action) {
+    url <- paste0(hf_repo_api_url(repo_type, repo_id, action), "/", revision)
+    httr2::request(url) |> httr2::req_auth_bearer_token(token)
+  }
   if (!isTRUE(overwrite)) {
-    existing <- hf_list_repo_files(repo_id, repo_type = repo_type, token = token)
-    if (path_in_repo %in% existing$path) {
+    existing <- request("paths-info") |>
+      httr2::req_body_json(list(paths = list(path_in_repo))) |>
+      httr2::req_perform() |>
+      httr2::resp_body_json()
+    if (length(existing)) {
       stop("File already exists in repo: ", path_in_repo, call. = FALSE)
     }
   }
 
-  params <- purrr::compact(list(commit_message = commit_message))
-  url <- hf_repo_api_url(repo_type, repo_id, "upload", path_in_repo)
-  req <- httr2::request(url) |>
-    httr2::req_auth_bearer_token(token) |>
-    httr2::req_body_file(path, type = "application/octet-stream") |>
-    httr2::req_error(body = function(resp) {
-      body <- tryCatch(httr2::resp_body_json(resp), error = function(e) list())
-      paste0("Failed to upload '", path, "': ", body$error %||% "Unknown error")
-    })
-  if (length(params) > 0) {
-    req <- do.call(httr2::req_url_query, c(list(req), params))
+  # Ask the Hub how this repository stores this particular file, sending
+  # only a small sample until the upload mode is known.
+  size <- file.size(path)
+  sample <- list(path = path_in_repo, size = size,
+                 sample = openssl::base64_encode(readBin(path, "raw", n = 512L)))
+  info <- request("preupload") |>
+    httr2::req_body_json(list(files = list(sample))) |>
+    httr2::req_perform() |>
+    httr2::resp_body_json()
+  file <- info$files[[1L]]
+  if (!identical(file$path, path_in_repo) || isTRUE(file$shouldIgnore)) {
+    stop("Hub rejected or ignored the requested upload path.", call. = FALSE)
+  }
+  if (identical(file$uploadMode, "regular") || size == 0) {
+    contents <- openssl::base64_encode(readBin(path, "raw", n = size))
+    item <- list(key = "file", value = list(
+      path = path_in_repo, encoding = "base64", content = contents
+    ))
+  } else if (identical(file$uploadMode, "lfs")) {
+    object <- hf_upload_lfs(path, repo_type, repo_id, revision, token, size)
+    item <- list(key = "lfsFile", value = c(list(path = path_in_repo, algo = "sha256"), object))
+  } else {
+    stop("Unsupported Hub storage mode. Use the Hugging Face CLI for Xet uploads.",
+         call. = FALSE)
   }
 
-  resp <- httr2::req_perform(req)
-  tryCatch(
-    httr2::resp_body_json(resp),
-    error = function(e) list(path = path_in_repo, repo_id = repo_id)
-  )
+  header <- list(key = "header", value = list(
+    summary = commit_message %||% paste("Upload", path_in_repo), description = ""
+  ))
+  lines <- vapply(list(header, item), function(line) {
+    as.character(jsonlite::toJSON(line, auto_unbox = TRUE, digits = NA))
+  }, character(1))
+  body <- charToRaw(enc2utf8(paste0(lines, "\n", collapse = "")))
+  request("commit") |>
+    httr2::req_body_raw(body, type = "application/x-ndjson") |>
+    httr2::req_perform() |>
+    httr2::resp_body_json()
+}
+
+
+# Ask for Git LFS basic transfer. Hash and stream the file from disk.
+hf_upload_lfs <- function(path, repo_type, repo_id, revision, token, size) {
+  con <- file(path, "rb")
+  on.exit(close(con), add = TRUE)
+  object <- list(oid = unclass(as.character(openssl::sha256(con))), size = size)
+  url <- paste0("https://huggingface.co/", hf_repo_url_prefix(repo_type),
+                repo_id, ".git/info/lfs/objects/batch")
+  mime <- "application/vnd.git-lfs+json"
+  batch <- httr2::request(url) |>
+    httr2::req_auth_bearer_token(token) |>
+    httr2::req_headers(Accept = mime) |>
+    httr2::req_body_json(list(operation = "upload", transfers = list("basic"),
+                               objects = list(object), hash_algo = "sha256",
+                               ref = list(name = utils::URLdecode(revision))), type = mime) |>
+    httr2::req_perform() |>
+    httr2::resp_body_json()
+  result <- batch$objects[[1L]]
+  if (!identical(result$oid, object$oid) || !is.null(result$error)) {
+    stop("Hub rejected the Git LFS upload.", call. = FALSE)
+  }
+  if (is.null(result$actions)) return(object) # Already present.
+  upload <- result$actions$upload
+  if (!rlang::is_string(upload$href) || !startsWith(upload$href, "https://") ||
+      !is.null(upload$header$chunk_size)) {
+    stop("Expected a signed Git LFS basic upload URL. Use the Hugging Face CLI for multipart uploads.",
+         call. = FALSE)
+  }
+  # Signed storage URLs do not receive the user's Hub credentials.
+  httr2::request(upload$href) |>
+    httr2::req_method("PUT") |>
+    httr2::req_body_file(path, type = "application/octet-stream") |>
+    httr2::req_perform()
+  verify <- result$actions$verify$href
+  if (!is.null(verify)) {
+    if (!startsWith(verify, "https://huggingface.co/")) {
+      stop("Unexpected Git LFS verification host.", call. = FALSE)
+    }
+    httr2::request(verify) |>
+      httr2::req_auth_bearer_token(token) |>
+      httr2::req_body_json(object) |>
+      httr2::req_perform()
+  }
+  object
 }
 
 
@@ -948,6 +1061,33 @@ hf_delete_repo <- function(repo_id,
 }
 
 
+hf_tag <- function(prefix, values) {
+  if (!length(values)) return(NULL)
+  prefix <- paste0(prefix, ":")
+  ifelse(startsWith(values, prefix), values, paste0(prefix, values))
+}
+
+hf_hub_sort <- function(sort) {
+  if (is.null(sort)) return(NULL)
+  switch(sort, created = , created_at = "createdAt", updated = ,
+         last_modified = "lastModified", trending_score = "trendingScore", sort)
+}
+
+hf_hub_gated <- function(gated) {
+  if (is.null(gated)) return(NULL)
+  if (!rlang::is_bool(gated)) stop("`gated` must be TRUE or FALSE.", call. = FALSE)
+  if (gated) "true" else "false"
+}
+
+# httr2 normalizes %2F to a path separator when modifying the query.
+# Reattach the query to the original path to preserve slashes inside git refs.
+hf_hub_query <- function(req, params) {
+  updated <- httr2::req_url_query(req, !!!params, .multi = "explode")
+  if (!grepl("%", req$url, fixed = TRUE)) return(updated)
+  query <- sub("^[^?]*", "", updated$url)
+  httr2::req_url(updated, paste0(sub("[?].*$", "", req$url), query))
+}
+
 hf_hub_get_json <- function(url, params = NULL, token = NULL,
                             error = "Hub API request failed") {
   req <- httr2::request(url)
@@ -956,9 +1096,10 @@ hf_hub_get_json <- function(url, params = NULL, token = NULL,
   }
   params <- purrr::compact(params %||% list())
   if (length(params) > 0) {
-    req <- do.call(httr2::req_url_query, c(list(req), params))
+    req <- hf_hub_query(req, params)
   }
   req |>
+    hf_req_retry() |>
     httr2::req_error(body = function(resp) error) |>
     httr2::req_perform() |>
     httr2::resp_body_json()
@@ -966,9 +1107,10 @@ hf_hub_get_json <- function(url, params = NULL, token = NULL,
 
 
 hf_hub_paginated_get <- function(url, params = NULL, limit = 30, token = NULL,
-                                 error = "Hub API request failed") {
-  if (!is.numeric(limit) || length(limit) != 1L || is.na(limit) || limit < 0) {
-    stop("`limit` must be a non-negative number.", call. = FALSE)
+                                 error = "Hub API request failed", page_size = 100L) {
+  if (!is.numeric(limit) || length(limit) != 1L || is.na(limit) ||
+      limit < 0 || limit != trunc(limit)) {
+    stop("`limit` must be a non-negative whole number or Inf.", call. = FALSE)
   }
   if (limit == 0) {
     return(list())
@@ -982,16 +1124,17 @@ hf_hub_paginated_get <- function(url, params = NULL, limit = 30, token = NULL,
   remaining <- limit
 
   repeat {
-    page_limit <- if (is.infinite(remaining)) 100L else min(100L, remaining)
+    page_limit <- min(page_size, remaining)
     req <- httr2::request(next_url %||% url)
     if (!is.null(token)) {
       req <- httr2::req_auth_bearer_token(req, token)
     }
     if (is.null(next_url)) {
       page_params <- c(purrr::compact(params %||% list()), list(limit = page_limit))
-      req <- do.call(httr2::req_url_query, c(list(req), page_params))
+      req <- hf_hub_query(req, page_params)
     }
     resp <- req |>
+      hf_req_retry() |>
       httr2::req_error(body = function(resp) error) |>
       httr2::req_perform()
     page <- httr2::resp_body_json(resp)
@@ -1009,6 +1152,10 @@ hf_hub_paginated_get <- function(url, params = NULL, limit = 30, token = NULL,
     next_url <- hf_link_next(httr2::resp_header(resp, "link"))
     if (is.null(next_url)) {
       break
+    }
+    if (!startsWith(next_url, "https://huggingface.co/api/") ||
+        identical(next_url, req$url)) {
+      stop("Invalid Hub pagination link.", call. = FALSE)
     }
   }
 
@@ -1036,14 +1183,11 @@ hf_bind_records <- function(records, row) {
     if (any(lengths(values) != 1L)) {
       return(NULL)
     }
-    list_cells <- vapply(values, is.list, logical(1))
-    if (all(list_cells)) {
-      return(unlist(values, recursive = FALSE, use.names = FALSE))
-    }
-    if (any(list_cells)) {
+    column <- unlist(values, recursive = FALSE, use.names = FALSE)
+    if (is.list(column) && !all(vapply(values, is.list, logical(1)))) {
       return(NULL)
     }
-    unlist(values, use.names = FALSE)
+    column
   })
 
   if (any(vapply(columns, is.null, logical(1)))) {
@@ -1061,7 +1205,7 @@ hf_link_next <- function(link) {
   if (is.null(link) || !nzchar(link)) {
     return(NULL)
   }
-  links <- strsplit(link, ",", fixed = TRUE)[[1]]
+  links <- strsplit(link, ",(?=\\s*<)", perl = TRUE)[[1]]
   next_link <- links[grepl('rel="next"', links, fixed = TRUE)]
   if (length(next_link) == 0) {
     return(NULL)
@@ -1102,6 +1246,12 @@ hf_repo_api_url <- function(repo_type, repo_id, ...) {
 }
 
 
+hf_file_path <- function(path) {
+  parts <- strsplit(path, "/", fixed = TRUE)[[1L]]
+  paste(vapply(parts, utils::URLencode, character(1), reserved = TRUE, repeated = TRUE),
+        collapse = "/")
+}
+
 hf_repo_resolve_url <- function(repo_type, repo_id, revision, filename) {
   paste0(
     "https://huggingface.co/",
@@ -1110,7 +1260,7 @@ hf_repo_resolve_url <- function(repo_type, repo_id, revision, filename) {
     "/resolve/",
     utils::URLencode(revision, reserved = TRUE),
     "/",
-    utils::URLencode(filename, reserved = FALSE)
+    hf_file_path(filename)
   )
 }
 
@@ -1154,7 +1304,7 @@ hf_confirm_write <- function(confirm, action) {
 }
 
 
-hf_empty_providers <- function(model_id) {
+hf_empty_providers <- function() {
   tibble::tibble(
     model_id = character(),
     provider = character(),
@@ -1168,6 +1318,16 @@ hf_empty_providers <- function(model_id) {
     supports_structured_output = logical(),
     first_token_latency_ms = numeric(),
     throughput = numeric(),
-    is_model_author = logical()
+    is_model_author = logical(),
+    provider_name = character(),
+    max_completion_tokens = integer(),
+    cache_read_price = numeric(),
+    cache_write_price = numeric(),
+    quantization = character(),
+    uptime_last_day_percent = numeric(),
+    supported_parameters = list(),
+    input_modalities = list(),
+    output_modalities = list(),
+    reasoning = list()
   )
 }

@@ -5,8 +5,8 @@ output: github_document
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
 ```{r, include = FALSE}
-has_hf_token <- nzchar(Sys.getenv("HF_TOKEN", unset = "")) ||
-  nzchar(Sys.getenv("HUGGING_FACE_HUB_TOKEN", unset = ""))
+has_hf_token <- identical(Sys.getenv("HF_RUN_README_INFERENCE"), "true") &&
+  (nzchar(Sys.getenv("HF_TOKEN")) || nzchar(Sys.getenv("HUGGING_FACE_HUB_TOKEN")))
 options(cli.num_colors = 1, crayon.enabled = FALSE, pillar.subtle = FALSE)
 knitr::opts_chunk$set(
   collapse = TRUE,
@@ -19,7 +19,7 @@ knitr::opts_chunk$set(
 ```
 
 ```{r readme-load, include = FALSE, eval = TRUE}
-devtools::load_all(".", quiet = TRUE)
+library(huggingfaceR)
 ```
 
 # huggingfaceR <a href="https://farach.github.io/huggingfaceR/"><img src="https://raw.githubusercontent.com/farach/huggingfaceR/main/man/figures/logo.svg" align="right" height="139" alt="huggingfaceR logo" /></a>
@@ -30,57 +30,98 @@ devtools::load_all(".", quiet = TRUE)
 [![R-CMD-check](https://github.com/farach/huggingfaceR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/farach/huggingfaceR/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-An API-first R package for accessing machine learning models, embeddings, and
-datasets on the [Hugging Face Hub](https://huggingface.co) via the Hugging Face
-Inference API. No Python is required for API workflows. Optional local embeddings
-and text classification use Python through `reticulate`; see
-[Local models](https://farach.github.io/huggingfaceR/articles/local-models.html).
-The Inference API serves a curated subset of
-the Hub's 500,000+ models -- use `hf_check_inference()` to verify model
-availability.
+Search the [Hugging Face Hub](https://huggingface.co), load datasets, and
+run models from R. The hosted APIs work without Python.
+[Local models](https://farach.github.io/huggingfaceR/dev/articles/local-models.html)
+use Python through `reticulate`.
 
 ## Installation
 
-Use the [CRAN stable documentation](https://farach.github.io/huggingfaceR/)
-for the released package. Development documentation for `main` is published
-under `/dev/` on the same site, with a Versions menu to switch between them.
-New development functions may not yet be on CRAN.
+The examples below use **huggingfaceR 2.5.0**. Install from
+[GitHub](https://farach.github.io/huggingfaceR/dev/) for the version on
+`main`. The [stable documentation](https://farach.github.io/huggingfaceR/)
+covers the version available on CRAN.
 
-Released version from CRAN:
-```{r}
-install.packages("huggingfaceR")
+```{r, eval = FALSE}
+# install.packages("remotes")
+remotes::install_github("farach/huggingfaceR")
+
+# For the CRAN version, use install.packages("huggingfaceR")
 ```
 
-Development version from GitHub:
+## Try a public dataset
 
-```{r}
-# install.packages("devtools")
-devtools::install_github("farach/huggingfaceR")
-```
+No token is needed for this example. Check which IMDb splits exist, then
+load five training labels without converting the review text. The
+`.dataset` and `.split` columns identify where each row came from.
 
-See the official [CRAN package page](https://CRAN.R-project.org/package=huggingfaceR)
-for release metadata and package checks.
-
-## Setup
-
-Get a free API token by following the
-[Hugging Face access tokens documentation](https://huggingface.co/docs/hub/security-tokens).
-Inference requests need a token with the **Make calls to Inference Providers**
-permission. Inference is billed per request: PRO and Team plans include a small
-monthly credit, while Free accounts must
-[buy credits](https://huggingface.co/docs/inference-providers/pricing) first.
-Hub search and dataset loading are not billed. Then configure the token in R:
-
-```{r}
+```{r public-imdb, eval = TRUE}
 library(huggingfaceR)
-
-hf_set_token("hf_your_token_here", store = TRUE)
-hf_whoami()
+imdb_id <- "stanfordnlp/imdb"
+hf_dataset_splits(imdb_id)
+labels <- hf_load_dataset(imdb_id, split = "train", columns = "label", limit = 5)
+labels
 ```
 
-huggingfaceR reads the `HF_TOKEN` environment variable and falls back to the
-legacy `HUGGING_FACE_HUB_TOKEN`, so a token already configured for the `hf` CLI
-or the Python client works without extra setup.
+Use the [dataset guide](https://farach.github.io/huggingfaceR/dev/articles/hub-datasets-and-modeling.html)
+to check download sizes, list Parquet files, or read Croissant metadata.
+
+## Choose a provider
+
+A model on the Hub may have several providers or none. Compare live
+providers that support tools and at least 32,000 tokens of context.
+The catalog is public. Each row represents a model and provider pair.
+
+```{r public-catalog, eval = TRUE}
+providers <- hf_router_models()
+candidates <- subset(providers, status == "live" & supports_tools &
+                       context_length >= 32000)
+head(candidates[c("model_id", "provider", "context_length")], 3)
+```
+
+## Set up inference
+
+Create a [token](https://huggingface.co/settings/tokens) with **Make calls
+to Inference Providers** permission. Set `HF_TOKEN` in your R environment
+or call `hf_set_token()` for the current session. The package also reads
+`HUGGING_FACE_HUB_TOKEN`. Check [inference pricing](https://huggingface.co/docs/inference-providers/pricing)
+before running the model examples. The following calls only read account data.
+
+```{r account-credits, eval = FALSE}
+hf_whoami()$token_role
+credits <- hf_get_credits()
+credits$balanceUsd
+```
+
+## Inspect a chat response
+
+The [router](https://huggingface.co/docs/inference-providers/routing) weighs
+price, speed and reliability. Append `:fastest` to prioritize throughput
+or `:cheapest` to prioritize price. A named provider disables failover.
+Use `details = TRUE` to check why generation stopped and how many tokens
+the provider reported.
+
+```{r inference-details, eval = FALSE}
+answer <- hf_chat(
+  "What is a factor in R? Answer in one sentence.",
+  model = paste0(hf_default_model("chat"), ":fastest"),
+  max_tokens = 60, details = TRUE
+)
+answer[c("content", "finish_reason")]
+answer$usage[[1]]
+```
+
+For native response objects and streamed events, see
+[Responses and Messages](https://farach.github.io/huggingfaceR/dev/articles/llm-chat-and-generation.html).
+For a probability instead of generated text, ask a decision model a
+yes-or-no question. The model's estimate is between 0 and 1.
+
+```{r inference-decision, eval = FALSE}
+ticket <- hf_decide("My order arrived with a cracked screen.", list(
+  damage = list(type = "noul", instructions = "Does the customer report damage?")
+))
+ticket$answers$damage$noul
+```
 
 ## Text Classification
 
@@ -108,6 +149,17 @@ embeddings <- hf_embed(sentences)
 embeddings
 
 hf_similarity(embeddings)
+```
+
+For a model served through the embeddings API, batch texts in one request.
+The result keeps the input order, including missing rows.
+
+```{r inference-vectors, eval = FALSE}
+vectors <- hf_embed(
+  c("late delivery", NA, "package arrived late"),
+  model = "Qwen/Qwen3-Embedding-8B", api = "router"
+)
+vectors[c("text", "n_dims")]
 ```
 
 ## Chat with Open-Source LLMs
@@ -199,7 +251,7 @@ hf_detect_objects(image, threshold = 0.5) |>
 
 ## Tidyverse Integration
 
-All functions accept character vectors and return tibbles.
+Pass a column of reviews to `hf_classify()` and unpack its labels and scores.
 
 ```{r, eval = has_hf_token}
 library(dplyr)
@@ -222,76 +274,61 @@ reviews |>
 
 ### Tidymodels
 
-Use embeddings as features in machine learning workflows:
+Use `step_hf_embed()` to turn a text column into numeric predictors. Baking
+the recipe calls the embedding model.
 
-```{r}
-library(tidymodels)
-
+```{r inference-recipe, eval = FALSE}
+library(recipes)
+train_data <- data.frame(
+  text = c("Good value", "It broke", "Fast delivery", "Arrived late"),
+  sentiment = factor(c("positive", "negative", "positive", "negative"))
+)
 rec <- recipe(sentiment ~ text, data = train_data) |>
-  step_hf_embed(text)
-
-wf <- workflow() |>
-  add_recipe(rec) |>
-  add_model(logistic_reg()) |>
-  fit(data = train_data)
+  step_hf_embed(text) |>
+  prep()
+dim(bake(rec, new_data = NULL))
 ```
 
-### Tidytext
+### Semantic search
 
-Semantic search and document clustering:
+Embed the documents once and reuse the vectors for each query.
 
-```{r}
-docs |>
-  hf_embed_text(text) |>
-  hf_nearest_neighbors("machine learning", k = 5)
-
-docs |>
-  hf_embed_text(text) |>
-  hf_cluster_texts(k = 3) |>
-  hf_extract_topics(text_col = "text", k = 3)
+```{r inference-search, eval = FALSE}
+docs <- data.frame(text = c("Fitting a regression", "Baking bread", "Training a classifier"))
+index <- hf_embed_text(docs, text)
+hf_nearest_neighbors(index, "machine learning", k = 2)
 ```
 
-## Hub and Datasets
+## Search and download Hub files
 
-```{r, eval = has_hf_token}
-# Search models
-hf_search_models(task = "text-classification", limit = 5)
+Request only the fields you plan to compare. With `expand`, the result
+uses the Hub's field names, including `id` for the repository.
 
-# Load datasets into tibbles (no Python needed)
-imdb <- hf_load_dataset("imdb", split = "train", limit = 5)
-imdb |>
-  dplyr::mutate(text = substr(text, 1, 80))
+```{r public-search, eval = TRUE}
+models <- hf_search_models(
+  task = "text-generation", gated = FALSE, num_parameters = "min:1B,max:8B",
+  sort = "trending_score", expand = c("downloads", "trendingScore"), limit = 3
+)
+models[c("id", "downloads", "trendingScore")]
+```
 
-# Hugging Face split slices work too
-imdb_sample <- hf_load_dataset("imdb", split = "train[:10%]", limit = 5)
-imdb_sample |>
-  dplyr::mutate(text = substr(text, 1, 80))
-
-# Download files and inspect provider options
-hf_list_repo_files("BAAI/bge-small-en-v1.5", recursive = FALSE)
-readme <- hf_hub_download("BAAI/bge-small-en-v1.5", "README.md")
+```{r public-download, eval = TRUE}
+repo <- "BAAI/bge-small-en-v1.5"
+files <- hf_list_repo_files(repo, recursive = FALSE, limit = 5)
+files[c("path", "size")]
+readme <- hf_hub_download(repo, "README.md")
 readLines(readme, n = 3)
-hf_list_providers("Qwen/Qwen2.5-72B-Instruct")
 ```
 
-```{r}
-# Guarded dataset publishing requires a write-scoped token and confirm = TRUE
-hf_push_dataset(mtcars, "your-username/mtcars-small", confirm = TRUE)
-```
+## Guides for 2.5.0
 
-## Learn More
-
-- [CRAN package page](https://CRAN.R-project.org/package=huggingfaceR)
-- [Package website](https://farach.github.io/huggingfaceR/)
-- `vignette("getting-started")` -- setup and first examples
-- `vignette("text-classification")` -- sentiment analysis and zero-shot labeling
-- `vignette("embeddings-and-similarity")` -- semantic search, clustering, visualization
-- `vignette("llm-chat-and-generation")` -- conversations and text generation
-- `vignette("structured-extraction-and-tools")` -- typed extraction, streaming, and tool calls
-- `vignette("multimodal-images-audio-speech")` -- transcription, image generation, and vision
-- `vignette("hub-datasets-and-modeling")` -- Hub discovery and tidymodels pipelines
-- `vignette("hub-download-upload-share")` -- downloads, providers, and guarded Hub writes
-- `vignette("anthropic-economic-index")` -- AI productivity research with the Anthropic Economic Index
+- [Getting started](https://farach.github.io/huggingfaceR/dev/articles/getting-started.html) covers setup and a first request.
+- [Classification](https://farach.github.io/huggingfaceR/dev/articles/text-classification.html) compares sentiment, zero-shot labels and decision scores.
+- [Embeddings](https://farach.github.io/huggingfaceR/dev/articles/embeddings-and-similarity.html) covers vector formats, search and clustering.
+- [Structured extraction and tools](https://farach.github.io/huggingfaceR/dev/articles/structured-extraction-and-tools.html) shows how to run R functions from a conversation.
+- [Images, audio and video](https://farach.github.io/huggingfaceR/dev/articles/multimodal-images-audio-speech.html) covers speech, segmentation, image edits and video generation.
+- [Hub files](https://farach.github.io/huggingfaceR/dev/articles/hub-download-upload-share.html) covers provider metadata, downloads and guarded uploads.
+- [Anthropic Economic Index](https://farach.github.io/huggingfaceR/dev/articles/anthropic-economic-index.html) applies these tools to a research dataset.
 
 ## License
 

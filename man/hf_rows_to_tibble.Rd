@@ -4,10 +4,12 @@
 \alias{hf_rows_to_tibble}
 \title{Convert Dataset Server Rows to a Tibble}
 \usage{
-hf_rows_to_tibble(rows)
+hf_rows_to_tibble(rows, columns = NULL)
 }
 \arguments{
 \item{rows}{A list of row payloads, each a named list of field values.}
+
+\item{columns}{Optional character vector of fields to convert.}
 }
 \value{
 A tibble with one row per element of `rows`.

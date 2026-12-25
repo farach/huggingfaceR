@@ -9,7 +9,10 @@ hf_embed(
   model = hf_default_model("embed"),
   token = NULL,
   endpoint_url = NULL,
-  ...
+  ...,
+  api = "auto",
+  dimensions = NULL,
+  encoding_format = NULL
 )
 }
 \arguments{
@@ -24,7 +27,18 @@ Default: "BAAI/bge-small-en-v1.5" (384-dim embeddings).}
 When provided, requests are sent to this URL instead of the public
 Inference API. Use for models deployed on dedicated Inference Endpoints.}
 
-\item{...}{Additional arguments (currently unused).}
+\item{...}{Reserved for future use.}
+
+\item{api}{One of `"auto"`, `"task"` or `"router"`. Auto keeps the task
+format for dedicated endpoints and hf-inference models. It selects
+`/v1/embeddings` for other live providers or router-specific options.
+Use `api = "router"` to skip the provider lookup.}
+
+\item{dimensions}{Optional positive integer output dimension for router
+models supporting shortened embeddings.}
+
+\item{encoding_format}{Optional `"float"` or `"base64"` router encoding.
+Both yield numeric vectors. Base64 transports little-endian float32 values.}
 }
 \value{
 A tibble with columns: text, embedding (list-column of numeric vectors), n_dims

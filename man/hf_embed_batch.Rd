@@ -11,7 +11,10 @@ hf_embed_batch(
   batch_size = 100L,
   max_active = 10L,
   progress = TRUE,
-  endpoint_url = NULL
+  endpoint_url = NULL,
+  api = "auto",
+  dimensions = NULL,
+  encoding_format = NULL
 )
 }
 \arguments{
@@ -29,6 +32,17 @@ Default: "BAAI/bge-small-en-v1.5" (384-dim embeddings).}
 \item{progress}{Logical. Show progress bar. Default: TRUE.}
 
 \item{endpoint_url}{Character string or NULL. A custom Inference Endpoint URL.}
+
+\item{api}{One of `"auto"`, `"task"` or `"router"`. Auto keeps the task
+format for dedicated endpoints and hf-inference models. It selects
+`/v1/embeddings` for other live providers or router-specific options.
+Use `api = "router"` to skip the provider lookup.}
+
+\item{dimensions}{Optional positive integer output dimension for router
+models supporting shortened embeddings.}
+
+\item{encoding_format}{Optional `"float"` or `"base64"` router encoding.
+Both yield numeric vectors. Base64 transports little-endian float32 values.}
 }
 \value{
 A tibble with columns:

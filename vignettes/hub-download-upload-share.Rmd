@@ -35,6 +35,16 @@ hf_whoami() |>
   select(name, token_name, token_role, billing_mode, is_pro)
 ```
 
+To check available credits, call `hf_get_credits()`. The default is your
+personal account. Pass `organization` explicitly to inspect an organization,
+even if you set `HF_BILL_TO`. Keep account details out of published reports.
+
+```{r account-balance, eval = FALSE}
+balance <- hf_get_credits()
+balance$balanceUsd
+balance$billingMode
+```
+
 ## Download files
 
 Use `hf_list_repo_files()` to inspect a repository tree, then download specific
@@ -54,11 +64,32 @@ Dataset and Space repositories use the same interface:
 hf_list_repo_files("stanfordnlp/imdb", repo_type = "dataset", recursive = FALSE)
 ```
 
+For a large repository, point `path` at a subdirectory and set `limit`.
+The client follows pages until it reaches that limit or runs out of files.
+
+```{r public-tree, eval = FALSE}
+parts <- hf_list_repo_files(
+  "stanfordnlp/imdb", repo_type = "dataset", revision = "main",
+  path = "plain_text", limit = 2
+)
+parts[c("path", "size")]
+```
+
 ## Search Spaces and papers
 
 ```{r}
 hf_search_spaces("chat", limit = 5)
 hf_search_papers("transformers", limit = 5)
+```
+
+Search for Spaces linked to a model and papers ranked by a search phrase.
+Results depend on what authors have linked and indexed.
+
+```{r public-discovery, eval = FALSE}
+spaces <- hf_search_spaces(models = "black-forest-labs/FLUX.1-dev", limit = 3)
+papers <- hf_search_papers("sentence embeddings", limit = 3)
+spaces
+papers
 ```
 
 ## Choose providers before batch jobs
@@ -94,6 +125,8 @@ hf_check_inference("BAAI/bge-small-en-v1.5")
 
 Write operations are intentionally explicit. They require `confirm = TRUE`, a
 write-scoped token, and safe defaults that avoid accidental overwrites.
+The upload helper supports regular Git files and basic Git LFS transfers.
+Use a client with multipart LFS or Xet support when the repository requires it.
 
 ```{r, eval = FALSE}
 repo_id <- "your-username/analysis-results"

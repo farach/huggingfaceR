@@ -141,7 +141,7 @@ test_that("hf_error_body translates token and rate-limit errors", {
     body = charToRaw('{"error":"You have exceeded your monthly included credits"}')
   )
   credit_msg <- hf_error_body("org/model")(credit_resp)
-  expect_match(credit_msg, "Free accounts include no monthly credits")
+  expect_match(credit_msg, "settings/billing")
   expect_match(credit_msg, "exceeded your monthly included credits")
 })
 

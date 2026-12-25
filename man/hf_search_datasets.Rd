@@ -11,7 +11,12 @@ hf_search_datasets(
   size = NULL,
   sort = "downloads",
   limit = 30,
-  token = NULL
+  token = NULL,
+  author = NULL,
+  gated = NULL,
+  tags = NULL,
+  benchmark = NULL,
+  expand = NULL
 )
 }
 \arguments{
@@ -21,14 +26,26 @@ hf_search_datasets(
 
 \item{language}{Character string. Filter by language.}
 
-\item{size}{Character string. Filter by size: "small", "medium", "large".}
+\item{size}{Hub size category, for example `"1K<n<10K"`.}
 
-\item{sort}{Character string. Sort by: "downloads", "likes", "created", "updated".
+\item{sort}{Sort by "downloads", "likes", "created", "updated" or "trending_score".
 Default: "downloads".}
 
 \item{limit}{Integer. Maximum number of datasets to return. Default: 30.}
 
 \item{token}{Character string or NULL. API token for authentication.}
+
+\item{author}{Dataset owner.}
+
+\item{gated}{Optional logical. Filter to gated or ungated repositories.}
+
+\item{tags}{Additional Hub filters.}
+
+\item{benchmark}{Optional benchmark name.}
+
+\item{expand}{Optional vector of Hub fields such as `"trendingScore"` or
+`"inferenceProviderMapping"`. Returns the selected API fields with their
+native names and `id` instead of the standard summary columns.}
 }
 \value{
 A tibble with dataset information.

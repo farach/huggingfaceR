@@ -17,7 +17,10 @@ hf_chat(
   callback = NULL,
   image = NULL,
   endpoint_url = NULL,
-  ...
+  ...,
+  session_id = NULL,
+  reasoning_effort = NULL,
+  details = FALSE
 )
 }
 \arguments{
@@ -26,7 +29,8 @@ hf_chat(
 \item{system}{Character string or NULL. Optional system prompt to set behavior.}
 
 \item{model}{Character string. Model ID from Hugging Face Hub.
-Default: "meta-llama/Llama-3.1-8B-Instruct". Use `:provider` suffix to select
+Default: "meta-llama/Llama-3.1-8B-Instruct". Append `:fastest` for
+throughput, `:cheapest` for price, or a `:provider` suffix to select
 a specific provider (e.g., "meta-llama/Llama-3.1-8B-Instruct:together").}
 
 \item{max_tokens}{Integer. Maximum tokens to generate. Default: 500.}
@@ -37,10 +41,8 @@ a specific provider (e.g., "meta-llama/Llama-3.1-8B-Instruct:together").}
 
 \item{tools}{A list of tool definitions created by \code{hf_tool()}, or NULL.}
 
-\item{tool_choice}{Character string or list controlling tool use. The public
-Hugging Face router currently supports "auto" and "none"; a tool name,
-"required", or full list can be used with compatible custom endpoints.
-Default: NULL.}
+\item{tool_choice}{Tool selection. Use "auto", "none", "required", a
+function name or a full list. Support depends on the provider.}
 
 \item{stream}{Logical. If TRUE, stream response deltas and return the
 reassembled final response. Default: FALSE.}
@@ -55,11 +57,22 @@ URL, local file path, raw vector, or list/vector of those.}
 When provided, requests are sent to this URL instead of the public
 Inference API. The endpoint must support the chat completions format.}
 
-\item{...}{Additional parameters passed to the model.}
+\item{...}{Additional chat fields such as `top_p`, `seed`, `stop`,
+`response_format` and `stream_options`.}
+
+\item{session_id}{Optional UUID sent in X-HF-Session-Id to keep a conversation
+on one provider for prompt caching. Reuse it only within that conversation.}
+
+\item{reasoning_effort}{Optional reasoning level such as "low" or "high".
+See [hf_router_models()] for model-specific choices.}
+
+\item{details}{Include the finish reason and full reported usage as extra
+columns. Usage may include cached prompt tokens. If no completion count
+is supplied, `tokens_used` is estimated from the text length.}
 }
 \value{
 A tibble with columns: role, content, model, tokens_used, and
-  tool_calls.
+  tool_calls. With `details = TRUE`, also includes finish_reason and usage.
 }
 \description{
 Have a conversation with an open-source language model via the Inference Providers API.

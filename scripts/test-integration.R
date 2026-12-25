@@ -483,10 +483,7 @@ test("hf_detect_objects returns bounding boxes", {
   result
 })
 
-# NOTE: hf_text_to_speech() is covered by mocked unit tests. Live TTS is omitted
-# because the public hf-inference provider currently returns "Model not
-# supported by provider hf-inference" for the available beginner-friendly TTS
-# candidates. Use a compatible provider suffix or dedicated endpoint to verify.
+# Run scripts/test-examples.R media to exercise live router speech and media.
 
 # --- 10. Text Tasks ---
 cat("\nText Tasks\n")

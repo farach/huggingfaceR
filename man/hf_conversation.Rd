@@ -7,7 +7,8 @@
 hf_conversation(
   system = NULL,
   model = hf_default_model("chat"),
-  endpoint_url = NULL
+  endpoint_url = NULL,
+  session_id = NULL
 )
 }
 \arguments{
@@ -17,6 +18,9 @@ hf_conversation(
 Default: "meta-llama/Llama-3.1-8B-Instruct".}
 
 \item{endpoint_url}{Character string or NULL. A custom Inference Endpoint URL.}
+
+\item{session_id}{Optional UUID sent in X-HF-Session-Id to keep a conversation
+on one provider for prompt caching. Reuse it only within that conversation.}
 }
 \value{
 A conversation object (list) that can be extended with chat().

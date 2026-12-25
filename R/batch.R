@@ -13,6 +13,9 @@ NULL
 #'   - `indices`: The original indices of the values
 #' @keywords internal
 batch_vector <- function(x, batch_size) {
+  if (!rlang::is_integerish(batch_size, n = 1L, finite = TRUE) || batch_size < 1) {
+    stop("`batch_size` must be a positive integer.", call. = FALSE)
+  }
   if (length(x) == 0) {
     return(list())
   }
@@ -74,6 +77,7 @@ hf_build_request <- function(model_id,
   req |>
     hf_req_bill_to() |>
     httr2::req_body_json(body) |>
+    httr2::req_error(body = hf_error_body(parsed$model)) |>
     hf_req_retry(max_tries = 3) |>
     httr2::req_throttle(rate = 10 / 1)
 }
@@ -94,8 +98,19 @@ hf_build_batch_requests <- function(model_id, inputs, parameters = NULL,
   )
 
   lapply(inputs, function(value) {
-    httr2::req_body_json(template, hf_inference_body(value, parameters))
+    hf_json_data(template, hf_inference_body(value, parameters))
   })
+}
+
+
+# httr2 serializes JSON only at send time. Reuse the validated JSON settings
+# across a batch, falling back to the public setter for other request shapes.
+hf_json_data <- function(template, data) {
+  if (!identical(template$body$type, "json") || !"data" %in% names(template$body)) {
+    return(httr2::req_body_json(template, data))
+  }
+  template$body$data <- data
+  template
 }
 
 

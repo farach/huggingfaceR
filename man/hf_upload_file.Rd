@@ -12,7 +12,8 @@ hf_upload_file(
   commit_message = NULL,
   token = NULL,
   overwrite = FALSE,
-  confirm = FALSE
+  confirm = FALSE,
+  revision = "main"
 )
 }
 \arguments{
@@ -25,18 +26,19 @@ Defaults to `basename(path)`.}
 
 \item{repo_type}{Character string. One of "model", "dataset", or "space".}
 
-\item{commit_message}{Character string or NULL. Commit message when supported
-by the Hub upload endpoint.}
+\item{commit_message}{Optional commit summary.}
 
 \item{token}{Character string or NULL. API token with write scope.}
 
 \item{overwrite}{Logical. If FALSE, error when `path_in_repo` already exists.}
 
 \item{confirm}{Logical. Must be TRUE to perform the write operation.}
+
+\item{revision}{Target branch. Defaults to main.}
 }
 \value{
-The parsed Hub API response, or the response path when the endpoint
-  returns no JSON body.
+The parsed Hub commit response. Supports regular files and Git LFS
+  basic transfers. Use the Hugging Face CLI for multipart or Xet-only uploads.
 }
 \description{
 Upload a local file into a model, dataset, or Space repository. This is a

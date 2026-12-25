@@ -8,8 +8,8 @@ pkgdown_validate_version <- function(
     stop("Documentation target must be dev or stable.")
   }
   if (target == "dev") {
-    if (!grepl("^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$", version)) {
-      stop("Development publishing requires a four-component package version.")
+    if (!grepl("^[0-9]+\\.[0-9]+\\.[0-9]+(\\.[0-9]+)?$", version)) {
+      stop("Development publishing requires a three- or four-component version.")
     }
   } else {
     if (!grepl("^[0-9]+\\.[0-9]+\\.[0-9]+$", version)) {
@@ -51,6 +51,9 @@ pkgdown_prepare <- function(
   publishing <- yaml::read_yaml("_pkgdown.yml")
   # Keep the release's reference and article indexes, not main's newer API.
   config$development <- publishing$development
+  # main can contain a release candidate before CRAN accepts it. Keep its
+  # documentation under /dev/ regardless of the number of version components.
+  if (target == "dev") config$development$mode <- "devel"
   config$navbar$components$versions <- publishing$navbar$components$versions
   config$navbar$structure$right <- unique(c(
     "versions",

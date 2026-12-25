@@ -22,13 +22,10 @@ hf_inference(
 
 \item{flatten}{Whether to flatten the results into a data frame. Default: TRUE (flatten the results)}
 
-\item{use_gpu}{API Only - Whether to use GPU for inference.}
+\item{use_gpu, use_cache, wait_for_model}{Legacy arguments retained for compatibility.
+Current hosted inference ignores them.}
 
-\item{use_cache}{API Only - Whether to use cached inference results for previously seen inputs.}
-
-\item{wait_for_model}{API Only - Whether to wait for the model to be ready instead of receiving a 503 error after a certain amount of time.}
-
-\item{use_auth_token}{API Only - The token to use as HTTP bearer authorization for the Inference API. Defaults to HUGGING_FACE_HUB_TOKEN environment variable.}
+\item{use_auth_token}{Optional bearer token. Defaults to HF_TOKEN, then HUGGING_FACE_HUB_TOKEN.}
 
 \item{stop_on_error}{API Only - Whether to throw an error if an API error is encountered. Defaults to FALSE (do not throw error).}
 }

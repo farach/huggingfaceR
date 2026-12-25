@@ -8,16 +8,15 @@
 #' @param message Character string. The user message to send to the model.
 #' @param system Character string or NULL. Optional system prompt to set behavior.
 #' @param model Character string. Model ID from Hugging Face Hub.
-#'   Default: "meta-llama/Llama-3.1-8B-Instruct". Use `:provider` suffix to select
+#'   Default: "meta-llama/Llama-3.1-8B-Instruct". Append `:fastest` for
+#'   throughput, `:cheapest` for price, or a `:provider` suffix to select
 #'   a specific provider (e.g., "meta-llama/Llama-3.1-8B-Instruct:together").
 #' @param max_tokens Integer. Maximum tokens to generate. Default: 500.
 #' @param temperature Numeric. Sampling temperature (0-2). Default: 0.7.
 #' @param token Character string or NULL. API token for authentication.
 #' @param tools A list of tool definitions created by \code{hf_tool()}, or NULL.
-#' @param tool_choice Character string or list controlling tool use. The public
-#'   Hugging Face router currently supports "auto" and "none"; a tool name,
-#'   "required", or full list can be used with compatible custom endpoints.
-#'   Default: NULL.
+#' @param tool_choice Tool selection. Use "auto", "none", "required", a
+#'   function name or a full list. Support depends on the provider.
 #' @param stream Logical. If TRUE, stream response deltas and return the
 #'   reassembled final response. Default: FALSE.
 #' @param callback Function called with each streamed text delta. When NULL and
@@ -27,10 +26,18 @@
 #' @param endpoint_url Character string or NULL. A custom Inference Endpoint URL.
 #'   When provided, requests are sent to this URL instead of the public
 #'   Inference API. The endpoint must support the chat completions format.
-#' @param ... Additional parameters passed to the model.
+#' @param session_id Optional UUID sent in X-HF-Session-Id to keep a conversation
+#'   on one provider for prompt caching. Reuse it only within that conversation.
+#' @param reasoning_effort Optional reasoning level such as "low" or "high".
+#'   See [hf_router_models()] for model-specific choices.
+#' @param details Include the finish reason and full reported usage as extra
+#'   columns. Usage may include cached prompt tokens. If no completion count
+#'   is supplied, `tokens_used` is estimated from the text length.
+#' @param ... Additional chat fields such as `top_p`, `seed`, `stop`,
+#'   `response_format` and `stream_options`.
 #'
 #' @returns A tibble with columns: role, content, model, tokens_used, and
-#'   tool_calls.
+#'   tool_calls. With `details = TRUE`, also includes finish_reason and usage.
 #' @export
 #'
 #' @examples
@@ -62,7 +69,8 @@ hf_chat <- function(message,
                     callback = NULL,
                     image = NULL,
                     endpoint_url = NULL,
-                    ...) {
+                    ..., session_id = NULL, reasoning_effort = NULL,
+                    details = FALSE) {
 
   body <- hf_chat_request_body(
     message,
@@ -73,6 +81,8 @@ hf_chat <- function(message,
     tools = tools,
     tool_choice = tool_choice,
     image = image,
+    session_id = session_id,
+    reasoning_effort = reasoning_effort,
     ...
   )
 
@@ -87,7 +97,12 @@ hf_chat <- function(message,
     hf_perform_chat_request(body, token = token, endpoint_url = endpoint_url)
   }
 
-  hf_chat_response_tibble(result, model)
+  out <- hf_chat_response_tibble(result, model)
+  if (isTRUE(details)) {
+    out$finish_reason <- result$choices[[1L]]$finish_reason %||% NA_character_
+    out$usage <- list(result$usage)
+  }
+  out
 }
 
 
@@ -181,6 +196,7 @@ hf_tool <- function(name, description, parameters = list(
 #' @param model Character string. Model ID from Hugging Face Hub.
 #'   Default: "meta-llama/Llama-3.1-8B-Instruct".
 #' @param endpoint_url Character string or NULL. A custom Inference Endpoint URL.
+#' @inheritParams hf_chat
 #'
 #' @returns A conversation object (list) that can be extended with chat().
 #' @export
@@ -199,13 +215,14 @@ hf_tool <- function(name, description, parameters = list(
 #' }
 hf_conversation <- function(system = NULL,
                             model = hf_default_model("chat"),
-                            endpoint_url = NULL) {
+                            endpoint_url = NULL, session_id = NULL) {
 
   structure(
     list(
       system = system,
       model = model,
       endpoint_url = endpoint_url,
+      session_id = session_id,
       history = list()
     ),
     class = "hf_conversation"
@@ -250,6 +267,7 @@ chat.hf_conversation <- function(conversation, message, token = NULL,
 
   body <- hf_chat_body(
     model = conversation$model,
+    session_id = conversation$session_id,
     messages = messages,
     max_tokens = max_tokens,
     temperature = temperature,
@@ -353,6 +371,7 @@ hf_run_tools <- function(conversation, tools, max_turns = 5L, token = NULL,
 
     body <- hf_chat_body(
       model = conversation$model,
+      session_id = conversation$session_id,
       messages = hf_conversation_messages(conversation),
       ...
     )
@@ -365,6 +384,7 @@ hf_run_tools <- function(conversation, tools, max_turns = 5L, token = NULL,
       conversation$history,
       list(hf_assistant_message(result))
     )
+    if (!length(result$choices[[1L]]$message$tool_calls)) return(conversation)
   }
 
   stop("Tool loop reached `max_turns` before a final response.", call. = FALSE)
@@ -521,11 +541,11 @@ hf_image_url <- function(image) {
     }
     raw <- readBin(image, what = "raw", n = file.info(image)$size)
     type <- hf_image_content_type(image)
-    return(paste0("data:", type, ";base64,", jsonlite::base64_enc(raw)))
+    return(paste0("data:", type, ";base64,", openssl::base64_encode(raw)))
   }
 
   if (is.raw(image)) {
-    return(paste0("data:image/png;base64,", jsonlite::base64_enc(image)))
+    return(paste0("data:image/png;base64,", openssl::base64_encode(image)))
   }
 
   stop("`image` must be a URL, local file path, or raw vector.", call. = FALSE)

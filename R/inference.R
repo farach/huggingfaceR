@@ -7,10 +7,9 @@
 #' @param model Either a downloaded model or pipeline from the Hugging Face Hub (using hf_load_pipeline()), or a model_id. Run hf_search_models(...) for model_ids.
 #' @param payload The data to predict on. Use one of the hf_*_payload() functions to create.
 #' @param flatten Whether to flatten the results into a data frame. Default: TRUE (flatten the results)
-#' @param use_gpu API Only - Whether to use GPU for inference.
-#' @param use_cache API Only - Whether to use cached inference results for previously seen inputs.
-#' @param wait_for_model API Only - Whether to wait for the model to be ready instead of receiving a 503 error after a certain amount of time.
-#' @param use_auth_token API Only - The token to use as HTTP bearer authorization for the Inference API. Defaults to HUGGING_FACE_HUB_TOKEN environment variable.
+#' @param use_gpu,use_cache,wait_for_model Legacy arguments retained for compatibility.
+#'   Current hosted inference ignores them.
+#' @param use_auth_token Optional bearer token. Defaults to HF_TOKEN, then HUGGING_FACE_HUB_TOKEN.
 #' @param stop_on_error API Only - Whether to throw an error if an API error is encountered. Defaults to FALSE (do not throw error).
 #'
 #' @returns The results of the inference
@@ -27,20 +26,8 @@ hf_inference <- function(model, payload, flatten = TRUE, use_gpu = FALSE, use_ca
   # If model is a model_id, use Inference API
   if (is.character(model)) {
 
-    if (is.null(use_auth_token)) use_auth_token <- hf_get_token(required = FALSE)
-
-    response <-
-      httr2::request(glue::glue("https://router.huggingface.co/hf-inference/models/{model}")) %>%
-      httr2::req_auth_bearer_token(token = use_auth_token) %>%
-      httr2::req_body_json(
-        payload
-      ) %>%
-      httr2::req_error(is_error = function(resp) stop_on_error) %>%
-      httr2::req_perform()
-
-    results <-
-      response %>%
-      httr2::resp_body_json(auto_unbox = TRUE)
+    # Parse directly into the requested shape, preserving decimal precision.
+    return(hf_make_api_request(model, payload, use_auth_token, stop_on_error, flatten))
 
   } else {
 
@@ -66,8 +53,8 @@ hf_inference <- function(model, payload, flatten = TRUE, use_gpu = FALSE, use_ca
 
           if (!requireNamespace("lsa", quietly = TRUE)) stop("You must install package lsa to compute sentence similarities.")
 
-          results <-
-            apply(model$encode(payload$inputs$sentences), 1, function(x) lsa::cosine(x, model$encode(payload$inputs$source_sentence) %>% as.numeric()))
+          query <- as.numeric(model$encode(payload$inputs$source_sentence))
+          results <- apply(model$encode(payload$inputs$sentences), 1, lsa::cosine, query)
         }
       } else{
 

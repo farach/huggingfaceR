@@ -16,7 +16,8 @@ stopifnot(identical(
   pkgdown_validate_version("2.4.0", "stable", "v2.4.0", "2.4.0"),
   "2.4.0"
 ))
-expect_failure(pkgdown_validate_version("2.4.0", "dev"), "four-component")
+stopifnot(identical(pkgdown_validate_version("2.5.0", "dev"), "2.5.0"))
+expect_failure(pkgdown_validate_version("2.5", "dev"), "three- or four-component")
 expect_failure(
   pkgdown_validate_version("2.4.0.9000", "stable", "v2.4.0.9000", "2.4.0"),
   "three-component"
@@ -54,6 +55,10 @@ local({
   destination <- file.path(root, "site")
   pkg <- pkgdown_prepare(source, destination, "dev")
   stopifnot(identical(basename(pkg$dst_path), "dev"))
+  desc[1, "Version"] <- "2.5.0"
+  write.dcf(desc, file.path(source, "DESCRIPTION"))
+  pkg <- pkgdown_prepare(source, destination, "dev")
+  stopifnot(identical(basename(pkg$dst_path), "dev"), pkg$development$in_dev)
   dir.create(pkg$dst_path, recursive = TRUE)
   writeLines("development sentinel", file.path(pkg$dst_path, "sentinel"))
   desc <- read.dcf(file.path(source, "DESCRIPTION"))

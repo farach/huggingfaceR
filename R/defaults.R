@@ -14,7 +14,8 @@
 #'   "generate", "fill_mask", "classify", "zero_shot", "embed", "summarize",
 #'   "translate", "ner", "question_answer", "table_question_answer",
 #'   "vision_chat", "transcribe", "text_to_speech", "text_to_image",
-#'   "classify_image", "caption_image", "detect_objects". When `NULL` (the
+#'   "classify_image", "caption_image", "detect_objects", "decide",
+#'   "text_to_video", "image_to_image", "segment_image". When `NULL` (the
 #'   default), the full registry is returned as a tibble.
 #'
 #' @returns When `task` is supplied, a single model-ID character string. When
@@ -47,7 +48,11 @@ hf_default_model <- function(task = NULL) {
     text_to_image         = "stabilityai/stable-diffusion-3-medium-diffusers",
     classify_image        = "google/vit-base-patch16-224",
     caption_image         = "google/gemma-3-4b-it",
-    detect_objects        = "facebook/detr-resnet-50"
+    detect_objects        = "facebook/detr-resnet-50",
+    decide                = "Cloudflare/clef-2",
+    text_to_video         = "Wan-AI/Wan2.2-TI2V-5B",
+    image_to_image        = "black-forest-labs/FLUX.2-dev",
+    segment_image         = "nvidia/segformer-b0-finetuned-ade-512-512"
   )
 
   if (is.null(task)) {

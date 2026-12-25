@@ -12,7 +12,9 @@ hf_transcribe(
   endpoint_url = NULL,
   content_type = NULL,
   max_active = getOption("huggingfaceR.max_active", 1L),
-  ...
+  ...,
+  api = "auto",
+  language = NULL
 )
 }
 \arguments{
@@ -41,7 +43,13 @@ times, and the first failing input stops the call with its error, as in
 sequential mode. Set `options(huggingfaceR.max_active = 4)` to change the
 default for every per-input function.}
 
-\item{...}{Additional arguments (currently unused).}
+\item{...}{Additional scalar multipart fields such as prompt or temperature.}
+
+\item{api}{Use `"router"` for multipart transcription or `"task"` for raw
+audio. Auto keeps the task API for the default Whisper model and dedicated
+endpoints, and uses the router for other hosted models or router options.}
+
+\item{language}{Optional language code for router transcription.}
 }
 \value{
 A tibble with columns: audio, text, chunks.

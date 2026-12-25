@@ -18,11 +18,10 @@ test_that("hf_embed handles NA values", {
 })
 
 test_that("hf_embed batches non-missing inputs", {
-  skip_on_cran()
-
   calls <- 0L
   testthat::local_mocked_bindings(
-    hf_embed_batch = function(text, model, token, batch_size, max_active, progress, endpoint_url) {
+    hf_embed_batch = function(text, model, token, batch_size, max_active,
+                              progress, endpoint_url, ...) {
       calls <<- calls + 1L
       expect_equal(text, c("a", "b", "c"))
       expect_equal(batch_size, 3L)

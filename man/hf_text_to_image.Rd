@@ -56,13 +56,9 @@ model via the Hugging Face Inference Providers API.
 }
 \section{Provider availability}{
 
-huggingfaceR's task functions speak the Hugging Face task API contract, which
-only the first-party `hf-inference` provider implements. Popular third-party
-image models (for example `black-forest-labs/FLUX.1-schnell`, served by
-nscale, Fal AI, and WaveSpeed) expose their own request and response formats
-and are therefore not reachable through this function; passing one raises an
-error naming the providers that serve it. Use a model served by
-`hf-inference`, or pass `endpoint_url` for a dedicated Inference Endpoint.
+Append `:fal-ai` to a supported Hub model ID to use Fal AI via the
+Hugging Face router. For example, use `"black-forest-labs/FLUX.1-schnell:fal-ai"`.
+The default route uses the hf-inference task API.
 }
 
 \examples{

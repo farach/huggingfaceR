@@ -161,6 +161,44 @@ hf_search_datasets(task = "text-classification", limit = 10)
 hf_search_datasets(search = "translation", sort = "likes", limit = 5)
 ```
 
+## Plan a dataset download
+
+Suppose you only need the labels in the IMDb test split. First find the
+configuration name and check the dataset's row count. The Croissant
+record describes the dataset and its source.
+
+```{r public-metadata, eval = FALSE}
+dataset <- "stanfordnlp/imdb"
+splits <- hf_dataset_splits(dataset)
+splits
+size <- hf_dataset_size(dataset)$size$dataset
+size$num_rows
+metadata <- hf_dataset_croissant(dataset)
+metadata$name
+```
+
+The Parquet manifest lists one row per file. Sum its `size` column
+to estimate the test split download in bytes. Check `attr(shards, "partial")`
+before treating the manifest as complete.
+
+```{r public-shards, eval = FALSE}
+shards <- hf_dataset_parquet("stanfordnlp/imdb", config = "plain_text")
+test_files <- subset(shards, split == "test")
+sum(test_files$size)
+```
+
+For a small sample, request rows directly. `columns` limits the fields
+converted to R and keeps the provenance columns. With `format = "parquet"`
+the client still downloads each required shard in full.
+
+```{r public-projection, eval = FALSE}
+sample_labels <- hf_load_dataset(
+  "stanfordnlp/imdb", config = "plain_text", split = "test",
+  columns = "label", limit = 20
+)
+table(sample_labels$label)
+```
+
 ## Loading Datasets with hf_load_dataset()
 
 ### Basic Usage

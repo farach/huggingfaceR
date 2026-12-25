@@ -114,17 +114,23 @@ convo$history
 Set `stream = TRUE` to receive deltas as they arrive. When `callback` is omitted,
 deltas print to the console.
 
-```{r}
+```{r inference-stream, eval = FALSE}
 pieces <- character()
 
 answer <- hf_chat(
   "Reply with exactly: OK",
   stream = TRUE,
+  details = TRUE,
   callback = function(delta) pieces <<- c(pieces, delta),
   temperature = 0,
   max_tokens = 8
 )
 
-paste0(pieces, collapse = "")
-answer
+stopifnot(identical(paste0(pieces, collapse = ""), answer$content[[1]]))
+answer$finish_reason
+answer$usage[[1]]
 ```
+
+The callback receives text fragments. The final row also contains any
+tool calls that arrived in fragments and the usage record when the
+provider sent one. Inspect that row before deciding which tools to run.

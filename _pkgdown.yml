@@ -119,12 +119,14 @@ reference:
     contents:
       - hf_set_token
       - hf_whoami
+      - hf_get_credits
 
   - title: "Text Classification"
     desc: "Classify text using pre-trained models or custom label sets."
     contents:
       - hf_classify
       - hf_classify_zero_shot
+      - hf_decide
 
   - title: "Text Tasks"
     desc: "Summarize, translate, extract entities, and answer questions over text and tables."
@@ -173,6 +175,8 @@ reference:
     desc: "Interact with open-source language models, tools, streaming, and vision."
     contents:
       - hf_chat
+      - hf_responses
+      - hf_messages
       - hf_tool
       - hf_run_tools
       - hf_describe_image
@@ -197,6 +201,10 @@ reference:
     contents:
       - hf_transcribe
       - hf_text_to_image
+      - hf_text_to_video
+      - hf_image_to_image
+      - hf_segment_image
+      - hf_classify_audio
       - hf_text_to_speech
       - hf_classify_image
       - hf_caption_image
@@ -212,6 +220,7 @@ reference:
       - hf_model_info
       - hf_check_inference
       - hf_list_providers
+      - hf_router_models
       - hf_clear_provider_cache
       - hf_list_repo_files
       - hf_hub_download
@@ -231,6 +240,10 @@ reference:
       - hf_dataset_filter
       - hf_dataset_statistics
       - hf_dataset_validity
+      - hf_dataset_size
+      - hf_dataset_splits
+      - hf_dataset_parquet
+      - hf_dataset_croissant
 
   - title: "Tidymodels"
     desc: "Use embeddings as features in tidymodels recipes."

@@ -61,11 +61,7 @@ hf_task_provider <- function(parsed, token = NULL, task = NULL) {
 
 # Resolves the OpenAI-compatible chat-completions URL.
 hf_chat_url <- function(endpoint_url = NULL) {
-  if (!is.null(endpoint_url)) {
-    return(paste0(sub("/$", "", endpoint_url), "/v1/chat/completions"))
-  }
-
-  "https://router.huggingface.co/v1/chat/completions"
+  hf_router_url("chat/completions", endpoint_url)
 }
 
 
@@ -117,7 +113,7 @@ hf_rate_limit_message <- function(hint = NULL) {
 # Builds the JSON body used by task-style inference requests.
 hf_inference_body <- function(inputs, parameters = NULL) {
   body <- list(inputs = inputs)
-  parameters <- purrr::compact(parameters %||% list())
+  parameters <- parameters[lengths(parameters) > 0L]
   if (length(parameters) > 0) {
     body$parameters <- parameters
   }
@@ -127,38 +123,29 @@ hf_inference_body <- function(inputs, parameters = NULL) {
 
 # Builds the JSON body used by OpenAI-compatible chat-completions requests.
 hf_chat_body <- function(model, messages, max_tokens = NULL, temperature = NULL,
-                         ...) {
-  body <- purrr::compact(list(
+                         ..., session_id = NULL) {
+  body <- list(
     model = model,
     messages = messages,
     max_tokens = max_tokens,
-    temperature = temperature
-  ))
-
-  dots <- purrr::compact(list(...))
-  if (length(dots) > 0) {
-    body <- c(body, dots)
+    temperature = temperature,
+    ...
+  )
+  body <- body[lengths(body) > 0L]
+  if (is.character(body[["stop"]])) body$stop <- unname(as.list(body[["stop"]]))
+  if (!is.null(session_id)) {
+    attr(body, "session_id") <- session_id
   }
-
   body
 }
 
 
 # Builds an authenticated chat-completions request without performing it.
 hf_build_chat_request <- function(body, token = NULL, endpoint_url = NULL) {
-  token <- hf_get_token(token, required = TRUE)
-
-  # The chat body carries the raw model spec, which may include a `:provider`
-  # or `:policy` suffix that the router resolves. Strip it before using the ID
-  # for Hub lookups in error messages.
-  model_id <- hf_parse_model(body$model %||% NULL)$model
-
-  httr2::request(hf_chat_url(endpoint_url)) |>
-    httr2::req_auth_bearer_token(token) |>
-    hf_req_bill_to() |>
-    httr2::req_body_json(body) |>
-    hf_req_retry(max_tries = 3) |>
-    httr2::req_error(body = hf_error_body(model_id, task = "conversational"))
+  session_id <- attr(body, "session_id", exact = TRUE)
+  attr(body, "session_id") <- NULL
+  hf_router_request("chat/completions", token, endpoint_url, session_id) |>
+    httr2::req_body_json(body)
 }
 
 
@@ -174,30 +161,52 @@ hf_perform_chat_request <- function(body, token = NULL, endpoint_url = NULL) {
 hf_perform_chat_stream <- function(body, callback = NULL, token = NULL,
                                    endpoint_url = NULL) {
   body$stream <- TRUE
+  if (is.null(endpoint_url) && is.null(body$stream_options)) {
+    body$stream_options <- list(include_usage = TRUE)
+  }
+  if (!is.null(callback) && !is.function(callback)) {
+    stop("`callback` must be a function.", call. = FALSE)
+  }
   req <- hf_build_chat_request(body, token = token, endpoint_url = endpoint_url)
   resp <- httr2::req_perform_connection(req)
   on.exit(resp$body$close(), add = TRUE)
+  hf_collect_chat(function() hf_sse_next(resp), callback)
+}
 
-  deltas <- character()
+
+# Keep usage-only events and combine tool fragments by their zero-based index.
+hf_collect_chat <- function(read_event, callback) {
+  deltas <- character(128L)
+  n <- 0L
+  calls <- list()
+  usage <- finish <- NULL
   repeat {
-    event <- httr2::resp_stream_sse(resp)
-    if (is.null(event)) {
-      break
+    parsed <- read_event()
+    if (is.null(parsed)) break
+    usage <- parsed$usage %||% usage
+    if (!length(parsed$choices)) next
+
+    choice <- parsed$choices[[1L]]
+    finish <- choice$finish_reason %||% finish
+    for (fragment in choice$delta$tool_calls) {
+      key <- as.character(fragment$index %||% 0L)
+      call <- calls[[key]]
+      call$id <- fragment$id %||% call$id
+      call$type <- fragment$type %||% call$type %||% "function"
+      for (field in c("name", "arguments")) {
+        piece <- fragment[["function"]][[field]]
+        if (!is.null(piece)) {
+          call[["function"]][[field]] <- paste0(call[["function"]][[field]] %||% "", piece)
+        }
+      }
+      calls[[key]] <- call
     }
 
-    data <- paste(event$data %||% character(), collapse = "\n")
-    if (!nzchar(data) || identical(data, "[DONE]")) {
-      if (identical(data, "[DONE]")) break
-      next
-    }
-
-    parsed <- jsonlite::fromJSON(data, simplifyVector = FALSE)
-    if (length(parsed$choices %||% list()) == 0) {
-      next
-    }
-    delta <- parsed$choices[[1]]$delta$content %||% ""
+    delta <- choice$delta$content %||% ""
     if (nzchar(delta)) {
-      deltas <- c(deltas, delta)
+      n <- n + 1L
+      if (n > length(deltas)) length(deltas) <- 2L * length(deltas)
+      deltas[[n]] <- delta
       if (is.null(callback)) {
         cat(delta)
       } else {
@@ -206,10 +215,12 @@ hf_perform_chat_stream <- function(body, callback = NULL, token = NULL,
     }
   }
 
-  content <- paste0(deltas, collapse = "")
+  if (length(calls)) calls <- unname(calls[order(as.integer(names(calls)))])
+  content <- paste0(deltas[seq_len(n)], collapse = "")
   list(
-    choices = list(list(message = list(role = "assistant", content = content))),
-    usage = list(completion_tokens = ceiling(nchar(content) / 4))
+    choices = list(list(message = list(role = "assistant", content = content,
+                                      tool_calls = calls), finish_reason = finish)),
+    usage = usage
   )
 }
 
@@ -241,16 +252,15 @@ hf_error_body <- function(model_id = NULL, task = NULL) {
     } else if (identical(status, 402L) ||
                grepl("credit|quota|payment", error_msg, ignore.case = TRUE)) {
       paste0(
-        "Inference Providers credits are used up. Free accounts include no ",
-        "monthly credits, so buy credits or upgrade to PRO at ",
-        "https://huggingface.co/settings/billing. Pricing: ",
-        "https://huggingface.co/docs/inference-providers/pricing. ",
-        "Original API message: ", error_msg
+        "Hugging Face billing error: ", error_msg,
+        " Check your credits and payment settings at ",
+        "https://huggingface.co/settings/billing."
       )
     } else if (identical(status, 429L) ||
                grepl("rate limit", error_msg, ignore.case = TRUE)) {
       hf_rate_limit_message("If you send many requests at once, lower `max_active`. ")
-    } else if (grepl("token|authoriz|authenticat", error_msg, ignore.case = TRUE)) {
+    } else if (status %in% c(401L, 403L) ||
+               grepl("invalid token|api token|authoriz|authenticat", error_msg, ignore.case = TRUE)) {
       paste0(
         "Invalid or missing API token. Set one with hf_set_token(). Inference ",
         "requires a token with the 'Make calls to Inference Providers' ",
@@ -293,7 +303,7 @@ hf_req_bill_to <- function(req, bill_to = NULL) {
 hf_max_active <- function(max_active = NULL) {
   max_active <- max_active %||% 1L
   if (!is.numeric(max_active) || length(max_active) != 1L || is.na(max_active) ||
-      max_active < 1 || max_active != trunc(max_active)) {
+      max_active < 1 || max_active > .Machine$integer.max || max_active != trunc(max_active)) {
     stop("`max_active` must be a single whole number of at least 1.", call. = FALSE)
   }
   as.integer(max_active)
@@ -416,7 +426,7 @@ hf_task_requests <- function(model, inputs, parameters = NULL, token = NULL,
           task = task
         )
       }
-      httr2::req_body_json(base, hf_inference_body(input, parameters))
+      hf_json_data(base, hf_inference_body(input, parameters))
     },
     parse = httr2::resp_body_json,
     max_active = max_active
@@ -564,7 +574,7 @@ hf_binary_generation_requests <- function(model, inputs, parameters = NULL,
           task = task
         )
       }
-      httr2::req_body_json(base, hf_inference_body(input, parameters))
+      hf_json_data(base, hf_inference_body(input, parameters))
     },
     parse = hf_binary_response,
     max_active = max_active,
@@ -587,13 +597,22 @@ hf_binary_response <- function(resp) {
 # Runs a chat-completions request for each body, optionally concurrently.
 hf_chat_requests <- function(bodies, token = NULL, endpoint_url = NULL,
                              max_active = 1L) {
+  template <- NULL
+  session <- NULL
   hf_map_requests(
     bodies,
     perform_one = function(body) {
       hf_perform_chat_request(body, token = token, endpoint_url = endpoint_url)
     },
     build_one = function(body) {
-      hf_build_chat_request(body, token = token, endpoint_url = endpoint_url)
+      id <- attr(body, "session_id", exact = TRUE)
+      if (is.null(template) || !identical(id, session)) {
+        session <<- id
+        template <<- hf_build_chat_request(body, token = token, endpoint_url = endpoint_url)
+        return(template)
+      }
+      attr(body, "session_id") <- NULL
+      hf_json_data(template, body)
     },
     parse = httr2::resp_body_json,
     max_active = max_active

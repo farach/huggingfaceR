@@ -12,7 +12,8 @@
 #' @param endpoint_url Character string or NULL. A custom Inference Endpoint URL.
 #'   When provided, requests are sent to this URL instead of the public
 #'   Inference API. Use for models deployed on dedicated Inference Endpoints.
-#' @param ... Additional arguments (currently unused).
+#' @inheritParams hf_embed_batch
+#' @param ... Reserved for future use.
 #'
 #' @returns A tibble with columns: text, embedding (list-column of numeric vectors), n_dims
 #' @export
@@ -29,7 +30,8 @@ hf_embed <- function(text,
                      model = hf_default_model("embed"),
                      token = NULL,
                      endpoint_url = NULL,
-                     ...) {
+                     ..., api = "auto", dimensions = NULL,
+                     encoding_format = NULL) {
   
   if (length(text) == 0) {
     return(tibble::tibble(text = character(), embedding = list(), n_dims = integer()))
@@ -53,7 +55,8 @@ hf_embed <- function(text,
     batch_size = length(valid_idx),
     max_active = 1L,
     progress = FALSE,
-    endpoint_url = endpoint_url
+    endpoint_url = endpoint_url,
+    api = api, dimensions = dimensions, encoding_format = encoding_format
   )
 
   if (any(batch_result$.error)) {
