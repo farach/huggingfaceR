@@ -81,7 +81,7 @@ head(candidates[c("model_id", "provider", "context_length")], 3)
 
 ## Set up inference
 
-For shared providers, create a [token](https://huggingface.co/settings/tokens)
+For shared providers, create a [token](https://huggingface.co/docs/hub/security-tokens)
 with **Make calls to Inference Providers** permission. For a
 [dedicated endpoint](#dedicated-inference-endpoints), grant permission to
 call Inference Endpoints and, for deployment from R, to manage them.
