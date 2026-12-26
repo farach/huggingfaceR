@@ -55,8 +55,8 @@ sum(cost_usd)
 
 Check [billing](https://huggingface.co/settings/billing) for the account
 that will own the endpoint. Create a [fine-grained
-token](https://huggingface.co/settings/tokens) with permission to
-**manage Inference Endpoints** and **make calls to Inference
+token](https://huggingface.co/docs/hub/security-tokens) with permission
+to **manage Inference Endpoints** and **make calls to Inference
 Endpoints**. Set `HF_TOKEN` in your R environment or use
 [`hf_set_token()`](https://farach.github.io/huggingfaceR/dev/reference/hf_set_token.md)
 interactively. Keep credentials out of server environment variables,

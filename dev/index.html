@@ -174,7 +174,7 @@
 <div class="section level2">
 <h2 id="set-up-inference">Set up inference<a class="anchor" aria-label="anchor" href="#set-up-inference"></a>
 </h2>
-<p>For shared providers, create a <a href="https://huggingface.co/settings/tokens" class="external-link">token</a> with <strong>Make calls to Inference Providers</strong> permission. For a <a href="#dedicated-inference-endpoints">dedicated endpoint</a>, grant permission to call Inference Endpoints and, for deployment from R, to manage them. Set <code>HF_TOKEN</code> in your R environment or call <code><a href="reference/hf_set_token.html">hf_set_token()</a></code> for the current session. The package also reads <code>HUGGING_FACE_HUB_TOKEN</code>. Check <a href="https://huggingface.co/docs/inference-providers/pricing" class="external-link">inference pricing</a> before running the model examples. The following calls only read account data.</p>
+<p>For shared providers, create a <a href="https://huggingface.co/docs/hub/security-tokens" class="external-link">token</a> with <strong>Make calls to Inference Providers</strong> permission. For a <a href="#dedicated-inference-endpoints">dedicated endpoint</a>, grant permission to call Inference Endpoints and, for deployment from R, to manage them. Set <code>HF_TOKEN</code> in your R environment or call <code><a href="reference/hf_set_token.html">hf_set_token()</a></code> for the current session. The package also reads <code>HUGGING_FACE_HUB_TOKEN</code>. Check <a href="https://huggingface.co/docs/inference-providers/pricing" class="external-link">inference pricing</a> before running the model examples. The following calls only read account data.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/hf_whoami.html">hf_whoami</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">token_role</span></span>
 <span><span class="va">credits</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_get_credits.html">hf_get_credits</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -433,9 +433,9 @@
 <span><span class="co">#&gt; # A tibble: 3 × 3</span></span>
 <span><span class="co">#&gt;   id                                           downloads trendingScore</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;                                            &lt;int&gt;         &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF      58433           249</span></span>
-<span><span class="co">#&gt; 2 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16       3866           134</span></span>
-<span><span class="co">#&gt; 3 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4      1814            52</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF      58433           272</span></span>
+<span><span class="co">#&gt; 2 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16       3866           143</span></span>
+<span><span class="co">#&gt; 3 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4      1814            55</span></span></code></pre></div>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">repo</span> <span class="op">&lt;-</span> <span class="st">"BAAI/bge-small-en-v1.5"</span></span>
 <span><span class="va">files</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_list_repo_files.html">hf_list_repo_files</a></span><span class="op">(</span><span class="va">repo</span>, recursive <span class="op">=</span> <span class="cn">FALSE</span>, limit <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>

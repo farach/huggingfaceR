@@ -384,6 +384,6 @@ Functions from earlier versions. These may require Python/reticulate.
 - [`hf_zero_shot_classification_payload()`](https://farach.github.io/huggingfaceR/dev/reference/hf_zero_shot_classification_payload.md)
   : Zero Shot Classification Payload
 - [`models_with_downloads`](https://farach.github.io/huggingfaceR/dev/reference/models_with_downloads.md)
-  : Dataset of model names, tasks & download info
+  : Model downloads on the Hugging Face Hub
 - [`` `%>%` ``](https://farach.github.io/huggingfaceR/dev/reference/pipe.md)
   : Pipe operator

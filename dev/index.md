@@ -77,8 +77,8 @@ head(candidates[c("model_id", "provider", "context_length")], 3)
 ## Set up inference
 
 For shared providers, create a
-[token](https://huggingface.co/settings/tokens) with **Make calls to
-Inference Providers** permission. For a [dedicated
+[token](https://huggingface.co/docs/hub/security-tokens) with **Make
+calls to Inference Providers** permission. For a [dedicated
 endpoint](#dedicated-inference-endpoints), grant permission to call
 Inference Endpoints and, for deployment from R, to manage them. Set
 `HF_TOKEN` in your R environment or call
@@ -385,9 +385,9 @@ models[c("id", "downloads", "trendingScore")]
 #> # A tibble: 3 × 3
 #>   id                                           downloads trendingScore
 #>   <chr>                                            <int>         <int>
-#> 1 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF      58433           249
-#> 2 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16       3866           134
-#> 3 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4      1814            52
+#> 1 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF      58433           272
+#> 2 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16       3866           143
+#> 3 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4      1814            55
 ```
 
 ``` r
