@@ -1,69 +1,33 @@
 ## Submission type
 
-This is an update of huggingfaceR from 2.3.0, currently on CRAN, to 2.4.0.
+This update of huggingfaceR from 2.4.0 to 2.5.0 adds tools to manage
+dedicated Hugging Face Inference Endpoints and expands support for
+inference providers, chat, media tasks and dataset access. Batch
+classification now preserves input order when reviews are missing.
+The package imports curl and openssl for HTTP and upload operations.
 
-This release makes existing functions faster and corrects the declared
-dependency versions:
+## Checks
 
-* Pairwise and nearest-neighbour similarity now use vectorized matrix
-  operations, and batch, dataset, and Hub results are assembled column by
-  column. Results are unchanged, except that a few edge cases that previously
-  raised errors now return `NA`, as described in NEWS.md.
-* 'RcppSimdJson' is a new suggested package for parsing large embedding
-  responses. It is used only through `requireNamespace()`, with 'jsonlite' as
-  the fallback, and the tests that use it are skipped when it is not installed.
-* The minimum version of 'httr2' is now 1.1.1. The embedding, classification,
-  and streaming chat functions use 'httr2' features that earlier releases do
-  not have, so those functions failed for users with an older 'httr2'. The
-  minimum versions of 'cli', 'dplyr', 'recipes', and 'testthat' were corrected
-  in the same way.
+The maintainer scheduled this submission through GitHub Actions. The
+workflow checks this source archive with R-devel on Linux using
+R CMD check --as-cran, including the PDF and HTML manuals. It stops
+before uploading if the check reports any errors, warnings or notes.
 
-## Release validation
+The same source revision passed R CMD check --as-cran --no-manual
+on Linux with R-devel, R-release and R-oldrel-1, and on Windows and
+macOS with R-release. See the results at
+https://github.com/farach/huggingfaceR/actions/runs/51885315335.
 
-`R CMD check --no-manual --as-cran` reported 0 errors, 0 warnings and 0 notes
-on these GitHub Actions environments for the 2.4.0 release candidate:
+The CRAN index lists no reverse dependencies.
 
-* Windows Server 2025 x64, R 4.6.2
-* macOS Tahoe 26.6.2 arm64, R 4.6.2
-* Ubuntu 24.04.5 x64, R 4.6.2, R 4.5.3, and R-devel (2026-10-26 r90766)
+## Network use and optional software
 
-These cross-platform checks use the r-lib action's standard configuration,
-with the CRAN incoming-feasibility check disabled. A separate Ubuntu R 4.6.2
-check with incoming feasibility enabled also reported 0 errors, 0 warnings and
-0 notes.
+The CRAN test run skips 62 tests that require a non-CRAN environment,
+including live service calls and local model checks. No account token
+or paid inference is needed to check the package. Examples that require
+credentials, Python software or model downloads are marked as dontrun.
+Remote changes to dedicated endpoints require explicit confirmation.
+The package includes no model weights or third-party Python source.
 
-The exact source package being submitted was also checked on win-builder,
-R-devel (2026-10-30 r90805 ucrt), with Status: OK.
-
-Full logs, independent real-model results, and the exact checked source
-package with its SHA-256 are retained as workflow artifacts. CRAN submission
-is a separate, explicit step after those final main-branch checks.
-
-## Reverse dependencies
-
-There are no reverse dependencies on CRAN.
-
-## Network use
-
-Examples that require API credentials, additional Python software, or model
-downloads are wrapped in `\dontrun{}`. Tests requiring network access or an API
-token are skipped unless explicitly enabled. Deterministic local-model tests
-mock Python/download boundaries and do not initialize Python.
-
-The separate opt-in GitHub Actions workflow downloads real models into a runner
-cache, performs predictions, repeats them in fresh offline R processes, and
-renders the local-model article. It also installs the exact GitHub revision
-independently in a second R/Python environment. These model downloads are not
-part of ordinary package checks or installation.
-
-No model weights or third-party Python source are bundled in the package.
-
-The package's long-form articles are published on its pkgdown site rather than
-shipped as package vignettes, so `vignettes/` is excluded via `.Rbuildignore`
-and the tarball contains no vignettes to build.
-
-## Method references
-
-There are no published method references for this package. It provides an
-interface to public Hugging Face Hub and Inference API services and established
-Python model libraries from R.
+The long-form articles are published on the package website and are
+excluded from the source archive.
