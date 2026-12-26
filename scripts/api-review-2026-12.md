@@ -62,7 +62,9 @@ Live examples exercised streaming, embeddings, speech synthesis and
 transcription, segmentation, image generation and editing, and video.
 The live classification response contained a ranked list per input.
 Regression tests now cover that format alongside the older single wrapper.
-Tests used fixtures for dedicated endpoints and repository writes.
+Live tests also verified two ranked audio labels and two decoded
+256-dimensional vectors on temporary dedicated endpoints. Both deployments
+were deleted and their absence verified. Repository writes used fixtures.
 
 Run `Rscript --vanilla scripts/test-examples.R public` from the repository
 root after installing the package. The runner reads the labeled examples

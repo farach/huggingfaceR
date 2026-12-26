@@ -79,6 +79,8 @@ navbar:
           href: articles/multimodal-images-audio-speech.html
         - text: "---"
         - text: "Advanced Workflows"
+        - text: Dedicated Inference Endpoints
+          href: articles/dedicated-inference-endpoints.html
         - text: Hub, Datasets, and Modeling
           href: articles/hub-datasets-and-modeling.html
         - text: Hub Download, Upload, and Share
@@ -287,6 +289,7 @@ articles:
       - multimodal-images-audio-speech
   - title: "Advanced Workflows"
     contents:
+      - dedicated-inference-endpoints
       - hub-datasets-and-modeling
       - hub-download-upload-share
   - title: "Case Studies"
