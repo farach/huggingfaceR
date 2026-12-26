@@ -67,10 +67,9 @@ one:
 1.  Create a free account at [huggingface.co](https://huggingface.co).
 2.  Follow the [Hugging Face access tokens
     documentation](https://huggingface.co/docs/hub/security-tokens).
-3.  Generate a token with the **Make calls to Inference Providers**
-    permission. A read-only token is enough for Hub browsing, but
-    inference requests are rejected without the Inference Providers
-    permission.
+3.  For shared providers, grant **Make calls to Inference Providers**.
+    For a dedicated deployment, grant permission to call Inference
+    Endpoints.
 
 Inference can use credits. Check your [billing
 settings](https://huggingface.co/settings/billing) and [Inference
@@ -95,6 +94,19 @@ hf_get_credits()$balanceUsd
 The prompt sets the token for this session. To reuse it across sessions,
 set `HF_TOKEN` in your R environment. The package also recognizes the
 legacy variable `HUGGING_FACE_HUB_TOKEN`.
+
+### When you need a dedicated endpoint
+
+If no provider serves your model or supports the options you need, you
+can rent a replica. The [dedicated endpoint
+guide](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.md)
+shows how to deploy an audio classifier or an embedding model and pass
+its URL to R. For one replica, 15 billable minutes at the tested US
+rates cost USD 0.0335 for audio or USD 0.20 for embeddings. Pause or
+delete the endpoint in the dashboard after testing, even if the R call
+fails.
+
+### Organization billing for shared providers
 
 If you belong to a Team or Enterprise organization and want usage billed
 to the organization rather than to you personally, set `HF_BILL_TO`:

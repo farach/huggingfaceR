@@ -22,6 +22,8 @@
 
 ### Advanced Workflows
 
+- [Dedicated Inference
+  Endpoints](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.md):
 - [Hub Discovery, Datasets, and Tidymodels
   Integration](https://farach.github.io/huggingfaceR/dev/articles/hub-datasets-and-modeling.md):
 - [Working with the Hub: Download, Upload, and

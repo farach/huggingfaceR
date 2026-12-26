@@ -116,19 +116,42 @@ heard$text
 
 ## Classify a recording
 
-To label a clip, point `HF_AUDIO_ENDPOINT` at a trusted deployment for
-the specified model. This task needs a compatible audio classification
-endpoint. Only use an endpoint you trust with your token and audio.
+Follow the [deployment
+guide](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.html#audio)
+to serve `superb/wav2vec2-base-superb-ks` with the audio classification
+task on an Intel Sapphire Rapids x4 CPU. At the tested rate of USD
+0.134/hour, 15 billable minutes cost USD 0.0335. Check the displayed
+price before creating the endpoint.
+
+Once it is running, copy the HTTPS URL from your dashboard. Only use a
+deployment you trust with your token and audio.
 
 ``` r
 
+Sys.setenv(HF_AUDIO_ENDPOINT = trimws(readline("Audio endpoint URL: ")))
+```
+
+``` r
+
+stopifnot(nzchar(Sys.getenv("HF_AUDIO_ENDPOINT")))
 clip <- "https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"
 sounds <- hf_classify_audio(
   clip, model = "superb/wav2vec2-base-superb-ks", top_k = 2L,
   endpoint_url = Sys.getenv("HF_AUDIO_ENDPOINT")
 )
 sounds[c("label", "score")]
+stopifnot(nrow(sounds) == 2L, all(is.finite(sounds$score)))
 ```
+
+This keyword model ranks commands such as `up` and can return
+`_unknown_`. Use
+[`hf_transcribe()`](https://farach.github.io/huggingfaceR/dev/reference/hf_transcribe.md)
+for the words spoken in the clip.
+
+Pause or delete the endpoint in the dashboard and verify that it is
+paused or gone. Then clear the URL with
+`Sys.unsetenv("HF_AUDIO_ENDPOINT")`. Clearing the URL alone leaves the
+CPU running.
 
 ## Save a segmentation mask
 

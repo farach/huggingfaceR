@@ -76,9 +76,11 @@ head(candidates[c("model_id", "provider", "context_length")], 3)
 
 ## Set up inference
 
-Create a [token](https://huggingface.co/settings/tokens) with **Make
-calls to Inference Providers** permission. Set `HF_TOKEN` in your R
-environment or call
+For shared providers, create a
+[token](https://huggingface.co/settings/tokens) with **Make calls to
+Inference Providers** permission. For a [dedicated
+endpoint](#dedicated-inference-endpoints), grant permission to call
+Inference Endpoints. Set `HF_TOKEN` in your R environment or call
 [`hf_set_token()`](https://farach.github.io/huggingfaceR/dev/reference/hf_set_token.md)
 for the current session. The package also reads
 `HUGGING_FACE_HUB_TOKEN`. Check [inference
@@ -257,6 +259,45 @@ hf_detect_objects(image, threshold = 0.5) |>
   dplyr::filter(label == "cat")
 ```
 
+## Dedicated Inference Endpoints
+
+Use a dedicated endpoint when a shared provider lacks a model or option
+you need. **Hugging Face bills for the time the replica initializes and
+runs, even between calls.** Check the [current
+rates](https://huggingface.co/docs/inference-endpoints/pricing) before
+you deploy.
+
+| Example | Model | Tested US instance | USD/hour | USD for 15 minutes |
+|----|----|----|---:|---:|
+| Audio classification | `superb/wav2vec2-base-superb-ks` | Intel Sapphire Rapids x4 | 0.134 | 0.0335 |
+| 256-dimensional embeddings | `Qwen/Qwen3-Embedding-8B` | NVIDIA L4 x1 | 0.80 | 0.20 |
+
+In the [Endpoints dashboard](https://ui.endpoints.huggingface.co/),
+create one endpoint with the model and hardware above. Restrict access
+to your account, set replicas to 0–1 and enable scale to zero after 15
+idle minutes. The [setup
+guide](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.html)
+lists the task and server settings for each model.
+
+For the audio example, wait for **Running** and copy your endpoint’s
+HTTPS URL from the dashboard. The package sends your token to that URL.
+
+``` r
+
+library(huggingfaceR)
+audio_url <- trimws(readline("Audio endpoint URL: "))
+stopifnot(grepl("^https://[a-z0-9.-]+[.]endpoints[.]huggingface[.]cloud/?$", audio_url))
+clip <- "https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"
+hf_classify_audio(clip, model = "superb/wav2vec2-base-superb-ks",
+                  top_k = 2L, endpoint_url = audio_url)
+```
+
+**Stop billing when you finish**, even if the call fails. In the
+dashboard, pause the endpoint to reuse it or delete a disposable
+endpoint. Refresh the list and verify that it is paused or gone. Closing
+R leaves the server running. Our two short tests cost about **USD 0.016
+combined** with immediate deletion.
+
 ## Tidyverse Integration
 
 Pass a column of reviews to
@@ -362,6 +403,9 @@ readLines(readme, n = 3)
   compares sentiment, zero-shot labels and decision scores.
 - [Embeddings](https://farach.github.io/huggingfaceR/dev/articles/embeddings-and-similarity.html)
   covers vector formats, search and clustering.
+- [Dedicated Inference
+  Endpoints](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.html)
+  walks through deployment, costs, calls from R and shutdown.
 - [Structured extraction and
   tools](https://farach.github.io/huggingfaceR/dev/articles/structured-extraction-and-tools.html)
   shows how to run R functions from a conversation.
@@ -773,6 +817,8 @@ Functions from earlier versions. These may require Python/reticulate.
 
 ### Advanced Workflows
 
+- [Dedicated Inference
+  Endpoints](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.md):
 - [Hub Discovery, Datasets, and Tidymodels
   Integration](https://farach.github.io/huggingfaceR/dev/articles/hub-datasets-and-modeling.md):
 - [Working with the Hub: Download, Upload, and

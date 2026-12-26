@@ -64,6 +64,7 @@
     <li><a class="dropdown-item" href="../articles/multimodal-images-audio-speech.html">Multimodal Images, Audio, and Speech</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Workflows</h6></li>
+    <li><a class="dropdown-item" href="../articles/dedicated-inference-endpoints.html">Dedicated Inference Endpoints</a></li>
     <li><a class="dropdown-item" href="../articles/hub-datasets-and-modeling.html">Hub, Datasets, and Modeling</a></li>
     <li><a class="dropdown-item" href="../articles/hub-download-upload-share.html">Hub Download, Upload, and Share</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -234,10 +235,9 @@ one:</p>
 <li>Create a free account at <a href="https://huggingface.co" class="external-link">huggingface.co</a>.</li>
 <li>Follow the <a href="https://huggingface.co/docs/hub/security-tokens" class="external-link">Hugging Face
 access tokens documentation</a>.</li>
-<li>Generate a token with the <strong>Make calls to Inference
-Providers</strong> permission. A read-only token is enough for Hub
-browsing, but inference requests are rejected without the Inference
-Providers permission.</li>
+<li>For shared providers, grant <strong>Make calls to Inference
+Providers</strong>. For a dedicated deployment, grant permission to call
+Inference Endpoints.</li>
 </ol>
 <p>Inference can use credits. Check your <a href="https://huggingface.co/settings/billing" class="external-link">billing settings</a> and
 <a href="https://huggingface.co/docs/inference-providers/pricing" class="external-link">Inference
@@ -257,11 +257,26 @@ inference credits.</p>
 sessions, set <code>HF_TOKEN</code> in your R environment. The package
 also recognizes the legacy variable
 <code>HUGGING_FACE_HUB_TOKEN</code>.</p>
+<div class="section level3">
+<h3 id="when-you-need-a-dedicated-endpoint">When you need a dedicated endpoint<a class="anchor" aria-label="anchor" href="#when-you-need-a-dedicated-endpoint"></a>
+</h3>
+<p>If no provider serves your model or supports the options you need,
+you can rent a replica. The <a href="dedicated-inference-endpoints.html">dedicated endpoint guide</a>
+shows how to deploy an audio classifier or an embedding model and pass
+its URL to R. For one replica, 15 billable minutes at the tested US
+rates cost USD 0.0335 for audio or USD 0.20 for embeddings. Pause or
+delete the endpoint in the dashboard after testing, even if the R call
+fails.</p>
+</div>
+<div class="section level3">
+<h3 id="organization-billing-for-shared-providers">Organization billing for shared providers<a class="anchor" aria-label="anchor" href="#organization-billing-for-shared-providers"></a>
+</h3>
 <p>If you belong to a Team or Enterprise organization and want usage
 billed to the organization rather than to you personally, set
 <code>HF_BILL_TO</code>:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>HF_BILL_TO <span class="op">=</span> <span class="st">"my-org"</span><span class="op">)</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="quick-tour">Quick Tour<a class="anchor" aria-label="anchor" href="#quick-tour"></a>
