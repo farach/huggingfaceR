@@ -77,6 +77,8 @@
 <div class="section level3">
 <h3 id="inference-providers-and-hub-updates-2-5-0">Inference Providers and Hub updates<a class="anchor" aria-label="anchor" href="#inference-providers-and-hub-updates-2-5-0"></a></h3>
 <ul><li>
+<code><a href="../reference/hf_classify.html">hf_classify()</a></code> and <code><a href="../reference/hf_classify_batch.html">hf_classify_batch()</a></code> now read the top prediction from each input’s ranked list. Missing reviews stay in place without causing the provider to reject the other reviews in the batch.</li>
+<li>
 <code><a href="../reference/hf_get_credits.html">hf_get_credits()</a></code> reads an individual or organization credit balance. Classification and embedding errors now include the provider’s billing instructions when a request fails with HTTP 402.</li>
 <li>
 <code><a href="../reference/hf_router_models.html">hf_router_models()</a></code> compares provider pricing, speed, uptime, context, capabilities and reasoning options in one catalog request. <code><a href="../reference/hf_list_providers.html">hf_list_providers()</a></code> adds the same metrics and skips the catalog for known task-only models.</li>

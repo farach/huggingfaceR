@@ -4,6 +4,12 @@
 
 ### Inference Providers and Hub updates
 
+- [`hf_classify()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify.md)
+  and
+  [`hf_classify_batch()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_batch.md)
+  now read the top prediction from each input’s ranked list. Missing
+  reviews stay in place without causing the provider to reject the other
+  reviews in the batch.
 - [`hf_get_credits()`](https://farach.github.io/huggingfaceR/dev/reference/hf_get_credits.md)
   reads an individual or organization credit balance. Classification and
   embedding errors now include the provider’s billing instructions when
