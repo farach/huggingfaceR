@@ -58,10 +58,11 @@ to estimate the benefit on a particular machine.
 Public reads covered the full router catalog, individual models and providers,
 Hub searches, repository files, dataset metadata and projected rows.
 Authenticated reads checked the account and credit response shapes.
-Local HTTP fixtures tested inference examples including streaming,
-multipart audio, queued media jobs and file output. Live inference reached
-the provider's billing check. The release checks did not verify generated
-content on the hosted service. Tests simulated repository writes.
+Live examples exercised streaming, embeddings, speech synthesis and
+transcription, segmentation, image generation and editing, and video.
+The live classification response contained a ranked list per input.
+Regression tests now cover that format alongside the older single wrapper.
+Tests used fixtures for dedicated endpoints and repository writes.
 
 Run `Rscript --vanilla scripts/test-examples.R public` from the repository
 root after installing the package. The runner reads the labeled examples

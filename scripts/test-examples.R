@@ -37,6 +37,9 @@ checks <- alist(
   inference_details = nzchar(answer$content[[1]]) && "usage" %in% names(answer),
   inference_decision = probability(ticket$answers$damage$noul),
   inference_vectors = identical(is.na(vectors$n_dims), c(FALSE, TRUE, FALSE)),
+  inference_reviews = identical(value$id, reviews$id) &&
+    identical(value$sentiment_label[1:2], c("POSITIVE", "NEGATIVE")) &&
+    !anyNA(value$sentiment_label) && all(is.finite(value$sentiment_score)),
   inference_recipe = value[1] == 4 && value[2] > 1,
   inference_search = nrow(value) == 2 && all(is.finite(value$similarity)),
   inference_embeddings = identical(encoded$text, queries) && is.finite(value$similarity),
@@ -71,7 +74,7 @@ for (file in files) {
     key <- chartr("-", "_", label)
     cat(file, label, "... ")
     stopifnot(key %in% names(checks), !key %in% tested)
-    env <- new.env(parent = globalenv())
+    env <- new.env(parent = environment())
     env$value <- eval(code, env)
     stopifnot(isTRUE(eval(checks[[key]], env)))
     cat("OK\n")

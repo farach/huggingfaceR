@@ -41,7 +41,8 @@ A tibble with columns:
 }
 \description{
 Classify multiple texts in parallel. This function processes all inputs
-in memory and returns results in a single tibble.
+in memory and returns results in a single tibble. Missing inputs are
+skipped and keep their original positions with missing labels and scores.
 }
 \examples{
 \dontrun{

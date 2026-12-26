@@ -4,12 +4,17 @@
 #
 # Usage:
 #   Rscript scripts/test-text-classification.R
+#   Rscript scripts/test-text-classification.R --installed
 #
 # Prerequisites:
 #   - A valid Hugging Face token in .Renviron (HUGGING_FACE_HUB_TOKEN)
 #   - Packages: huggingfaceR, dplyr, tidyr
 
-devtools::load_all()
+if ("--installed" %in% commandArgs(trailingOnly = TRUE)) {
+  library(huggingfaceR)
+} else {
+  devtools::load_all()
+}
 library(dplyr)
 library(tidyr)
 
@@ -86,6 +91,7 @@ test("hf_classify batch (5 texts)", {
   check(tibble::is_tibble(result), "expected tibble")
   check(nrow(result) == 5, "expected 5 rows")
   check(all(c("text", "label", "score") %in% names(result)))
+  check(!anyNA(result$label) && all(is.finite(result$score)), "missing predictions")
   result
 })
 
@@ -341,6 +347,7 @@ test("hf_classify_chunks with disk checkpoints", {
   check(tibble::is_tibble(result), "expected tibble")
   check(nrow(result) == 5, sprintf("expected 5 rows, got %d", nrow(result)))
   check(all(c("text", "label", "score", ".input_idx") %in% names(result)))
+  check(!anyNA(result$label) && all(is.finite(result$score)), "missing saved predictions")
 
   # Clean up
   unlink(output_dir, recursive = TRUE)
@@ -359,9 +366,11 @@ test("hf_classify_chunks resume capability", {
   hf_classify_chunks(texts, output_dir, chunk_size = 2, batch_size = 2,
                      max_active = 1, resume = FALSE, progress = FALSE)
 
-  # Get existing chunks
-  existing <- hf_get_existing_chunks(output_dir, prefix = "classify_chunk")
+  # Check the saved files without relying on an unexported helper.
+  existing <- list.files(output_dir, pattern = "^classify_chunk_[0-9]+[.]parquet$",
+                         full.names = TRUE)
   check(length(existing) == 2, "expected 2 chunks after first run")
+  saved <- file.mtime(existing)
 
   # Second run with resume should skip existing
   hf_classify_chunks(texts, output_dir, chunk_size = 2, batch_size = 2,
@@ -369,6 +378,7 @@ test("hf_classify_chunks resume capability", {
 
   result <- hf_read_chunks(output_dir)
   check(nrow(result) == 4, "expected 4 rows after resume")
+  check(identical(saved, file.mtime(existing)), "resuming overwrote existing predictions")
 
   unlink(output_dir, recursive = TRUE)
   result

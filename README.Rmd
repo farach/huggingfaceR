@@ -253,7 +253,7 @@ hf_detect_objects(image, threshold = 0.5) |>
 
 Pass a column of reviews to `hf_classify()` and unpack its labels and scores.
 
-```{r, eval = has_hf_token}
+```{r inference-reviews, eval = has_hf_token}
 library(dplyr)
 library(tidyr)
 
