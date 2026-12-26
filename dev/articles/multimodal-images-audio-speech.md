@@ -116,15 +116,16 @@ heard$text
 
 ## Classify a recording
 
-Follow the [deployment
-guide](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.html#audio)
+Use [`hf_with_endpoint()` for a temporary
+CPU](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.html#audio)
 to serve `superb/wav2vec2-base-superb-ks` with the audio classification
 task on an Intel Sapphire Rapids x4 CPU. At the tested rate of USD
 0.134/hour, 15 billable minutes cost USD 0.0335. Check the displayed
 price before creating the endpoint.
 
-Once it is running, copy the HTTPS URL from your dashboard. Only use a
-deployment you trust with your token and audio.
+For a reusable deployment, get the HTTPS URL with
+`hf_wait_endpoint("my-audio")$url` or copy it from your dashboard. Only
+use a deployment you trust with your token and audio.
 
 ``` r
 
@@ -148,8 +149,9 @@ This keyword model ranks commands such as `up` and can return
 [`hf_transcribe()`](https://farach.github.io/huggingfaceR/dev/reference/hf_transcribe.md)
 for the words spoken in the clip.
 
-Pause or delete the endpoint in the dashboard and verify that it is
-paused or gone. Then clear the URL with
+For a deployment you own, [pause or delete it from
+R](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.html#shutdown)
+and verify that it is paused or gone. Then clear the URL with
 `Sys.unsetenv("HF_AUDIO_ENDPOINT")`. Clearing the URL alone leaves the
 CPU running.
 

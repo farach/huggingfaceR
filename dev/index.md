@@ -80,7 +80,8 @@ For shared providers, create a
 [token](https://huggingface.co/settings/tokens) with **Make calls to
 Inference Providers** permission. For a [dedicated
 endpoint](#dedicated-inference-endpoints), grant permission to call
-Inference Endpoints. Set `HF_TOKEN` in your R environment or call
+Inference Endpoints and, for deployment from R, to manage them. Set
+`HF_TOKEN` in your R environment or call
 [`hf_set_token()`](https://farach.github.io/huggingfaceR/dev/reference/hf_set_token.md)
 for the current session. The package also reads
 `HUGGING_FACE_HUB_TOKEN`. Check [inference
@@ -272,31 +273,45 @@ you deploy.
 | Audio classification | `superb/wav2vec2-base-superb-ks` | Intel Sapphire Rapids x4 | 0.134 | 0.0335 |
 | 256-dimensional embeddings | `Qwen/Qwen3-Embedding-8B` | NVIDIA L4 x1 | 0.80 | 0.20 |
 
-In the [Endpoints dashboard](https://ui.endpoints.huggingface.co/),
-create one endpoint with the model and hardware above. Restrict access
-to your account, set replicas to 0–1 and enable scale to zero after 15
-idle minutes. The [setup
-guide](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.html)
-lists the task and server settings for each model.
-
-For the audio example, wait for **Running** and copy your endpoint’s
-HTTPS URL from the dashboard. The package sends your token to that URL.
+Check rates with
+[`hf_endpoint_hardware()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_endpoints.md)
+and existing deployments with
+[`hf_list_endpoints()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_endpoints.md).
+Changes require `confirm = TRUE`. The following **billable** example
+creates a private CPU endpoint, waits for it, classifies a clip and
+deletes the endpoint on return or error. The price check limits the
+quoted hourly rate at creation. Total cost still depends on runtime.
 
 ``` r
 
 library(huggingfaceR)
-audio_url <- trimws(readline("Audio endpoint URL: "))
-stopifnot(grepl("^https://[a-z0-9.-]+[.]endpoints[.]huggingface[.]cloud/?$", audio_url))
 clip <- "https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"
-hf_classify_audio(clip, model = "superb/wav2vec2-base-superb-ks",
-                  top_k = 2L, endpoint_url = audio_url)
+name <- basename(tempfile("hfr-audio-"))
+sounds <- hf_with_endpoint(
+  name, model = "superb/wav2vec2-base-superb-ks", task = "audio-classification",
+  instance_type = "intel-spr", instance_size = "x4", region = "us",
+  max_hourly_usd = 0.14, confirm = TRUE,
+  fn = function(ep) {
+    hf_classify_audio(clip, model = ep$model, top_k = 2L, endpoint_url = ep$url)
+  }
+)
+sounds[c("label", "score")]
+stopifnot(!name %in% hf_list_endpoints()$name)
 ```
 
-**Stop billing when you finish**, even if the call fails. In the
-dashboard, pause the endpoint to reuse it or delete a disposable
-endpoint. Refresh the list and verify that it is paused or gone. Closing
-R leaves the server running. Our two short tests cost about **USD 0.016
-combined** with immediate deletion.
+For a deployment you want to keep, use
+[`hf_create_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_create_endpoint.md)
+and
+[`hf_wait_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_wait_endpoint.md).
+Pause it with
+[`hf_pause_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_pause_endpoint.md)
+or permanently remove it with
+[`hf_delete_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_pause_endpoint.md).
+After a crash or connection loss, check the
+[dashboard](https://ui.endpoints.huggingface.co/) for running replicas.
+The [dedicated endpoint
+guide](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.html)
+covers GPU embeddings, scaling, resuming and verifying shutdown.
 
 ## Tidyverse Integration
 

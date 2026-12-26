@@ -1,13 +1,14 @@
 # Dedicated Inference Endpoints
 
-Use a dedicated endpoint when a shared provider does not serve your
-model or support the options you need. Hugging Face runs a copy of the
-model on hardware you choose. You manage the deployment in the dashboard
-and send requests from R with `endpoint_url`.
+Use a dedicated endpoint when shared providers lack a model or option.
+With
+[`hf_with_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_wait_endpoint.md),
+R starts a private deployment, waits for it, runs your function and
+deletes the deployment. For a longer project, [manage the endpoint
+yourself](#manage) and pause it between sessions.
 
-Choose **one** of the examples below. Have the R code ready before you
-deploy, and [shut down the endpoint](#shutdown) as soon as you finish,
-even if a request fails.
+All deployment examples below **spend money**. Run one at a time. The
+price calculator and hardware lookup do not start replicas.
 
 ## Estimate the cost
 
@@ -50,147 +51,198 @@ sum(cost_usd)
 
     ## [1] 0.2335
 
-## Prepare R and the dashboard
+## Set up access
 
-1.  Check the [billing account](https://huggingface.co/settings/billing)
-    that will own the endpoint. Make sure it can pay for the selected
-    hardware.
-2.  Create a [fine-grained
-    token](https://huggingface.co/settings/tokens) with permission to
-    **make calls to Inference Endpoints**. Set `HF_TOKEN` in your R
-    environment. Keep tokens out of scripts and notebooks. The dashboard
-    handles deployment, so the R examples need no permission to manage
-    endpoints.
-3.  Open the [Inference Endpoints
-    dashboard](https://ui.endpoints.huggingface.co/) and start a [new
-    endpoint](https://huggingface.co/docs/inference-endpoints/guides/create_endpoint).
-    Confirm the account or organization, give the test a unique name and
-    choose one of the model configurations below.
-4.  In
-    [configuration](https://huggingface.co/docs/inference-endpoints/guides/configuration),
-    restrict access to yourself or your organization. **Authenticated**
-    can allow other Hugging Face users to call the endpoint. Check the
-    access description before sharing the URL.
-5.  Set the minimum replicas to **0**, the maximum to **1** and the
-    [idle
-    timeout](https://huggingface.co/docs/inference-endpoints/guides/autoscaling)
-    to **15 minutes**. This limits idle time. Continuous requests can
-    keep the endpoint running indefinitely.
+Check [billing](https://huggingface.co/settings/billing) for the account
+that will own the endpoint. Create a [fine-grained
+token](https://huggingface.co/settings/tokens) with permission to
+**manage Inference Endpoints** and **make calls to Inference
+Endpoints**. Set `HF_TOKEN` in your R environment or use
+[`hf_set_token()`](https://farach.github.io/huggingfaceR/dev/reference/hf_set_token.md)
+interactively. Keep credentials out of server environment variables,
+scripts and notebooks.
 
-Run this setup in an interactive R session. The helper accepts the
-Hugging Face endpoint base URL copied from your dashboard. The package
-sends your token and inputs there, so only paste a URL you trust.
+The default owner is the authenticated user. Pass `namespace = "my-org"`
+to every management call for an organization. The endpoint owner pays
+for compute. The separate `HF_BILL_TO` setting does not select the
+owner.
 
 ``` r
 
 library(huggingfaceR)
-
-read_endpoint <- function() {
-  url <- trimws(readline("Paste the endpoint URL: "))
-  if (!grepl("^https://[a-z0-9.-]+[.]endpoints[.]huggingface[.]cloud/?$", url)) {
-    stop("Copy the HTTPS base URL from your Hugging Face endpoint.")
-  }
-  sub("/$", "", url)
-}
+hardware <- hf_endpoint_hardware()
+subset(hardware, region == "us" & instance_type %in% c("intel-spr", "nvidia-l4"),
+       select = c(instance_type, instance_size, hourly_usd, availability))
+hf_list_endpoints()
 ```
+
+Changes require `confirm = TRUE`. Creation checks the hardware catalog
+and defaults to private access, zero to one replica and a 15-minute
+[idle
+timeout](https://huggingface.co/docs/inference-endpoints/guides/autoscaling).
+Choose the [access
+level](https://huggingface.co/docs/inference-endpoints/guides/configuration)
+carefully. Even `type = "authenticated"` can allow other Hugging Face
+users to make requests.
+
+At creation, `max_hourly_usd` checks the quoted price multiplied by
+`max_replica`. This guard applies once. A later update can change the
+cost, and even a single replica can run indefinitely. The `timeout`
+argument limits the wait for startup in seconds. It does not limit your
+callback’s runtime or total charges.
 
 ## Classify audio on a CPU
 
-Choose the [SUPERB keyword
-model](https://huggingface.co/superb/wav2vec2-base-superb-ks) and the
-following settings. The model ranks short spoken commands.
-
-| Setting  | Value                                         |
-|----------|-----------------------------------------------|
-| Model ID | `superb/wav2vec2-base-superb-ks`              |
-| Task     | Audio classification (`audio-classification`) |
-| Server   | Hugging Face Transformers, PyTorch            |
-| Hardware | US, CPU, `intel-spr`, `x4`                    |
-
-Check the hourly estimate, select **Create Endpoint** and wait for
-**Running**. Copy the endpoint URL. Run the next block and paste the URL
-at the prompt.
+This example deploys the [SUPERB keyword
+model](https://huggingface.co/superb/wav2vec2-base-superb-ks) on four
+CPU cores. `fn` receives a one-row tibble with the running endpoint’s
+model ID and HTTPS URL. The return value stays in R after the endpoint
+is gone.
 
 ``` r
 
-Sys.setenv(HF_AUDIO_ENDPOINT = read_endpoint())
+library(huggingfaceR)
 clip <- "https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"
-sounds <- hf_classify_audio(
-  clip, model = "superb/wav2vec2-base-superb-ks", top_k = 2L,
-  endpoint_url = Sys.getenv("HF_AUDIO_ENDPOINT")
+name <- basename(tempfile("hfr-audio-"))
+sounds <- hf_with_endpoint(
+  name, model = "superb/wav2vec2-base-superb-ks", task = "audio-classification",
+  instance_type = "intel-spr", instance_size = "x4", region = "us",
+  max_hourly_usd = 0.14, confirm = TRUE,
+  fn = function(ep) {
+    hf_classify_audio(clip, model = ep$model, top_k = 2L, endpoint_url = ep$url)
+  }
 )
 sounds[c("label", "score")]
+stopifnot(!name %in% hf_list_endpoints()$name)
 stopifnot(nrow(sounds) == 2L, all(is.finite(sounds$score)))
 ```
 
-The test returned `up` (0.487) and `_unknown_` (0.196). These are
-keyword scores. To recover the words spoken, see the [transcription
+A live request returned `up` and `_unknown_`. This model scores
+keywords. To recover the words spoken, see the [transcription
 examples](https://farach.github.io/huggingfaceR/dev/articles/multimodal-images-audio-speech.md).
-[Shut down the CPU](#shutdown) before starting another deployment.
 
 ## Request 256-dimensional embeddings on a GPU
 
-Choose [Qwen3
-Embedding](https://huggingface.co/Qwen/Qwen3-Embedding-8B). Use a server
-that accepts both `dimensions` and `encoding_format` at
-`/v1/embeddings`. The following configuration passed the live test.
-
-| Setting | Value |
-|----|----|
-| Model ID | `Qwen/Qwen3-Embedding-8B` |
-| Task | Feature extraction (`feature-extraction`) |
-| Server | [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) (TEI) |
-| Hardware | US, GPU, `nvidia-l4`, `x1` |
-
-For the L4 test we used the TEI image
-`ghcr.io/huggingface/text-embeddings-inference:89-1.10`, port `80` and
-health route `/health`. In the advanced settings, the container
-environment variables were `DTYPE=float16`, `MAX_BATCH_TOKENS=2048`,
-`MAX_CLIENT_BATCH_SIZE=4` and `AUTO_TRUNCATE=true`.
-
-Check the hourly estimate, select **Create Endpoint** and wait for
-**Running**. Copy the base URL. With `api = "router"`,
-[`hf_embed()`](https://farach.github.io/huggingfaceR/dev/reference/hf_embed.md)
-appends `/v1/embeddings` for you.
+Use [Text Embeddings
+Inference](https://github.com/huggingface/text-embeddings-inference)
+with [Qwen3 Embedding](https://huggingface.co/Qwen/Qwen3-Embedding-8B).
+The server image below targets an NVIDIA L4. Check compatibility before
+changing hardware. The package appends `/v1/embeddings` to the base URL
+and decodes the Base64 response.
 
 ``` r
 
-Sys.setenv(HF_EMBEDDING_ENDPOINT = read_endpoint())
-compact <- hf_embed(
-  c("bank transfer", "wire payment"), model = "Qwen/Qwen3-Embedding-8B",
-  api = "router", dimensions = 256L, encoding_format = "base64",
-  endpoint_url = Sys.getenv("HF_EMBEDDING_ENDPOINT")
+name <- basename(tempfile("hfr-embed-"))
+compact <- hf_with_endpoint(
+  name, model = "Qwen/Qwen3-Embedding-8B", task = "feature-extraction",
+  instance_type = "nvidia-l4", instance_size = "x1", region = "us",
+  image = list(tei = list(
+    url = "ghcr.io/huggingface/text-embeddings-inference:89-1.10",
+    port = 80L, healthRoute = "/health"
+  )),
+  env = list(DTYPE = "float16", MAX_BATCH_TOKENS = "2048",
+             MAX_CLIENT_BATCH_SIZE = "4", AUTO_TRUNCATE = "true"),
+  max_hourly_usd = 0.80, confirm = TRUE,
+  fn = function(ep) {
+    hf_embed(
+      c("bank transfer", "wire payment"), model = ep$model,
+      api = "router", dimensions = 256L, encoding_format = "base64",
+      endpoint_url = ep$url
+    )
+  }
 )
 compact[c("text", "n_dims")]
 stopifnot(identical(lengths(compact$embedding), c(256L, 256L)))
+stopifnot(!name %in% hf_list_endpoints()$name)
 ```
 
-Each row should contain a numeric vector of length 256. The package
-decodes the Base64 values. You can [compare the
+You can [compare the
 vectors](https://farach.github.io/huggingfaceR/dev/articles/embeddings-and-similarity.md)
-locally after you shut down the GPU.
+locally after the GPU stops. For either temporary example, cleanup also
+runs on an ordinary R error or interrupt. An abrupt process exit or
+network failure can leave a deployment running. [Verify
+shutdown](#shutdown) before leaving the session.
 
-## Shut down and verify
+## Manage a reusable endpoint
 
-1.  Return to the [dashboard](https://ui.endpoints.huggingface.co/) and
-    check the owner and endpoint name. **Pause** to keep the
-    configuration for later. For a disposable test, choose **Delete**
-    and confirm. Deletion permanently removes the deployment and its
-    logs.
-2.  Refresh the list. Check that each test endpoint shows **Paused** or
-    has disappeared. A [scaled-to-zero
-    endpoint](https://huggingface.co/docs/huggingface_hub/guides/inference_endpoints)
-    can restart and incur charges when it receives a request. A paused
-    endpoint requires an explicit resume.
-3.  Clear the local URLs you set. Closing R or removing an environment
-    variable leaves the remote deployment unchanged.
+Use a unique name and keep the returned owner and name together.
+[`hf_create_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_create_endpoint.md)
+returns as soon as Hugging Face accepts the request. The other
+management actions can also return before the transition ends. Check
+readiness with
+[`hf_wait_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_wait_endpoint.md)
+before calling the model.
 
 ``` r
 
-Sys.unsetenv(c("HF_AUDIO_ENDPOINT", "HF_EMBEDDING_ENDPOINT"))
+created <- hf_create_endpoint(
+  name = basename(tempfile("hfr-keep-")),
+  model = "superb/wav2vec2-base-superb-ks", task = "audio-classification",
+  instance_type = "intel-spr", instance_size = "x4",
+  max_hourly_usd = 0.14, confirm = TRUE
+)
+id <- created$name
+owner <- created$namespace
+ready <- hf_wait_endpoint(id, namespace = owner, timeout = 300)
+clip <- "https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"
+hf_classify_audio(clip, model = ready$model, top_k = 2L, endpoint_url = ready$url)
 ```
 
-Check usage in the owning account’s billing settings. If your token can
-read billing data, `hf_get_credits()$balanceUsd` shows the personal
-credit balance. Other activity can affect that balance, and charges may
-appear with a delay.
+Inspect or change scaling without redeploying from scratch. This update
+changes only the idle timeout. Use `min_replica` and `max_replica` to
+adjust capacity. Check the hourly rate before raising either bound.
+
+``` r
+
+hf_get_endpoint(id, namespace = owner)
+hf_update_endpoint(id, namespace = owner, scale_to_zero_timeout = 20L,
+                   confirm = TRUE)
+hf_wait_endpoint(id, namespace = owner)
+```
+
+## Shut down and verify
+
+**Pause** to stop compute and retain the configuration. Wait for
+`paused` before leaving. Closing R leaves a manually created endpoint
+unchanged.
+
+``` r
+
+hf_pause_endpoint(id, namespace = owner, confirm = TRUE)
+hf_wait_endpoint(id, state = "paused", namespace = owner)
+```
+
+**Resume** only when ready to pay for compute again. If you prefer
+automatic wake-up, scale a running endpoint to zero. A new inference
+request can restart it and incur charges. Scaling to zero requires a
+zero minimum and an idle timeout.
+
+``` r
+
+hf_resume_endpoint(id, namespace = owner, confirm = TRUE)
+ready <- hf_wait_endpoint(id, namespace = owner)
+hf_scale_endpoint_to_zero(id, namespace = owner, confirm = TRUE)
+hf_wait_endpoint(id, state = "scaledToZero", namespace = owner)
+```
+
+**Delete** to permanently remove the endpoint, including its
+configuration and logs. You can delete a paused endpoint directly. Check
+the owner and name before proceeding.
+
+``` r
+
+hf_delete_endpoint(id, namespace = owner, confirm = TRUE)
+hf_wait_endpoint(id, state = "deleted", namespace = owner)
+stopifnot(!id %in% hf_list_endpoints(namespace = owner)$name)
+```
+
+After a timeout, crash or cleanup warning, inspect
+[`hf_list_endpoints()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_endpoints.md)
+or the [dashboard](https://ui.endpoints.huggingface.co/) in the correct
+account. Pause or delete any test deployment that remains. A wait
+timeout alone does not stop a reusable deployment.
+
+If your token has billing access, compare `hf_get_credits()$balanceUsd`
+before and after the test. For an organization use
+`hf_get_credits(organization = owner)`. Other activity and delayed
+charges can affect the difference.

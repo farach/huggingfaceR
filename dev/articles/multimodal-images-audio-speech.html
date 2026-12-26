@@ -209,13 +209,16 @@ provide a language hint.</p>
 <div class="section level2">
 <h2 id="classify-a-recording">Classify a recording<a class="anchor" aria-label="anchor" href="#classify-a-recording"></a>
 </h2>
-<p>Follow the <a href="dedicated-inference-endpoints.html#audio">deployment guide</a> to
-serve <code>superb/wav2vec2-base-superb-ks</code> with the audio
+<p>Use <a href="dedicated-inference-endpoints.html#audio"><code>hf_with_endpoint()</code>
+for a temporary CPU</a> to serve
+<code>superb/wav2vec2-base-superb-ks</code> with the audio
 classification task on an Intel Sapphire Rapids x4 CPU. At the tested
 rate of USD 0.134/hour, 15 billable minutes cost USD 0.0335. Check the
 displayed price before creating the endpoint.</p>
-<p>Once it is running, copy the HTTPS URL from your dashboard. Only use
-a deployment you trust with your token and audio.</p>
+<p>For a reusable deployment, get the HTTPS URL with
+<code>hf_wait_endpoint("my-audio")$url</code> or copy it from your
+dashboard. Only use a deployment you trust with your token and
+audio.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>HF_AUDIO_ENDPOINT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readline.html" class="external-link">readline</a></span><span class="op">(</span><span class="st">"Audio endpoint URL: "</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -230,8 +233,8 @@ a deployment you trust with your token and audio.</p>
 <p>This keyword model ranks commands such as <code>up</code> and can
 return <code>_unknown_</code>. Use <code><a href="../reference/hf_transcribe.html">hf_transcribe()</a></code> for the
 words spoken in the clip.</p>
-<p>Pause or delete the endpoint in the dashboard and verify that it is
-paused or gone. Then clear the URL with
+<p>For a deployment you own, <a href="dedicated-inference-endpoints.html#shutdown">pause or delete it
+from R</a> and verify that it is paused or gone. Then clear the URL with
 <code>Sys.unsetenv("HF_AUDIO_ENDPOINT")</code>. Clearing the URL alone
 leaves the CPU running.</p>
 </div>

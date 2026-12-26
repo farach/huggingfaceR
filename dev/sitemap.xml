@@ -36,6 +36,7 @@
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_clear_provider_cache.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_cluster_texts.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_conversation.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_create_endpoint.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_create_repo.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_filter.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_info.html</loc></url>
@@ -105,6 +106,7 @@
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_inference.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_list_authors.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_list_datasets.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_list_endpoints.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_list_languages.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_list_libraries.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_list_licenses.html</loc></url>
@@ -124,6 +126,7 @@
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_nearest_neighbors.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_ner.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_parse_response.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_pause_endpoint.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_perform_batch.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_push_dataset.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_python_depends.html</loc></url>
@@ -162,6 +165,7 @@
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_translation_payload.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_upload_file.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_vectorize.html</loc></url>
+<url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_wait_endpoint.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_whoami.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_write_chunk.html</loc></url>
 <url><loc>https://farach.github.io/huggingfaceR/dev/reference/hf_zero_shot_classification_payload.html</loc></url>

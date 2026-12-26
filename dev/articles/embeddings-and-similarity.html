@@ -238,16 +238,17 @@ row for each missing input.</p>
 <div class="section level3">
 <h3 id="request-256-dimensions-on-a-dedicated-gpu">Request 256 dimensions on a dedicated GPU<a class="anchor" aria-label="anchor" href="#request-256-dimensions-on-a-dedicated-gpu"></a>
 </h3>
-<p>Follow the <a href="dedicated-inference-endpoints.html#embeddings">deployment
-guide</a> to serve <code>Qwen/Qwen3-Embedding-8B</code> with Text
-Embeddings Inference on one NVIDIA L4. At the tested rate of USD
-0.80/hour, 15 billable minutes cost USD 0.20. Check the displayed price
-before creating the endpoint.</p>
-<p>Once it is running, set <code>HF_EMBEDDING_ENDPOINT</code> to the
-HTTPS base URL from your dashboard. Only use a deployment you trust with
-your token and text. <code><a href="../reference/hf_embed.html">hf_embed()</a></code> appends
-<code>/v1/embeddings</code> and decodes the Base64 response into numeric
-vectors. Use the same model and dimension for documents and queries.</p>
+<p>Use <a href="dedicated-inference-endpoints.html#embeddings"><code>hf_with_endpoint()</code>
+for a temporary GPU</a> to serve <code>Qwen/Qwen3-Embedding-8B</code>
+with Text Embeddings Inference on one NVIDIA L4. At the tested rate of
+USD 0.80/hour, 15 billable minutes cost USD 0.20. Check the displayed
+price before creating the endpoint.</p>
+<p>For a reusable deployment, obtain the base URL from R with
+<code>hf_wait_endpoint("my-embeddings")$url</code> or copy it from your
+dashboard. Only use a deployment you trust with your token and text.
+<code><a href="../reference/hf_embed.html">hf_embed()</a></code> appends <code>/v1/embeddings</code> and decodes
+the Base64 response into numeric vectors. Use the same model and
+dimension for documents and queries.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>HF_EMBEDDING_ENDPOINT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readline.html" class="external-link">readline</a></span><span class="op">(</span><span class="st">"Embedding endpoint URL: "</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
@@ -259,10 +260,10 @@ vectors. Use the same model and dimension for documents and queries.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">compact</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"text"</span>, <span class="st">"n_dims"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">compact</span><span class="op">$</span><span class="va">embedding</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">256L</span>, <span class="fl">256L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Pause or delete the endpoint in the dashboard and verify that it is
-paused or gone. Then clear the local URL with
-<code>Sys.unsetenv("HF_EMBEDDING_ENDPOINT")</code>. Clearing it alone
-leaves the GPU running.</p>
+<p>For a deployment you own, <a href="dedicated-inference-endpoints.html#shutdown">pause or delete it
+from R</a> and verify that it is paused or gone. Then clear the local
+URL with <code>Sys.unsetenv("HF_EMBEDDING_ENDPOINT")</code>. Clearing it
+alone leaves the GPU running.</p>
 </div>
 </div>
 <div class="section level2">

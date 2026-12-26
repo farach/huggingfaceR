@@ -11,6 +11,26 @@ Set up and verify your Hugging Face API token.
 - [`hf_get_credits()`](https://farach.github.io/huggingfaceR/dev/reference/hf_get_credits.md)
   : Inspect Hugging Face Credits
 
+## Dedicated Inference Endpoints
+
+Check pricing, manage deployments and run temporary endpoints.
+
+- [`hf_list_endpoints()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_endpoints.md)
+  [`hf_get_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_endpoints.md)
+  [`hf_endpoint_hardware()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_endpoints.md)
+  : Inspect Dedicated Inference Endpoints and Hardware
+- [`hf_create_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_create_endpoint.md)
+  [`hf_update_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_create_endpoint.md)
+  : Create or Resize a Dedicated Inference Endpoint
+- [`hf_wait_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_wait_endpoint.md)
+  [`hf_with_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_wait_endpoint.md)
+  : Wait for a Dedicated Endpoint or Run a Temporary Deployment
+- [`hf_pause_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_pause_endpoint.md)
+  [`hf_resume_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_pause_endpoint.md)
+  [`hf_scale_endpoint_to_zero()`](https://farach.github.io/huggingfaceR/dev/reference/hf_pause_endpoint.md)
+  [`hf_delete_endpoint()`](https://farach.github.io/huggingfaceR/dev/reference/hf_pause_endpoint.md)
+  : Pause, Resume, Scale to Zero or Delete a Dedicated Endpoint
+
 ## Text Classification
 
 Classify text using pre-trained models or custom label sets.

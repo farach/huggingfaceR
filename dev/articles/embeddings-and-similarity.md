@@ -117,15 +117,15 @@ hf_similarity(encoded[!is.na(encoded$text), ])
 
 ### Request 256 dimensions on a dedicated GPU
 
-Follow the [deployment
-guide](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.html#embeddings)
+Use [`hf_with_endpoint()` for a temporary
+GPU](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.html#embeddings)
 to serve `Qwen/Qwen3-Embedding-8B` with Text Embeddings Inference on one
 NVIDIA L4. At the tested rate of USD 0.80/hour, 15 billable minutes cost
 USD 0.20. Check the displayed price before creating the endpoint.
 
-Once it is running, set `HF_EMBEDDING_ENDPOINT` to the HTTPS base URL
-from your dashboard. Only use a deployment you trust with your token and
-text.
+For a reusable deployment, obtain the base URL from R with
+`hf_wait_endpoint("my-embeddings")$url` or copy it from your dashboard.
+Only use a deployment you trust with your token and text.
 [`hf_embed()`](https://farach.github.io/huggingfaceR/dev/reference/hf_embed.md)
 appends `/v1/embeddings` and decodes the Base64 response into numeric
 vectors. Use the same model and dimension for documents and queries.
@@ -147,8 +147,9 @@ compact[c("text", "n_dims")]
 stopifnot(identical(lengths(compact$embedding), c(256L, 256L)))
 ```
 
-Pause or delete the endpoint in the dashboard and verify that it is
-paused or gone. Then clear the local URL with
+For a deployment you own, [pause or delete it from
+R](https://farach.github.io/huggingfaceR/dev/articles/dedicated-inference-endpoints.html#shutdown)
+and verify that it is paused or gone. Then clear the local URL with
 `Sys.unsetenv("HF_EMBEDDING_ENDPOINT")`. Clearing it alone leaves the
 GPU running.
 

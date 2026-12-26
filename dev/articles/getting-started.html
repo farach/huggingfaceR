@@ -237,7 +237,8 @@ one:</p>
 access tokens documentation</a>.</li>
 <li>For shared providers, grant <strong>Make calls to Inference
 Providers</strong>. For a dedicated deployment, grant permission to call
-Inference Endpoints.</li>
+Inference Endpoints. To create or change deployments from R, also grant
+permission to manage Inference Endpoints.</li>
 </ol>
 <p>Inference can use credits. Check your <a href="https://huggingface.co/settings/billing" class="external-link">billing settings</a> and
 <a href="https://huggingface.co/docs/inference-providers/pricing" class="external-link">Inference
@@ -261,12 +262,19 @@ also recognizes the legacy variable
 <h3 id="when-you-need-a-dedicated-endpoint">When you need a dedicated endpoint<a class="anchor" aria-label="anchor" href="#when-you-need-a-dedicated-endpoint"></a>
 </h3>
 <p>If no provider serves your model or supports the options you need,
-you can rent a replica. The <a href="dedicated-inference-endpoints.html">dedicated endpoint guide</a>
-shows how to deploy an audio classifier or an embedding model and pass
-its URL to R. For one replica, 15 billable minutes at the tested US
-rates cost USD 0.0335 for audio or USD 0.20 for embeddings. Pause or
-delete the endpoint in the dashboard after testing, even if the R call
-fails.</p>
+you can rent a replica. First check prices and deployments without
+starting any hardware.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hardware</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_list_endpoints.html">hf_endpoint_hardware</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">hardware</span>, <span class="va">region</span> <span class="op">==</span> <span class="st">"us"</span> <span class="op">&amp;</span> <span class="va">instance_type</span> <span class="op">==</span> <span class="st">"intel-spr"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/hf_list_endpoints.html">hf_list_endpoints</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Use <code><a href="../reference/hf_wait_endpoint.html">hf_with_endpoint()</a></code> for a temporary deployment. It
+runs your function and deletes the endpoint on exit. For a reusable
+deployment, use <code><a href="../reference/hf_create_endpoint.html">hf_create_endpoint()</a></code> and pause or delete it
+when finished. Remote changes require <code>confirm = TRUE</code>.
+Specify <code>namespace</code> when deploying for an organization. See
+the <a href="dedicated-inference-endpoints.html">dedicated endpoint
+guide</a> for the cost calculator, examples and shutdown checks.</p>
 </div>
 <div class="section level3">
 <h3 id="organization-billing-for-shared-providers">Organization billing for shared providers<a class="anchor" aria-label="anchor" href="#organization-billing-for-shared-providers"></a>
@@ -274,7 +282,7 @@ fails.</p>
 <p>If you belong to a Team or Enterprise organization and want usage
 billed to the organization rather than to you personally, set
 <code>HF_BILL_TO</code>:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>HF_BILL_TO <span class="op">=</span> <span class="st">"my-org"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
@@ -289,7 +297,7 @@ model performs sentiment analysis, but you can supply any classification
 model available on the Hugging Face Inference API. Not all models on the
 Hub support serverless inference — use
 <code>hf_check_inference(model_id)</code> to verify.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Sentiment analysis</span></span>
 <span><span class="fu"><a href="../reference/hf_classify.html">hf_classify</a></span><span class="op">(</span><span class="st">"I love using R for data science!"</span><span class="op">)</span></span>
 <span></span>
@@ -304,7 +312,7 @@ Hub support serverless inference — use
 </h3>
 <p>Convert text into dense numeric vectors that capture semantic
 meaning. Similar texts produce similar vectors.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sentences</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"The cat sat on the mat"</span>,</span>
 <span>  <span class="st">"A feline rested on the rug"</span>,</span>
@@ -322,7 +330,7 @@ meaning. Similar texts produce similar vectors.</p>
 </h3>
 <p>Interact with open-source large language models through a simple
 interface.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Single question</span></span>
 <span><span class="fu"><a href="../reference/hf_chat.html">hf_chat</a></span><span class="op">(</span><span class="st">"What is the tidyverse?"</span>, max_tokens <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
 <span></span>
@@ -338,7 +346,7 @@ interface.</p>
 </h3>
 <p>Search for models and load datasets directly into R without leaving
 your session.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Find popular text classification models</span></span>
 <span><span class="fu"><a href="../reference/hf_search_models.html">hf_search_models</a></span><span class="op">(</span>task <span class="op">=</span> <span class="st">"text-classification"</span>, limit <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span></span>
@@ -350,7 +358,7 @@ your session.</p>
 <h3 id="extract-structured-data">Extract Structured Data<a class="anchor" aria-label="anchor" href="#extract-structured-data"></a>
 </h3>
 <p>Turn messy prose into analysis-ready columns.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_extract.html">hf_extract</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Amelie is a chef in Paris who mentions burnout."</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"string"</span>, occupation <span class="op">=</span> <span class="st">"string"</span>, city <span class="op">=</span> <span class="st">"string"</span>, theme <span class="op">=</span> <span class="st">"string"</span><span class="op">)</span></span>
@@ -359,7 +367,7 @@ your session.</p>
 <div class="section level3">
 <h3 id="work-with-images-and-audio">Work with Images and Audio<a class="anchor" aria-label="anchor" href="#work-with-images-and-audio"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">audio</span> <span class="op">&lt;-</span> <span class="st">"https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"</span></span>
 <span><span class="va">image</span> <span class="op">&lt;-</span> <span class="st">"https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/cats.png"</span></span>
 <span></span>
@@ -376,7 +384,7 @@ your session.</p>
 </h2>
 <p>All huggingfaceR functions accept character vectors and return
 tibbles, so they integrate naturally into tidyverse pipelines.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reviews</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span></span>
 <span>  product_id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>,</span>
@@ -455,7 +463,7 @@ If you need a model that no provider serves, or you need dedicated
 capacity for production workloads, you can deploy a <a href="https://huggingface.co/docs/inference-endpoints" class="external-link">Dedicated
 Inference Endpoint</a> and point huggingfaceR at it with the
 <code>endpoint_url</code> parameter.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check whether an Inference Provider serves the model</span></span>
 <span><span class="fu"><a href="../reference/hf_check_inference.html">hf_check_inference</a></span><span class="op">(</span><span class="st">"my-org/my-custom-model"</span><span class="op">)</span></span>
 <span></span>
