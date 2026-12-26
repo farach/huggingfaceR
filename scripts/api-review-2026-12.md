@@ -78,7 +78,8 @@ Provider availability, pricing, schema support and model limits can change.
 
 The [Hub changelog](https://huggingface.co/changelog) also covers OAuth
 administration, OCI container repositories, the site feed and Lean file
-rendering. The SDK releases cover CLI, sandbox, bucket, job and deployment
-management. These services are outside the package's inference, data and
-repository workflows. This update does not provision infrastructure or
-implement every provider-specific media protocol.
+rendering. Dedicated deployments use the
+[Inference Endpoints management API](https://api.endpoints.huggingface.cloud/).
+The examples that create hardware are disabled during builds and excluded
+from the general example runner. Sandbox, bucket and job management remain
+outside the package's inference, data and repository workflows.

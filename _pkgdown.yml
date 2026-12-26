@@ -123,6 +123,14 @@ reference:
       - hf_whoami
       - hf_get_credits
 
+  - title: "Dedicated Inference Endpoints"
+    desc: "Check pricing, manage deployments and run temporary endpoints."
+    contents:
+      - hf_list_endpoints
+      - hf_create_endpoint
+      - hf_wait_endpoint
+      - hf_pause_endpoint
+
   - title: "Text Classification"
     desc: "Classify text using pre-trained models or custom label sets."
     contents:
