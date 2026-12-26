@@ -9,10 +9,15 @@
 #
 # Usage:
 #   Rscript scripts/test-integration.R
+#   Rscript scripts/test-integration.R --installed
 #   -- or from R console --
 #   source("scripts/test-integration.R")
 
-devtools::load_all()
+if ("--installed" %in% commandArgs(trailingOnly = TRUE)) {
+  library(huggingfaceR)
+} else {
+  devtools::load_all()
+}
 library(dplyr)
 
 # Ensure the token is loaded from .Renviron
@@ -93,6 +98,8 @@ test("hf_classify single text", {
 test("hf_classify multiple texts", {
   result <- hf_classify(c("Great product!", "Terrible service."))
   check(nrow(result) == 2, "expected 2 rows")
+  check(identical(result$label, c("POSITIVE", "NEGATIVE")), "unexpected review labels")
+  check(all(is.finite(result$score)), "missing review scores")
   result
 })
 

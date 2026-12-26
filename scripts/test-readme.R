@@ -5,12 +5,17 @@
 #
 # Usage:
 #   Rscript scripts/test-readme.R
+#   Rscript scripts/test-readme.R --installed
 #
 # Prerequisites:
 #   - A valid Hugging Face token in .Renviron (HUGGING_FACE_HUB_TOKEN)
 #   - Packages: huggingfaceR, dplyr, tidyr, tidymodels
 
-devtools::load_all()
+if ("--installed" %in% commandArgs(trailingOnly = TRUE)) {
+  library(huggingfaceR)
+} else {
+  devtools::load_all()
+}
 library(dplyr)
 library(tidyr)
 
@@ -281,6 +286,8 @@ test("Classify in mutate pipeline", {
   check(tibble::is_tibble(result), "expected tibble")
   check(nrow(result) == 3, "expected 3 rows")
   check(all(c("id", "text", "sentiment_label", "sentiment_score") %in% names(result)))
+  check(!anyNA(result$sentiment_label), "missing sentiment labels")
+  check(all(is.finite(result$sentiment_score)), "missing sentiment scores")
   result
 })
 

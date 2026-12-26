@@ -2,6 +2,9 @@
 
 ## Inference Providers and Hub updates
 
+* `hf_classify()` and `hf_classify_batch()` now read the top prediction
+  from each input's ranked list. Missing reviews stay in place without
+  causing the provider to reject the other reviews in the batch.
 * `hf_get_credits()` reads an individual or organization credit balance.
   Classification and embedding errors now include the provider's billing
   instructions when a request fails with HTTP 402.

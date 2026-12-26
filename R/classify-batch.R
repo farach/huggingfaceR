@@ -1,7 +1,8 @@
 #' Batch Text Classification (In-Memory)
 #'
 #' Classify multiple texts in parallel. This function processes all inputs
-#' in memory and returns results in a single tibble.
+#' in memory and returns results in a single tibble. Missing inputs are
+#' skipped and keep their original positions with missing labels and scores.
 #'
 #' @param text Character vector of text(s) to classify.
 #' @param model Character string. Model ID from Hugging Face Hub.
@@ -49,16 +50,21 @@ hf_classify_batch <- function(text,
     ))
   }
 
-  # Split into batches
-  batches <- batch_vector(text, batch_size)
+  # Sending even one JSON null can cause the provider to reject a whole batch.
+  valid <- if (anyNA(text)) which(!is.na(text)) else NULL
+  batches <- batch_vector(if (is.null(valid)) text else text[valid], batch_size)
 
   # Build requests for each batch from one resolved template
-  reqs <- hf_build_batch_requests(
-    model_id = model,
-    inputs = lapply(batches, `[[`, "value"),
-    token = token,
-    endpoint_url = endpoint_url
-  )
+  reqs <- if (length(batches)) {
+    hf_build_batch_requests(
+      model_id = model,
+      inputs = lapply(batches, `[[`, "value"),
+      token = token,
+      endpoint_url = endpoint_url
+    )
+  } else {
+    list()
+  }
 
   # Perform parallel requests
   batch_results <- hf_perform_batch(
@@ -68,9 +74,7 @@ hf_classify_batch <- function(text,
   messages <- batch_results$.error_msg
   responses <- batch_results$response
 
-  # Write each batch into preallocated per-text columns. Batches are contiguous
-  # and in input order, so no per-batch tibbles, row binding, or sorting are
-  # needed.
+  # Write predictions and failures to their original input positions.
   label <- rep(NA_character_, length(text))
   score <- rep(NA_real_, length(text))
   error <- logical(length(text))
@@ -78,6 +82,7 @@ hf_classify_batch <- function(text,
 
   for (i in seq_along(batches)) {
     rows <- batches[[i]]$indices
+    if (!is.null(valid)) rows <- valid[rows]
     if (failed[[i]]) {
       # All texts in this batch failed
       error[rows] <- TRUE
@@ -105,29 +110,33 @@ hf_classify_batch <- function(text,
 # Extracts one {label, score} pair per input from a parsed classification
 # response.
 #
-# The classification API returns a nested structure whose first element holds
-# the classifications. For a batch of N texts it holds N {label, score} items,
-# the top classification for each text. For a single text it holds every label
-# for that text, so the first (top) one is used. Anything else yields missing
-# values for every text.
+# Current providers return one ranked list per input. Older responses wrap
+# all top predictions in a single array. Check the outer count first so that
+# multiple labels for one input cannot be assigned to other inputs.
 hf_classification_rows <- function(result, n) {
   missing_row <- list(label = NA_character_, score = NA_real_)
 
-  if (!is.list(result) || length(result) == 0 || !is.list(result[[1]])) {
+  if (!is.list(result) || !length(result) || !is.null(names(result))) {
     return(rep(list(missing_row), n))
   }
 
-  inner <- result[[1]]
-  if (length(inner) == n && n > 1) {
-    purrr::map(inner, function(item) {
-      list(label = item$label %||% NA_character_,
-           score = item$score %||% NA_real_)
-    })
-  } else if (n == 1 && !is.null(inner[[1]]$label)) {
-    list(list(label = inner[[1]]$label, score = inner[[1]]$score))
-  } else {
-    rep(list(missing_row), n)
+  if (n > 1L && length(result) == 1L && is.list(result[[1L]]) &&
+      is.null(names(result[[1L]]))) {
+    result <- result[[1L]]
+  } else if (n == 1L && length(result) > 1L && is.list(result[[1L]]) &&
+             !is.null(result[[1L]][["label"]])) {
+    # A single input can also return an unwrapped ranking.
+    result <- result[1L]
   }
+  if (length(result) != n) return(rep(list(missing_row), n))
+
+  lapply(result, function(item) {
+    if (!is.list(item) || !length(item)) return(missing_row)
+    if (is.null(names(item))) item <- item[[1L]]
+    if (!is.list(item)) return(missing_row)
+    list(label = item[["label"]] %||% NA_character_,
+         score = item[["score"]] %||% NA_real_)
+  })
 }
 
 
