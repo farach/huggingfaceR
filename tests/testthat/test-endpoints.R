@@ -111,8 +111,7 @@ test_that("polling handles cold starts, failures, deletion and timeout", {
   replies <- list(endpoint_response(endpoint_json("pending")),
                   endpoint_response(endpoint_json()),
                   endpoint_response(endpoint_json("failed")),
-                  endpoint_response('{"error":"gone"}', 404L),
-                  endpoint_response(endpoint_json("pending")))
+                  endpoint_response('{"error":"gone"}', 404L))
   i <- 0L
   httr2::local_mocked_responses(function(req) {
     i <<- i + 1L
@@ -123,7 +122,9 @@ test_that("polling handles cold starts, failures, deletion and timeout", {
   expect_equal(wait()$url, "https://example.invalid")
   expect_error(wait(), "failed")
   expect_true(wait(state = "deleted"))
-  expect_error(wait(timeout = 0.001), "imed out")
+  # A one-millisecond budget must expire before another HTTP request.
+  expect_error(wait(timeout = 0.001), "Timed out")
+  expect_identical(i, 4L)
 })
 
 test_that("temporary endpoints are cleaned up after errors, never after conflicts", {

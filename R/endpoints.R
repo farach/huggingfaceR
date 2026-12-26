@@ -374,10 +374,13 @@ hf_wait_endpoint <- function(name, state = "running", namespace = NULL, timeout 
   state <- match.arg(state, c("running", "paused", "scaledToZero", "deleted"))
   hf_ep_deadline_args(timeout, poll_interval)
   namespace <- hf_ep_namespace(namespace, token)
-  deadline <- proc.time()[["elapsed"]] + timeout
+  # Subtract elapsed time first. Adding a tiny timeout to the process
+  # clock can round it up enough to schedule another request.
+  started <- proc.time()[["elapsed"]]
+  time_left <- function() timeout - (proc.time()[["elapsed"]] - started)
   repeat {
-    remaining <- deadline - proc.time()[["elapsed"]]
-    # httr2 refuses request timeouts of one millisecond or less.
+    remaining <- time_left()
+    # Leave at least one millisecond for HTTP timeout resolution.
     if (remaining <= 0.001) {
       stop("Timed out waiting for ", namespace, "/", name, " to be ", state,
            ". Check the deployment and its billing status.", call. = FALSE)
@@ -395,7 +398,7 @@ hf_wait_endpoint <- function(name, state = "running", namespace = NULL, timeout 
     if (state != "deleted" && ep$state %in% c("failed", "updateFailed")) {
       stop("Endpoint ", name, " ", ep$state, ". ", ep$message, call. = FALSE)
     }
-    Sys.sleep(max(0, min(poll_interval, deadline - proc.time()[["elapsed"]])))
+    Sys.sleep(max(0, min(poll_interval, time_left())))
   }
 }
 
