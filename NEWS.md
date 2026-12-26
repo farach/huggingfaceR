@@ -2,6 +2,12 @@
 
 ## Inference Providers and Hub updates
 
+* Manage dedicated Inference Endpoints from R. Check prices with
+  `hf_endpoint_hardware()`, create and resize deployments, wait for readiness,
+  pause, resume, scale to zero or delete them. `hf_with_endpoint()` runs a
+  callback on temporary hardware and verifies deletion on exit.
+  Remote changes require `confirm = TRUE`.
+
 * `hf_classify()` and `hf_classify_batch()` now read the top prediction
   from each input's ranked list. Missing reviews stay in place without
   causing the provider to reject the other reviews in the batch.

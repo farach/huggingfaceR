@@ -83,6 +83,8 @@ Hugging Face requires an API token for inference requests. To obtain one:
 2. Follow the [Hugging Face access tokens documentation](https://huggingface.co/docs/hub/security-tokens).
 3. For shared providers, grant **Make calls to Inference Providers**.
    For a dedicated deployment, grant permission to call Inference Endpoints.
+   To create or change deployments from R, also grant permission to manage
+   Inference Endpoints.
 
 Inference can use credits. Check your
 [billing settings](https://huggingface.co/settings/billing) and
@@ -108,12 +110,22 @@ legacy variable `HUGGING_FACE_HUB_TOKEN`.
 
 ### When you need a dedicated endpoint
 
-If no provider serves your model or supports the options you need,
-you can rent a replica. The [dedicated endpoint guide](dedicated-inference-endpoints.html)
-shows how to deploy an audio classifier or an embedding model and pass
-its URL to R. For one replica, 15 billable minutes at the tested US rates
-cost USD 0.0335 for audio or USD 0.20 for embeddings. Pause or delete the
-endpoint in the dashboard after testing, even if the R call fails.
+If no provider serves your model or supports the options you need, you
+can rent a replica. First check prices and deployments without starting
+any hardware.
+
+```{r dedicated-discovery, eval = FALSE}
+hardware <- hf_endpoint_hardware()
+subset(hardware, region == "us" & instance_type == "intel-spr")
+hf_list_endpoints()
+```
+
+Use `hf_with_endpoint()` for a temporary deployment. It runs your
+function and deletes the endpoint on exit. For a reusable deployment,
+use `hf_create_endpoint()` and pause or delete it when finished. Remote
+changes require `confirm = TRUE`. Specify `namespace` when deploying for
+an organization. See the [dedicated endpoint guide](dedicated-inference-endpoints.html)
+for the cost calculator, examples and shutdown checks.
 
 ### Organization billing for shared providers
 
