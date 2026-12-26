@@ -113,19 +113,36 @@ encoded[c("text", "n_dims")]
 hf_similarity(encoded[!is.na(encoded$text), ])
 ```
 
-Some providers can return shorter vectors or encode float32 values as
-base64. Check support for both options on the chosen deployment. This
-example uses a compatible endpoint set in `HF_EMBEDDING_ENDPOINT`.
-Use the same model and dimension for both documents and queries.
+### Request 256 dimensions on a dedicated GPU
+
+Follow the [deployment guide](dedicated-inference-endpoints.html#embeddings)
+to serve `Qwen/Qwen3-Embedding-8B` with Text Embeddings Inference on one
+NVIDIA L4. At the tested rate of USD 0.80/hour, 15 billable minutes cost
+USD 0.20. Check the displayed price before creating the endpoint.
+
+Once it is running, set `HF_EMBEDDING_ENDPOINT` to the HTTPS base URL from
+your dashboard. Only use a deployment you trust with your token and text.
+`hf_embed()` appends `/v1/embeddings` and decodes the Base64 response into
+numeric vectors. Use the same model and dimension for documents and queries.
+
+```{r set-embedding-url, eval = FALSE}
+Sys.setenv(HF_EMBEDDING_ENDPOINT = trimws(readline("Embedding endpoint URL: ")))
+```
 
 ```{r endpoint-embeddings, eval = FALSE}
+stopifnot(nzchar(Sys.getenv("HF_EMBEDDING_ENDPOINT")))
 compact <- hf_embed(
   c("bank transfer", "wire payment"), model = "Qwen/Qwen3-Embedding-8B",
   api = "router", dimensions = 256L, encoding_format = "base64",
   endpoint_url = Sys.getenv("HF_EMBEDDING_ENDPOINT")
 )
-length(compact$embedding[[1]])
+compact[c("text", "n_dims")]
+stopifnot(identical(lengths(compact$embedding), c(256L, 256L)))
 ```
+
+Pause or delete the endpoint in the dashboard and verify that it is
+paused or gone. Then clear the local URL with
+`Sys.unsetenv("HF_EMBEDDING_ENDPOINT")`. Clearing it alone leaves the GPU running.
 
 ## Pairwise Similarity with hf_similarity()
 
