@@ -3,20 +3,28 @@
 \docType{data}
 \name{models_with_downloads}
 \alias{models_with_downloads}
-\title{Dataset of model names, tasks & download info}
+\title{Model downloads on the Hugging Face Hub}
 \format{
-An object of class \code{tbl_df} (inherits from \code{tbl}, \code{data.frame}) with 55524 rows and 5 columns.
+A tibble with 55,524 rows and five columns.
+\describe{
+  \item{model}{Model identifier on the Hub.}
+  \item{downloads}{Download count reported by the Hub when the data were collected.}
+  \item{task}{Pipeline tag for the model's main task, or \code{NA} if unavailable.}
+  \item{sha}{Git commit hash of the model repository revision.}
+  \item{private}{Logical flag indicating whether the repository was private.}
+}
+}
+\source{
+The \href{https://huggingface.co/models}{Hugging Face Hub} models API.
 }
 \usage{
 models_with_downloads
 }
 \description{
-\describe{
-#' \item{model}{name of model}
-#' \item{downloads}{number of downloads}
-#' \item{task}{task model performsl}
-#' \item{sha}{model's secure hash algorithm}
-#' \item{private}{whether model is public or private}
+A snapshot of model metadata collected in 2022. Use
+\code{\link{hf_search_models}()} to look up current models.
 }
+\examples{
+head(models_with_downloads[c("model", "downloads", "task")])
 }
 \keyword{datasets}
