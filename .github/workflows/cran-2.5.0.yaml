@@ -1,0 +1,139 @@
+name: huggingfaceR 2.5.0 CRAN submission
+run-name: ${{ github.event_name == 'schedule' && 'January 8 CRAN submission' || 'CRAN rehearsal (no upload)' }}
+
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - '.github/workflows/cran-2.5.0.yaml'
+      - '.github/cran-2.5.0.R'
+      - 'cran-comments.md'
+  schedule:
+    # 09:00 and 09:37 Eastern. GitHub cron has no year field.
+    - cron: '0,37 14 8 1 *'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: huggingfaceR-cran-2.5.0-${{ github.event_name == 'schedule' && 'live' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.repository == 'farach/huggingfaceR' &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ARCHIVE: huggingfaceR_2.5.0.tar.gz
+      SHA256: a33a7aff027fd49d96e2c207af22581804081ca797dd5f37eff7ac25e4f4c39a
+      # Source built with R-release in run 51885315335, retained through March 26, 2027.
+      ARTIFACT: '17886848445'
+      RELEASE: 8373fa5f7afae6cca5f5384e353cbc91724f220c
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Check date and prior attempts
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: America/New_York
+        shell: bash
+        run: |
+          # A future release may replace the submission notes after this artifact expires.
+          if [[ "$(date +%F)" > 2027-01-08 ]]; then
+            echo "The 2.5.0 submission window has ended." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
+            echo "mode=rehearse" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$(date +%F)" != 2027-01-08 || "$(date +%H)" < 09 || "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            echo 'Outside the submission window or a rerun. No upload.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # Serialize both schedules. A failed or ambiguous POST must never be retried.
+          api="repos/$GITHUB_REPOSITORY/actions"
+          runs=$(gh api "$api/workflows/cran-2.5.0.yaml/runs?event=schedule&per_page=100")
+          jq -e --argjson id "$GITHUB_RUN_ID" '
+            .total_count == (.workflow_runs | length) and any(.workflow_runs[]; .id == $id)
+          ' <<< "$runs" > /dev/null
+          others=$(jq -r --argjson id "$GITHUB_RUN_ID" '.workflow_runs[] | select(.id != $id) | .id' <<< "$runs")
+          for id in $others; do
+            jobs=$(gh api "$api/runs/$id/attempts/1/jobs")
+            if ! jq -e '
+              .total_count == 1 and .jobs[0].status == "completed" and
+              ([.jobs[0].steps[] | select(.name == "Submit once") | .conclusion] == ["skipped"])
+            ' <<< "$jobs" > /dev/null; then
+              echo "Run $id may have submitted the package. No second upload." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "mode=submit" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: steps.gate.outputs.mode
+        with:
+          persist-credentials: false
+
+      - name: Extract the checked 2.5.0 source from the R-release results
+        if: steps.gate.outputs.mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT"
+          test "$(gh api "$api" --jq '.workflow_run.head_sha')" = "$RELEASE"
+          gh api "$api/zip" > "$RUNNER_TEMP/results.zip"
+          unzip -p "$RUNNER_TEMP/results.zip" "$ARCHIVE" > "$ARCHIVE"
+          echo "$SHA256  $ARCHIVE" | sha256sum --check
+          tar -xzf "$ARCHIVE"
+
+      - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
+        if: steps.gate.outputs.mode
+
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
+        if: steps.gate.outputs.mode
+        with:
+          r-version: devel
+          http-user-agent: release
+          use-public-rspm: true
+
+      - name: Install PDF and HTML manual tools
+        if: steps.gate.outputs.mode
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra texinfo qpdf tidy
+          kpsewhich inconsolata.sty
+
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
+        if: steps.gate.outputs.mode
+        with:
+          working-directory: huggingfaceR
+          cache: always
+          extra-packages: any::devtools, any::httr2, any::xml2, any::V8
+
+      - name: Run R-devel checks on the archive including the PDF manual
+        if: steps.gate.outputs.mode
+        env:
+          NOT_CRAN: 'false'
+        run: |
+          R CMD check --as-cran "$ARCHIVE"
+          tail -n 6 huggingfaceR.Rcheck/tests/testthat.Rout
+
+      - name: Verify results, CRAN queues and submission client
+        if: steps.gate.outputs.mode
+        env:
+          MODE: ${{ steps.gate.outputs.mode }}
+        run: Rscript --vanilla .github/cran-2.5.0.R rehearse
+
+      - name: Submit once
+        if: github.event_name == 'schedule' && github.run_attempt == '1' && steps.gate.outputs.mode == 'submit'
+        run: |
+          echo "$SHA256  $ARCHIVE" | sha256sum --check
+          Rscript --vanilla .github/cran-2.5.0.R submit
