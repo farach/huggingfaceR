@@ -107,6 +107,16 @@ local({
     file.path(docs, "articles", "figures", "executed.png")
   )
   writeLines("", file.path(docs, ".nojekyll"))
+  stopifnot(
+    pkgdown_defer_release(source, "v2.4.0", "2.3.0", "release"),
+    !pkgdown_defer_release(source, "v2.4.0", "2.4.0", "release"),
+    !pkgdown_defer_release(source, "v2.4.0", "2.5.1", "release"),
+    !pkgdown_defer_release(source, "v2.4.0", "2.3.0", "workflow_dispatch")
+  )
+  expect_failure(
+    pkgdown_defer_release(source, "v2.5.1", "2.3.0", "release"),
+    "versions must match"
+  )
   artifact <- file.path(root, "stable-artifact")
   stopifnot(identical(
     pkgdown_stage_stable(source, artifact, "v2.4.0", "2.4.0"),

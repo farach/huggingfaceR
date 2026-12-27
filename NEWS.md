@@ -1,12 +1,31 @@
-# huggingfaceR 2.5.0
+# huggingfaceR 2.5.1
 
-## Inference Providers and Hub updates
+## Documentation
+
+* Explore the bundled 2022 model snapshot without a token or network
+  connection. Run `vignette("offline-models", package = "huggingfaceR")`
+  to compare mean and median downloads and see how missing tags affect
+  comparisons across tasks.
+* The IMDb workflow samples both sentiment classes in separate training
+  and test splits. The Anthropic and GDPval guides identify the exact
+  data revisions and check the reported results.
+* The embedding guide and help pages show how to check cosine similarity,
+  clustering and frequent terms using small examples. The topic example
+  now describes the word counts returned by `hf_extract_topics()`.
+* Website examples distinguish computed values from calls that require
+  a provider.
+
+## Hub and Python fixes
 
 * The six Hub listing helpers for datasets, models, authors, libraries,
   languages and licenses now use the public Hub API. They no longer require
   Python or the retired `ModelSearchArguments` class.
 * `hf_load_AutoModel_for_task()` now passes model IDs and tokens directly to
   Transformers and keeps the existing R argument `use_auth_token`.
+
+# huggingfaceR 2.5.0
+
+## Inference Providers and Hub updates
 
 * Manage dedicated Inference Endpoints from R. Check prices with
   `hf_endpoint_hardware()`, create and resize deployments, wait for readiness,

@@ -18,7 +18,7 @@ hf_dataset_filter(
 }
 \arguments{
 \item{dataset}{Character string. Dataset ID (e.g., "stanfordnlp/imdb").
-Short names are resolved as in [hf_load_dataset()].}
+Short names are resolved as in \code{\link{hf_load_dataset}()}.}
 
 \item{where}{Character string. The condition rows must meet.}
 
@@ -64,5 +64,5 @@ hf_dataset_filter("cornell-movie-review-data/rotten_tomatoes",
 }
 }
 \seealso{
-[hf_dataset_search()] for full-text search.
+\code{\link{hf_dataset_search}()} for full-text search.
 }

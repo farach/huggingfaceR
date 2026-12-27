@@ -20,6 +20,9 @@ library(huggingfaceR)
 library(dplyr)
 ```
 
+Hosted inference can incur charges. Run calls individually. Model outputs and
+provider availability can change.
+
 ## Introduction
 
 Text embeddings are dense numeric vectors that represent the semantic content of
@@ -31,7 +34,7 @@ features for machine learning.
 huggingfaceR provides a complete embedding workflow: generate vectors with
 `hf_embed()`, measure similarity with `hf_similarity()`, search with
 `hf_nearest_neighbors()`, cluster with `hf_cluster_texts()`, extract topics
-with `hf_extract_topics()`, and visualize with `hf_embed_umap()`.
+with `hf_extract_topics()`, and compare cluster membership with known topics.
 
 ## Generating Embeddings with hf_embed()
 
@@ -52,14 +55,6 @@ sentences <- c(
 
 embeddings <- hf_embed(sentences)
 embeddings
-#> # A tibble: 5 x 3
-#>   text                                        embedding   n_dims
-#>   <chr>                                       <list>       <int>
-#> 1 Machine learning is transforming healthcare <dbl [384]>    384
-#> 2 Deep learning models require large datasets <dbl [384]>    384
-#> 3 The weather forecast predicts rain tomorrow <dbl [384]>    384
-#> 4 Clinical trials use statistical methods     <dbl [384]>    384
-#> 5 It will be sunny next week                  <dbl [384]>    384
 ```
 
 ### Accessing the Vectors
@@ -70,18 +65,16 @@ extract individual vectors or convert the entire set to a matrix.
 ```{r}
 # Single vector
 embeddings$embedding[[1]]
-#> [1] -0.0234  0.0451  0.0123 ...
 
 # Convert to a matrix (rows = texts, columns = dimensions)
 emb_matrix <- do.call(rbind, embeddings$embedding)
 dim(emb_matrix)
-#> [1]   5 384
 ```
 
 ### Choosing a Model
 
 The default model (`BAAI/bge-small-en-v1.5`) produces 384-dimensional embeddings
-and offers a good balance of speed and quality for English text. You can specify
+and offers a compact representation of English text. You can specify
 any feature-extraction model that is available on the Hugging Face Inference API.
 Not every model on the Hub is served by the Inference API — use
 `hf_check_inference(model_id)` to verify before switching models.
@@ -90,14 +83,14 @@ Not every model on the Hub is served by the Inference API — use
 # Use a different embedding model
 embeddings_alt <- hf_embed(
   sentences,
-  model = "BAAI/bge-base-en-v1.5"  # 768-dimensional, higher quality
+  model = "BAAI/bge-base-en-v1.5"  # 768 dimensions
 )
 ```
 
 | Model | Dimensions | Characteristics |
 |-------|-----------|----------------|
-| `BAAI/bge-small-en-v1.5` | 384 | Fast, good quality (default) |
-| `BAAI/bge-base-en-v1.5` | 768 | Higher quality, slower |
+| `BAAI/bge-small-en-v1.5` | 384 | English, package default |
+| `BAAI/bge-base-en-v1.5` | 768 | English, twice as many dimensions as the default |
 | `intfloat/multilingual-e5-small` | 384 | Multilingual support |
 
 ## Choose an embedding route and format
@@ -148,25 +141,35 @@ and verify that it is paused or gone. Then clear the local URL with
 ## Pairwise Similarity with hf_similarity()
 
 `hf_similarity()` computes cosine similarity between all pairs of embeddings.
-Cosine similarity ranges from -1 (opposite) to 1 (identical), with values near 0
-indicating no semantic relationship.
+A similarity of 1 means the vectors point in the same direction.
+Zero means the vectors are perpendicular. Neither value, by itself,
+determines what the texts mean.
 
-```{r}
-hf_similarity(embeddings)
-#> # A tibble: 10 x 3
-#>    text_1                                       text_2                      similarity
-#>    <chr>                                        <chr>                            <dbl>
-#>  1 Machine learning is transforming healthcare  Deep learning models ...         0.82
-#>  2 Machine learning is transforming healthcare  The weather forecast ...         0.15
-#>  3 Machine learning is transforming healthcare  Clinical trials use ...          0.61
-#>  4 Machine learning is transforming healthcare  It will be sunny ...             0.12
-#>  5 Deep learning models require large datasets  The weather forecast ...         0.11
-#> ...
+### Check the calculation offline
+
+These constructed vectors show what changes when you double the length
+of a vector or change its direction. No model is involved.
+
+```{r offline-similarity, eval=TRUE}
+vectors <- tibble::tibble(
+  text = c("east", "twice as far east", "north"),
+  embedding = list(c(1, 0), c(2, 0), c(0, 1))
+)
+pairs <- huggingfaceR::hf_similarity(vectors)
+stopifnot(identical(pairs$similarity, c(1, 0, 0)))
+knitr::kable(pairs, col.names = c("First vector", "Second vector", "Cosine"),
+             caption = "Doubling length preserves direction.")
 ```
 
-Texts about related topics (ML and healthcare, ML and statistics) score highly,
-while unrelated pairs (ML and weather) score near zero. This is the foundation
-for semantic search and document deduplication.
+### Compare the five sentences
+
+```{r}
+hf_similarity(embeddings) |>
+  arrange(desc(similarity))
+```
+
+Read the top pairs and check whether they match your own relevance
+judgments. Use the same model and settings for all vectors.
 
 ## Tidytext Integration: hf_embed_text()
 
@@ -204,12 +207,6 @@ computes cosine similarity against all documents, and returns the top matches.
 ```{r}
 docs_embedded |>
   hf_nearest_neighbors("artificial intelligence applications", k = 3)
-#> # A tibble: 3 x 5
-#>   doc_id category text                                      similarity
-#>    <int> <chr>    <chr>                                          <dbl>
-#> 1      1 tech     Neural networks power modern AI systems        0.78
-#> 2      2 tech     Cloud computing enables scalable applic...     0.52
-#> 3      5 travel   Tokyo offers incredible street food ...        0.18
 ```
 
 This pattern is useful for FAQ matching, document retrieval, and recommendation
@@ -243,6 +240,7 @@ articles <- tibble(
   )
 )
 
+set.seed(42)
 clustered <- articles |>
   hf_embed_text(text) |>
   hf_cluster_texts(k = 3)
@@ -252,142 +250,60 @@ clustered |>
   arrange(cluster)
 ```
 
-The resulting `cluster` column assigns each text to a group. Texts about similar
-topics should be assigned to the same cluster.
+The resulting `cluster` column assigns each text to a group. Check how well the
+groups match known topics below.
 
 ## Topic Extraction with hf_extract_topics()
 
-`hf_extract_topics()` builds on clustering by extracting representative keywords
-for each cluster. This requires the `tidytext` package for tokenization and
-TF-IDF computation.
+`hf_extract_topics()` runs k-means and counts words in each group.
+It needs `tidytext`. Reuse the saved vectors to avoid another inference
+call. The function reclusters the data, so its group numbers may differ
+from the earlier fit.
 
 ```{r}
-library(tidytext)
-
-topics <- articles |>
-  hf_embed_text(text) |>
-  hf_extract_topics(text_col = "text", k = 3, top_n = 5)
-
-topics
-#> # A tibble: 15 x 3
-#>    cluster word           tf_idf
-#>      <int> <chr>           <dbl>
-#>  1       1 ai             0.231
-#>  2       1 computing      0.198
-#>  3       1 chip           0.165
-#> ...
+set.seed(42)
+topics <- hf_extract_topics(clustered, text_col = "text", k = 3, top_n = 5)
+topics[c("cluster", "topic_terms")]
 ```
 
-Each cluster is described by the words most distinctive to its documents, making
-it straightforward to assign human-readable topic labels.
+Each row lists frequent words for one group. Common words can appear
+in several groups. Read some of the original headlines before naming a
+topic.
 
-## Visualization with hf_embed_umap()
+## Do the groups match the topics?
 
-`hf_embed_umap()` reduces high-dimensional embeddings to 2D coordinates using
-UMAP (Uniform Manifold Approximation and Projection), suitable for scatter plot
-visualization. This function requires the `uwot` package.
+The twelve headlines above are synthetic. Their order gives us four
+examples each of technology, health and environment. Cross-tabulate those
+labels against the fitted clusters to see which groups overlap.
 
 ```{r}
-library(ggplot2)
-
-texts <- c(
-  # Animals
-  "cats are independent pets", "dogs are loyal companions",
-  "goldfish are low-maintenance pets", "parrots can mimic speech",
-  # Vehicles
-
-  "sedans are practical family cars", "trucks haul heavy loads",
-  "bicycles reduce carbon emissions", "motorcycles offer speed and freedom",
-  # Food
-  "pizza is a popular dinner choice", "sushi requires fresh fish",
-  "tacos feature various fillings", "pasta comes in many shapes"
-)
-
-coords <- hf_embed_umap(texts, n_neighbors = 4, min_dist = 0.1)
-
-ggplot(coords, aes(umap_1, umap_2, label = text)) +
-  geom_point(size = 2) +
-  geom_text(hjust = 0, nudge_x = 0.02, size = 3) +
-  theme_minimal() +
-  labs(title = "UMAP Projection of Text Embeddings",
-       x = "UMAP 1", y = "UMAP 2")
+topic <- rep(c("Technology", "Health", "Environment"), each = 4)
+table(topic, clustered$cluster, useNA = "ifany")
 ```
 
-Semantically related texts cluster together in the 2D projection. The
-`n_neighbors` and `min_dist` parameters control the trade-off between preserving
-local versus global structure.
+Read across a row to see whether one topic splits across clusters. Read
+down a column to see whether several topics share a cluster. Cluster
+numbers are arbitrary. These twelve examples illustrate a diagnostic and
+cannot establish performance on future headlines.
 
-## Practical Example: Document Similarity Analysis
-
-This end-to-end example combines embedding, clustering, and visualization to
-analyze a set of research paper abstracts.
-
-```{r}
-library(ggplot2)
-
-# Simulate research abstracts from three fields
-abstracts <- tibble(
-  paper_id = 1:15,
-  field = rep(c("NLP", "genomics", "climate"), each = 5),
-  abstract = c(
-    "Transformer architectures improve machine translation quality",
-    "Attention mechanisms capture long-range text dependencies",
-    "Pre-training on large corpora enables few-shot learning",
-    "Named entity recognition benefits from contextual embeddings",
-    "Sentiment analysis models generalize across domains",
-    "CRISPR enables precise genome editing in mammalian cells",
-    "Single-cell RNA sequencing reveals cell type heterogeneity",
-    "Epigenetic modifications regulate gene expression patterns",
-    "Protein folding prediction reaches experimental accuracy",
-    "Microbiome composition correlates with metabolic health",
-    "Global temperatures rise faster than model projections",
-    "Carbon capture technology scales to industrial levels",
-    "Sea level rise threatens coastal infrastructure worldwide",
-    "Deforestation reduces regional precipitation patterns",
-    "Methane emissions from permafrost accelerate warming"
-  )
-)
-
-# Embed, cluster, and project to 2D
-result <- abstracts |>
-  hf_embed_text(abstract) |>
-  hf_cluster_texts(k = 3)
-
-coords <- hf_embed_umap(abstracts$abstract, n_neighbors = 5)
-
-# Combine for plotting
-plot_data <- bind_cols(
-  result |> select(paper_id, field, cluster),
-  coords |> select(umap_1, umap_2)
-)
-
-ggplot(plot_data, aes(umap_1, umap_2, color = factor(cluster), shape = field)) +
-  geom_point(size = 3) +
-  theme_minimal() +
-  labs(
-    title = "Research Abstracts by Embedding Cluster",
-    color = "Cluster",
-    shape = "True Field"
-  )
-```
-
-When the embedding model captures domain-specific semantics, the automatically
-discovered clusters should align with the true research fields.
+For a larger collection, `hf_embed_umap()` can help you explore local
+neighborhoods. It embeds the text again, which may incur charges. Check
+apparent groupings against the original vectors before interpreting them.
 
 ## Processing at Scale
 
-The functions above process texts sequentially, which is fine for small datasets.
+For a small collection you can inspect each result directly.
 For production workloads with thousands or millions of texts, huggingfaceR
 provides batch processing functions that use parallel requests and disk
 checkpointing.
 ### Parallel Processing with hf_embed_batch()
 
-`hf_embed_batch()` sends multiple API requests in parallel, significantly
-reducing total processing time. The `max_active` parameter controls how many
+`hf_embed_batch()` sends multiple API requests in parallel, which can
+reduce elapsed time within provider rate limits. The `max_active` parameter controls how many
 concurrent requests to allow.
 
 ```{r}
-# Embed 1000 texts with parallel requests
+# Read your own corpus and embed its lines in parallel
 large_corpus <- readLines("corpus.txt")
 results <- hf_embed_batch(
  large_corpus,
@@ -398,11 +314,6 @@ results <- hf_embed_batch(
 
 # Results include error tracking
 results
-#> # A tibble: 1,000 x 6
-#>    text       embedding   n_dims .input_idx .error .error_msg
-#>    <chr>      <list>       <int>      <int> <lgl>  <chr>
-#>  1 First doc  <dbl [384]>    384          1 FALSE  NA
-#>
 # Check for any failed requests
 failed <- results |> filter(.error)
 ```
@@ -427,10 +338,6 @@ hf_embed_chunks(
   max_active = 10,     # concurrent requests
   resume = TRUE
 )
-#> i Processing chunk 1/50 (1000 texts)
-#> v Chunk 1 completed successfully
-#> i Processing chunk 2/50 (1000 texts)
-#> ...
 
 # Read all chunks back into memory
 all_embeddings <- hf_read_chunks("embeddings_output")
@@ -444,9 +351,9 @@ automatically.
 
 | Function | Use Case |
 |----------|----------|
-| `hf_embed()` | Small datasets (< 100 texts), interactive exploration |
-| `hf_embed_batch()` | Medium datasets (100 - 10,000 texts), results fit in memory |
-| `hf_embed_chunks()` | Large datasets (10,000+ texts), need checkpoint/resume |
+| `hf_embed()` | Interactive exploration |
+| `hf_embed_batch()` | Parallel calls with results that fit in memory |
+| `hf_embed_chunks()` | Jobs that need checkpoints and resume |
 
 ## See Also
 

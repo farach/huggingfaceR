@@ -29,7 +29,7 @@
 #' @param session_id Optional UUID sent in X-HF-Session-Id to keep a conversation
 #'   on one provider for prompt caching. Reuse it only within that conversation.
 #' @param reasoning_effort Optional reasoning level such as "low" or "high".
-#'   See [hf_router_models()] for model-specific choices.
+#'   See \code{\link{hf_router_models}()} for model-specific choices.
 #' @param details Include the finish reason and full reported usage as extra
 #'   columns. Usage may include cached prompt tokens. If no completion count
 #'   is supplied, `tokens_used` is estimated from the text length.

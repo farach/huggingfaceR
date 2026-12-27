@@ -8,18 +8,16 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
-has_hf_token <- nzchar(Sys.getenv("HF_TOKEN", unset = "")) ||
-  nzchar(Sys.getenv("HUGGING_FACE_HUB_TOKEN", unset = ""))
 options(cli.num_colors = 1, crayon.enabled = FALSE, pillar.subtle = FALSE)
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   message = FALSE,
-  eval = has_hf_token
+  eval = FALSE
 )
 ```
 
-```{r package-setup, include = FALSE, eval = TRUE}
+```{r package-setup, message = FALSE, eval = TRUE}
 library(huggingfaceR)
 library(dplyr)
 library(tidyr)
@@ -44,9 +42,15 @@ task helpers return tibbles. `hf_responses()`, `hf_messages()` and
 | Multimodal | `hf_transcribe()`, `hf_text_to_image()`, `hf_classify_image()` | transcripts, files/raw bytes, image labels |
 | Hub workflows | `hf_hub_download()`, `hf_list_providers()`, `hf_push_dataset()` | files, provider metadata, guarded uploads |
 
+## Try the package offline
+
+Use the [model download walkthrough](offline-models.html) to explore the
+bundled 2022 snapshot without signing in. The provider lookup below uses
+public data. Hosted inference requires a token and can incur charges.
+
 ## Installation
 
-Install the released version from CRAN or the development version from GitHub:
+Choose one installation. The development site covers features that may be absent from CRAN.
 
 ```{r, eval = FALSE}
 # From CRAN
@@ -54,7 +58,7 @@ install.packages("huggingfaceR")
 
 # Development version
 # install.packages("devtools")
-devtools::install_github("farach/huggingfaceR")
+# devtools::install_github("farach/huggingfaceR")
 ```
 
 ## Check a model before calling it
@@ -206,7 +210,7 @@ head(imdb)
 
 ### Extract Structured Data
 
-Turn messy prose into analysis-ready columns.
+Extract candidate fields and verify them against the source text.
 
 ```{r}
 hf_extract(
@@ -231,8 +235,8 @@ hf_detect_objects(image, threshold = 0.5) |>
 
 ## Working with Data Frames
 
-All huggingfaceR functions accept character vectors and return tibbles, so they
-integrate naturally into tidyverse pipelines.
+`hf_classify()` returns one prediction per review here. Keep the review ID
+when you unpack the result so you can inspect each label.
 
 ```{r}
 reviews <- tibble(
@@ -256,12 +260,12 @@ reviews |>
 
 ## Next Steps
 
-For deeper coverage of each capability, see the following vignettes:
+For more examples, see the following vignettes:
 
 - [Text Classification and Zero-Shot Labeling](text-classification.html) --
   sentiment analysis, custom categories, and data frame workflows.
 - [Embeddings, Similarity, and Semantic Search](embeddings-and-similarity.html) --
-  vector representations, clustering, topic modeling, and visualization.
+  vector representations, cosine similarity and checks on cluster membership.
 - [Chat, Conversations, and Text Generation](llm-chat-and-generation.html) --
   LLM interaction patterns, multi-turn conversations, and fill-mask.
 - [Structured Extraction and Tool Calling](structured-extraction-and-tools.html) --
@@ -273,8 +277,8 @@ For deeper coverage of each capability, see the following vignettes:
 - [Working with the Hub: Download, Upload, and Share](hub-download-upload-share.html) --
   file downloads, provider metadata, and guarded repository writes.
 - [Analyzing the Anthropic Economic Index](anthropic-economic-index.html) --
-  a research-oriented case study using embeddings, clustering, and zero-shot
-  classification on real-world AI adoption data.
+  compare published shares within a single month and request hierarchy level.
+- [GDPval](openai-gdpval-benchmark.html) covers reference files and rubrics.
 
 **For production workloads:** The classification and embeddings vignettes cover
 batch processing functions (`hf_embed_batch()`, `hf_classify_batch()`, etc.)
@@ -299,7 +303,7 @@ and point huggingfaceR at it with the `endpoint_url` parameter.
 hf_check_inference("my-org/my-custom-model")
 
 # If not, deploy a Dedicated Endpoint on huggingface.co/inference-endpoints,
-# then pass its URL to any huggingfaceR function:
+# then pass its URL to a compatible function:
 hf_embed(
   "Embed this with my dedicated endpoint",
   model = "my-org/my-custom-model",

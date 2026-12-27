@@ -160,6 +160,19 @@ pkgdown_check_seed <- function(path, cran_version) {
   invisible(version)
 }
 
+# A GitHub release can precede CRAN acceptance. Only a newer, internally
+# consistent release may be deferred. Manual publication stays strict.
+pkgdown_defer_release <- function(source, tag, cran_version, event) {
+  if (!identical(event, "release")) return(FALSE)
+  version <- unname(read.dcf(file.path(source, "DESCRIPTION"))[1, "Version"])
+  if (utils::compareVersion(version, cran_version) <= 0L) return(FALSE)
+  if (!identical(tag, paste0("v", version)) ||
+      !identical(pkgdown_site_version(file.path(source, "docs", "index.html")), version)) {
+    stop("Release tag, DESCRIPTION and documentation versions must match.")
+  }
+  TRUE
+}
+
 pkgdown_stage_stable <- function(source, destination, tag, cran_version) {
   version <- unname(read.dcf(file.path(source, "DESCRIPTION"))[1, "Version"])
   pkgdown_validate_version(version, "stable", tag, cran_version)

@@ -3,6 +3,11 @@
 #' A snapshot of model metadata collected in 2022. Use
 #' \code{\link{hf_search_models}()} to look up current models.
 #'
+#' @details Each row represents one model ID. The snapshot includes models
+#' without a task tag. Report how you handle those rows when calculating
+#' shares by task. Downloads can include repeat activity by the same user.
+#' The live search result calls the model identifier \code{model_id}.
+#' @seealso \code{vignette("offline-models", package = "huggingfaceR")}
 #' @format A tibble with 55,524 rows and five columns.
 #' \describe{
 #'   \item{model}{Model identifier on the Hub.}
@@ -13,5 +18,7 @@
 #' }
 #' @source The \href{https://huggingface.co/models}{Hugging Face Hub} models API.
 #' @examples
-#' head(models_with_downloads[c("model", "downloads", "task")])
+#' counts <- models_with_downloads$downloads
+#' c(median = median(counts), mean = mean(counts))
+#' sum(is.na(models_with_downloads$task))
 "models_with_downloads"

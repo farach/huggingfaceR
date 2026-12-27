@@ -1,6 +1,6 @@
 ## Submission type
 
-This update of huggingfaceR from 2.4.0 to 2.5.0 adds tools to manage
+This update of huggingfaceR from 2.4.0 to 2.5.1 adds tools to manage
 dedicated Hugging Face Inference Endpoints and expands support for
 inference providers, chat, media tasks and dataset access. Batch
 classification now preserves input order when reviews are missing.
@@ -16,7 +16,7 @@ before uploading if the check reports any errors, warnings or notes.
 The same source revision passed R CMD check --as-cran --no-manual
 on Linux with R-devel, R-release and R-oldrel-1, and on Windows and
 macOS with R-release. See the results at
-https://github.com/farach/huggingfaceR/actions/runs/52112798243.
+https://github.com/farach/huggingfaceR/actions/runs/52111683868.
 
 The CRAN index lists no reverse dependencies.
 
@@ -29,9 +29,6 @@ credentials, Python software or model downloads are marked as dontrun.
 Remote changes to dedicated endpoints require explicit confirmation.
 The package includes no model weights or third-party Python source.
 
-The Hub listing helpers now use the public API directly. A separate
-integration run on Linux exercised the public dataset queries and
-local Python predictions with downloaded model weights.
-
-The long-form articles are published on the package website and are
-excluded from the source archive.
+The source includes one offline vignette using bundled model metadata.
+It runs without an account, network connection or Python installation.
+Twelve additional articles are available on the package website.

@@ -1,0 +1,81 @@
+---
+title: "How typical is the average model download count?"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{How typical is the average model download count?}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+number <- function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+percent <- function(x) sprintf("%.1f%%", 100 * x)
+```
+
+The Hub reports download counts for models. What would you expect to see
+for a typical model? You can answer that question for a **2022 snapshot**
+with the data installed by huggingfaceR. This example needs no network
+connection, token or Python installation.
+
+## What does one row represent?
+
+```{r check-rows}
+library(huggingfaceR)
+models <- models_with_downloads
+stopifnot(!anyDuplicated(models$model), !anyNA(models$downloads))
+nrow(models)
+```
+
+Each of the `r number(nrow(models))` rows describes a different model ID.
+Several models may come from the same author. Download counts can include
+repeat downloads and tell us little about model quality.
+
+## Why is the average so high?
+
+```{r compare-counts}
+counts <- models$downloads
+mean(counts)
+median(counts)
+top_ten_share <- sum(head(sort(counts, decreasing = TRUE), 10)) / sum(counts)
+```
+
+The mean was **`r number(mean(counts))` downloads** per model, yet half
+the models had **`r number(median(counts))` or fewer**. Just ten models
+accounted for `r percent(top_ten_share)` of recorded downloads. Those large
+counts pull the mean up. Use the median to describe the middle of this
+distribution.
+
+## Which models enter a comparison by task?
+
+```{r check-tags}
+tagged <- !is.na(models$task)
+sum(!tagged)
+n_text <- sum(models$task[tagged] == "text-classification")
+share_tagged <- n_text / sum(tagged)
+share_all <- n_text / nrow(models)
+```
+
+`r number(sum(!tagged))` models had no recorded task. The
+`r number(n_text)` models tagged `text-classification` made up
+**`r percent(share_tagged)` of tagged models** and
+**`r percent(share_all)` of all models** in the snapshot. Use the first
+share to describe the mix of known tags. Use the second to describe how
+often that tag appears in the full file. Models with missing tags may
+also support text classification.
+
+## How can I check the Hub today?
+
+With internet access, run the following separately to inspect five
+current matches. The live result uses `model_id` where the snapshot uses
+`model`. A small list sorted by downloads cannot tell you how common a task
+is across the Hub.
+
+```{r current-models, eval=FALSE}
+current <- hf_search_models(task = "text-classification", limit = 5)
+current[c("model_id", "task", "downloads")]
+```
+
+For the field definitions, open `?models_with_downloads` and
+`?hf_search_models`. See also the Hub's
+[guide to counting downloads](https://huggingface.co/docs/hub/models-download-stats).

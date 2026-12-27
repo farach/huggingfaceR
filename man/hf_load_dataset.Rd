@@ -70,7 +70,7 @@ raw bytes and file names rather than URLs.
 Each \code{"rows"} request returns at most 100 rows, and Hugging Face caps
 how many requests a user or IP address can send in each 5-minute window.
 Anonymous requests get the lowest cap, so set a token with
-[hf_set_token()]. To load more than a few thousand rows, use
+\code{\link{hf_set_token}()}. To load more than a few thousand rows, use
 \code{format = "parquet"}, which needs far fewer requests. Requests that hit
 the cap are retried after the wait the server asks for.
 }
@@ -91,6 +91,6 @@ imdb_all <- hf_load_dataset("imdb", split = "train", limit = Inf,
 }
 }
 \seealso{
-[hf_dataset_search()], [hf_dataset_filter()], and
-  [hf_dataset_statistics()] to query a split without loading it.
+\code{\link{hf_dataset_search}()}, \code{\link{hf_dataset_filter}()}, and
+  \code{\link{hf_dataset_statistics}()} to query a split without loading it.
 }

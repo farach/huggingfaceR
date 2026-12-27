@@ -64,7 +64,7 @@ Inference API. The endpoint must support the chat completions format.}
 on one provider for prompt caching. Reuse it only within that conversation.}
 
 \item{reasoning_effort}{Optional reasoning level such as "low" or "high".
-See [hf_router_models()] for model-specific choices.}
+See \code{\link{hf_router_models}()} for model-specific choices.}
 
 \item{details}{Include the finish reason and full reported usage as extra
 columns. Usage may include cached prompt tokens. If no completion count

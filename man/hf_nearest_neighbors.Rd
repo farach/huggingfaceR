@@ -28,17 +28,20 @@ Should match the model used for data embeddings.}
 \item{token}{Character string or NULL. API token for authentication.}
 }
 \value{
-A tibble with the k nearest neighbors, sorted by similarity (descending).
+Up to k input rows with a \code{similarity} column, sorted from
+  highest to lowest similarity. Missing scores sort last.
 }
 \description{
 Find the k most similar texts to a query text based on embedding similarity.
 Similarities are computed with a blocked matrix-vector product. Embeddings
 that are missing, non-numeric, zero-norm, non-finite, or of a different
-dimension than the query embedding have an `NA` similarity and sort last.
+dimension than the query embedding have an \code{NA} similarity and sort last.
 }
 \examples{
 \dontrun{
-docs_embedded |>
-  hf_nearest_neighbors("machine learning", k = 5)
+docs <- tibble::tibble(text = c("train a model", "order lunch"))
+docs |>
+  hf_embed_text(text) |>
+  hf_nearest_neighbors("machine learning", k = 1)
 }
 }

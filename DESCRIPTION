@@ -1,7 +1,7 @@
 Package: huggingfaceR
 Type: Package
 Title: Access 'Hugging Face' Models and Datasets
-Version: 2.5.0
+Version: 2.5.1
 Authors@R: c(
   person("Alex", "Farach", email = "alexfarach@gmail.com", role = c("aut", "cre", "cph")),
   person("Sam", "Terfa", email = "samterfa@gmail.com", role = c("aut", "cph")),
@@ -25,6 +25,7 @@ URL: https://farach.github.io/huggingfaceR/, https://github.com/farach/huggingfa
 BugReports: https://github.com/farach/huggingfaceR/issues
 Encoding: UTF-8
 LazyData: true
+VignetteBuilder: knitr
 Imports:
     cli (>= 3.0.0),
     curl,

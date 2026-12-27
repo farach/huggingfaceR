@@ -5,15 +5,23 @@ Vector inputs are sent in a single batched Inference API request when possible,
 which is substantially faster than one API request per text."><meta property="og:description" content="Generate dense vector representations (embeddings) for text using transformer models.
 Useful for semantic similarity, clustering, and as features for ML models.
 Vector inputs are sent in a single batched Inference API request when possible,
-which is substantially faster than one API request per text."><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@huggingface"><meta name="twitter:site" content="@huggingface"><link rel="icon" type="image/svg+xml" href="favicon/favicon.svg"><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"></head><body>
+which is substantially faster than one API request per text."><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@huggingface"><meta name="twitter:site" content="@huggingface"><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+    <div class="container mt-3">
+
+  <div class="alert alert-info pkgdown-release" role="note">
+    <strong>CRAN stable documentation.</strong> Install with
+    <code>install.packages("huggingfaceR")</code>.
+    <a href="https://farach.github.io/huggingfaceR/dev/">Read the development documentation</a>.
+  </div>
+</div>
 
 
     <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +34,7 @@ which is substantially faster than one API request per text."><meta property="og
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fa-book-open"></span> Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Getting Started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with huggingfaceR</a></li>
+    <li><a class="dropdown-item" href="../articles/offline-models.html">Explore model downloads offline</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Capabilities</h6></li>
     <li><a class="dropdown-item" href="../articles/text-classification.html">Text Classification</a></li>
@@ -36,6 +45,7 @@ which is substantially faster than one API request per text."><meta property="og
     <li><a class="dropdown-item" href="../articles/multimodal-images-audio-speech.html">Multimodal Images, Audio, and Speech</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Workflows</h6></li>
+    <li><a class="dropdown-item" href="../articles/dedicated-inference-endpoints.html">Dedicated Inference Endpoints</a></li>
     <li><a class="dropdown-item" href="../articles/hub-datasets-and-modeling.html">Hub, Datasets, and Modeling</a></li>
     <li><a class="dropdown-item" href="../articles/hub-download-upload-share.html">Hub Download, Upload, and Share</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -44,7 +54,12 @@ which is substantially faster than one API request per text."><meta property="og
     <li><a class="dropdown-item" href="../articles/openai-gdpval-benchmark.html">OpenAI GDPval Benchmark</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
-      </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
+      </ul><ul class="navbar-nav"><li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-versions" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Versions</button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-versions"><li><a class="dropdown-item" href="https://farach.github.io/huggingfaceR/">CRAN stable</a></li>
+    <li><a class="dropdown-item" href="https://farach.github.io/huggingfaceR/dev/">Development (main)</a></li>
+  </ul></li>
+<li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/farach/huggingfaceR/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
 <li class="nav-item dropdown">
@@ -79,7 +94,10 @@ which is substantially faster than one API request per text.</p>
 <span>  model <span class="op">=</span> <span class="fu"><a href="hf_default_model.html">hf_default_model</a></span><span class="op">(</span><span class="st">"embed"</span><span class="op">)</span>,</span>
 <span>  token <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  endpoint_url <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  api <span class="op">=</span> <span class="st">"auto"</span>,</span>
+<span>  dimensions <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  encoding_format <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -107,7 +125,24 @@ Inference API. Use for models deployed on dedicated Inference Endpoints.</p></dd
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments (currently unused).</p></dd>
+<dd><p>Reserved for future use.</p></dd>
+
+
+<dt id="arg-api">api<a class="anchor" aria-label="anchor" href="#arg-api"></a></dt>
+<dd><p>One of `"auto"`, `"task"` or `"router"`. Auto keeps the task
+format for dedicated endpoints and hf-inference models. It selects
+`/v1/embeddings` for other live providers or router-specific options.
+Use `api = "router"` to skip the provider lookup.</p></dd>
+
+
+<dt id="arg-dimensions">dimensions<a class="anchor" aria-label="anchor" href="#arg-dimensions"></a></dt>
+<dd><p>Optional positive integer output dimension for router
+models supporting shortened embeddings.</p></dd>
+
+
+<dt id="arg-encoding-format">encoding_format<a class="anchor" aria-label="anchor" href="#arg-encoding-format"></a></dt>
+<dd><p>Optional `"float"` or `"base64"` router encoding.
+Both yield numeric vectors. Base64 transports little-endian float32 values.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -117,13 +152,14 @@ Inference API. Use for models deployed on dedicated Inference Endpoints.</p></dd
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
-<span><span class="co"># Generate embeddings</span></span>
-<span><span class="va">embeddings</span> <span class="op">&lt;-</span> <span class="fu">hf_embed</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Hello world"</span>, <span class="st">"Goodbye world"</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Access embedding vectors</span></span>
-<span><span class="va">embeddings</span><span class="op">$</span><span class="va">embedding</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>  <span class="co"># First embedding vector</span></span>
-<span><span class="op">}</span> <span class="co"># }</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># Generate embeddings</span></span></span>
+<span class="r-in"><span><span class="va">embeddings</span> <span class="op">&lt;-</span> <span class="fu">hf_embed</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Hello world"</span>, <span class="st">"Goodbye world"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Access embedding vectors</span></span></span>
+<span class="r-in"><span><span class="va">embeddings</span><span class="op">$</span><span class="va">embedding</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>  <span class="co"># First embedding vector</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
@@ -144,4 +180,3 @@ Inference API. Use for models deployed on dedicated Inference Endpoints.</p></dd
 
 
   </body></html>
-
