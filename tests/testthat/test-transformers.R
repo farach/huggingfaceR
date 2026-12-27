@@ -1,14 +1,21 @@
-# All tests in this file require Python/transformers
-# Skip helper function
 skip_if_no_python <- function() {
-  python_available <- tryCatch({
-    reticulate::py_available(initialize = FALSE) &&
-      !is.null(tryCatch(reticulate::import("transformers", delay_load = TRUE), error = function(e) NULL))
-  }, error = function(e) FALSE)
-
- if (!python_available) {
-    testthat::skip("Python/transformers not available")
+  skip_if_not_installed("reticulate")
+  # Respect an active interpreter or an explicit choice. On Windows the
+  # user's virtualenv directory can be outside R's home directory.
+  if (!reticulate::py_available() &&
+      !any(nzchar(Sys.getenv(c("RETICULATE_PYTHON", "RETICULATE_PYTHON_ENV", "VIRTUAL_ENV"))))) {
+    env <- "huggingfaceR"
+    if (.Platform$OS.type == "windows" && !reticulate::virtualenv_exists(env)) {
+      env <- file.path(Sys.getenv("USERPROFILE"), ".virtualenvs", env)
+    }
+    if (reticulate::virtualenv_exists(env)) {
+      reticulate::use_virtualenv(env, required = FALSE)
+    }
   }
+  skip_if_not(reticulate::py_available(initialize = TRUE), "Python not available")
+  util <- reticulate::import("importlib.util")
+  skip_if(is.null(util$find_spec("transformers")), "transformers not installed")
+  skip_if(is.null(util$find_spec("torch")), "torch not installed")
 }
 
 test_that("load model fails if not given correct model name", {
@@ -32,15 +39,17 @@ test_that("tokenizer loads and works correctly", {
   # load tokenizer function loads correctly
   expect_true("vocab" %in% names(tokenizer))
   # tokenizer loads fast by default
-  expect_true(stringr::str_detect(as.character(tokenizer), "is_fast=True"))
+  expect_true(tokenizer$is_fast)
+  expect_equal(tokenizer$tokenize("Hello world"), c("hello", "world"))
 })
 
 test_that("tokenizer use_fast parameter works", {
   skip_on_cran()
   skip_if_no_python()
 
-  slow_tokenizer <- hf_load_tokenizer('distilbert-base-uncased', use_fast = FALSE)
-  expect_false(stringr::str_detect(as.character(slow_tokenizer), "is_fast=True"))
+  slow_tokenizer <- hf_load_tokenizer("distilbert-base-uncased", use_fast = FALSE)
+  expect_false(slow_tokenizer$is_fast)
+  expect_equal(slow_tokenizer$tokenize("Hello world"), c("hello", "world"))
 })
 
 # AutoModel tests
@@ -86,17 +95,19 @@ test_that("hf_load_pipeline loads correctly", {
   expect_false(stringr::str_detect(as.character(pipe$model), "GPT|gpt"))
   # loads correct model
   expect_true(stringr::str_detect(as.character(pipe$model), "distilb"))
+  predictions <- pipe("Paris is the capital of [MASK].", top_k = 3L)
+  expect_true("france" %in% vapply(predictions, function(x) x$token_str, character(1)))
 })
 
 test_that("hf_load_pipeline task argument works", {
   skip_on_cran()
   skip_if_no_python()
 
-  pipe_qa <- hf_load_pipeline(model_id = "distilbert-base-uncased", task = "question-answering")
-  expect_equal("question-answering", pipe_qa$task)
+  pipe_qa <- hf_load_pipeline(model_id = "deepset/roberta-base-squad2", task = "question-answering")
+  expect_equal(pipe_qa$task, "question-answering")
+  result <- pipe_qa(
+    question = "What is the capital of France?",
+    context = "Paris is the capital of France."
+  )
+  expect_identical(result$answer, "Paris")
 })
-
-
-
-
-

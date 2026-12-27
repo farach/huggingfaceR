@@ -1107,7 +1107,8 @@ hf_hub_get_json <- function(url, params = NULL, token = NULL,
 
 
 hf_hub_paginated_get <- function(url, params = NULL, limit = 30, token = NULL,
-                                 error = "Hub API request failed", page_size = 100L) {
+                                 error = "Hub API request failed", page_size = 100L,
+                                 map_page = identity) {
   if (!is.numeric(limit) || length(limit) != 1L || is.na(limit) ||
       limit < 0 || limit != trunc(limit)) {
     stop("`limit` must be a non-negative whole number or Inf.", call. = FALSE)
@@ -1141,7 +1142,7 @@ hf_hub_paginated_get <- function(url, params = NULL, limit = 30, token = NULL,
     if (length(page) == 0) {
       break
     }
-    pages[[length(pages) + 1L]] <- page
+    pages[[length(pages) + 1L]] <- map_page(page)
     n_records <- n_records + length(page)
 
     if (!is.infinite(remaining)) {

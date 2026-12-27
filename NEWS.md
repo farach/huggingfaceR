@@ -2,6 +2,12 @@
 
 ## Inference Providers and Hub updates
 
+* The six Hub listing helpers for datasets, models, authors, libraries,
+  languages and licenses now use the public Hub API. They no longer require
+  Python or the retired `ModelSearchArguments` class.
+* `hf_load_AutoModel_for_task()` now passes model IDs and tokens directly to
+  Transformers and keeps the existing R argument `use_auth_token`.
+
 * Manage dedicated Inference Endpoints from R. Check prices with
   `hf_endpoint_hardware()`, create and resize deployments, wait for readiness,
   pause, resume, scale to zero or delete them. `hf_with_endpoint()` runs a

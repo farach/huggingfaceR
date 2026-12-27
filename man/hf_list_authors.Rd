@@ -13,7 +13,9 @@ hf_list_authors(pattern = NULL)
 A character vector of matching model authors.
 }
 \description{
-List Model Authors
+List authors of public models on the Hub. A plain search term can narrow
+the request. Omitting the pattern or using a complex regular expression
+can require scanning the entire model catalog.
 }
 \examples{
 \dontrun{

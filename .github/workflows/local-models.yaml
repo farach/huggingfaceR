@@ -10,6 +10,10 @@ on:
       - "R/defaults.R"
       - "R/auth.R"
       - "R/zzz.R"
+      - "R/transformers.R"
+      - "R/huggingface_hub.R"
+      - "tests/testthat/test-transformers.R"
+      - "tests/testthat/test-huggingface_hub.R"
       - "NAMESPACE"
       - "tests/testthat/*local*.R"
       - "tests/testthat/_snaps/local-*.md"
@@ -25,6 +29,10 @@ on:
       - "R/defaults.R"
       - "R/auth.R"
       - "R/zzz.R"
+      - "R/transformers.R"
+      - "R/huggingface_hub.R"
+      - "tests/testthat/test-transformers.R"
+      - "tests/testthat/test-huggingface_hub.R"
       - "NAMESPACE"
       - "tests/testthat/*local*.R"
       - "tests/testthat/_snaps/local-*.md"
@@ -144,7 +152,7 @@ jobs:
           R CMD build --no-manual --no-build-vignettes "$HF_LOCAL_SOURCE"
           package_tar="$(find "$RUNNER_TEMP/hf-build" -maxdepth 1 -name 'huggingfaceR_*.tar.gz' -print -quit)"
           test -n "$package_tar"
-          R CMD INSTALL --library="$HF_LOCAL_R_LIBRARY" "$package_tar"
+          R CMD INSTALL --install-tests --library="$HF_LOCAL_R_LIBRARY" "$package_tar"
           echo "HF_LOCAL_PACKAGE_TAR=$package_tar" >> "$GITHUB_ENV"
 
       - name: Run deterministic package tests without hosted inference
@@ -160,6 +168,26 @@ jobs:
               reporter = "summary", stop_on_failure = TRUE
             )
           })
+
+      - name: Run Hub and Transformers tests from a fresh R session
+        if: matrix.config.python == 'preinstalled'
+        shell: Rscript {0}
+        env:
+          NOT_CRAN: "true"
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+          HF_HUB_DOWNLOAD_TIMEOUT: "120"
+        run: |
+          .libPaths(c(Sys.getenv("HF_LOCAL_R_LIBRARY"), .libPaths()))
+          results <- testthat::test_package(
+            "huggingfaceR", filter = "^(transformers|huggingface_hub)$",
+            reporter = "summary", stop_on_failure = TRUE, stop_on_warning = TRUE
+          )
+          tests <- as.data.frame(results)
+          stopifnot(
+            sum(tests$file == "test-transformers.R") >= 7L,
+            sum(tests$file == "test-huggingface_hub.R") >= 4L,
+            !any(tests$skipped), all(tests$passed > 0L)
+          )
 
       - name: Install the immutable pre-refactor baseline for profiling
         shell: bash
