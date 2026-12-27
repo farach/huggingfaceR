@@ -36,7 +36,6 @@ template:
         </div>
       </div>
     in_header: |
-      <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
       <meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg">
       <meta name="twitter:card" content="summary">
   opengraph:

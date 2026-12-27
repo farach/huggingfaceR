@@ -5,15 +5,23 @@ Inference API request when possible, which is substantially faster than one
 API request per text."><meta property="og:description" content="Classify text using a Hugging Face model. Commonly used for sentiment analysis,
 topic classification, etc. Vector inputs are sent in a single batched
 Inference API request when possible, which is substantially faster than one
-API request per text."><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@huggingface"><meta name="twitter:site" content="@huggingface"><link rel="icon" type="image/svg+xml" href="favicon/favicon.svg"><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"></head><body>
+API request per text."><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@huggingface"><meta name="twitter:site" content="@huggingface"><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+    <div class="container mt-3">
+
+  <div class="alert alert-info pkgdown-release" role="note">
+    <strong>CRAN stable documentation.</strong> Install with
+    <code>install.packages("huggingfaceR")</code>.
+    <a href="https://farach.github.io/huggingfaceR/dev/">Read the development documentation</a>.
+  </div>
+</div>
 
 
     <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +34,7 @@ API request per text."><meta property="og:image" content="https://farach.github.
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fa-book-open"></span> Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Getting Started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with huggingfaceR</a></li>
+    <li><a class="dropdown-item" href="../articles/offline-models.html">Explore model downloads offline</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Capabilities</h6></li>
     <li><a class="dropdown-item" href="../articles/text-classification.html">Text Classification</a></li>
@@ -36,6 +45,7 @@ API request per text."><meta property="og:image" content="https://farach.github.
     <li><a class="dropdown-item" href="../articles/multimodal-images-audio-speech.html">Multimodal Images, Audio, and Speech</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Workflows</h6></li>
+    <li><a class="dropdown-item" href="../articles/dedicated-inference-endpoints.html">Dedicated Inference Endpoints</a></li>
     <li><a class="dropdown-item" href="../articles/hub-datasets-and-modeling.html">Hub, Datasets, and Modeling</a></li>
     <li><a class="dropdown-item" href="../articles/hub-download-upload-share.html">Hub Download, Upload, and Share</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -44,7 +54,12 @@ API request per text."><meta property="og:image" content="https://farach.github.
     <li><a class="dropdown-item" href="../articles/openai-gdpval-benchmark.html">OpenAI GDPval Benchmark</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
-      </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
+      </ul><ul class="navbar-nav"><li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-versions" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Versions</button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-versions"><li><a class="dropdown-item" href="https://farach.github.io/huggingfaceR/">CRAN stable</a></li>
+    <li><a class="dropdown-item" href="https://farach.github.io/huggingfaceR/dev/">Development (main)</a></li>
+  </ul></li>
+<li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/farach/huggingfaceR/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
 <li class="nav-item dropdown">
@@ -117,19 +132,20 @@ Inference API. Use for models deployed on dedicated Inference Endpoints.</p></dd
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
-<span><span class="co"># Sentiment analysis</span></span>
-<span><span class="fu">hf_classify</span><span class="op">(</span><span class="st">"I love R programming!"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Multiple texts</span></span>
-<span><span class="fu">hf_classify</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"This is great!"</span>, <span class="st">"This is terrible."</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Use in a pipeline</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
-<span><span class="va">reviews</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sentiment <span class="op">=</span> <span class="fu">hf_classify</span><span class="op">(</span><span class="va">review_text</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">unnest</span><span class="op">(</span><span class="va">sentiment</span><span class="op">)</span></span>
-<span><span class="op">}</span> <span class="co"># }</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># Sentiment analysis</span></span></span>
+<span class="r-in"><span><span class="fu">hf_classify</span><span class="op">(</span><span class="st">"I love R programming!"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Multiple texts</span></span></span>
+<span class="r-in"><span><span class="fu">hf_classify</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"This is great!"</span>, <span class="st">"This is terrible."</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Use in a pipeline</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">reviews</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sentiment <span class="op">=</span> <span class="fu">hf_classify</span><span class="op">(</span><span class="va">review_text</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/unnest.html" class="external-link">unnest</a></span><span class="op">(</span><span class="va">sentiment</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
@@ -150,4 +166,3 @@ Inference API. Use for models deployed on dedicated Inference Endpoints.</p></dd
 
 
   </body></html>
-

@@ -3,15 +3,23 @@
 This is an API-first approach that doesn't require Python.
 For local dataset loading with Python, see the legacy function or advanced vignette."><meta property="og:description" content="Load a dataset from Hugging Face Hub using the Datasets Server API.
 This is an API-first approach that doesn't require Python.
-For local dataset loading with Python, see the legacy function or advanced vignette."><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@huggingface"><meta name="twitter:site" content="@huggingface"><link rel="icon" type="image/svg+xml" href="favicon/favicon.svg"><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"></head><body>
+For local dataset loading with Python, see the legacy function or advanced vignette."><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@huggingface"><meta name="twitter:site" content="@huggingface"><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+    <div class="container mt-3">
+
+  <div class="alert alert-info pkgdown-release" role="note">
+    <strong>CRAN stable documentation.</strong> Install with
+    <code>install.packages("huggingfaceR")</code>.
+    <a href="https://farach.github.io/huggingfaceR/dev/">Read the development documentation</a>.
+  </div>
+</div>
 
 
     <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,6 +32,7 @@ For local dataset loading with Python, see the legacy function or advanced vigne
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fa-book-open"></span> Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Getting Started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with huggingfaceR</a></li>
+    <li><a class="dropdown-item" href="../articles/offline-models.html">Explore model downloads offline</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Capabilities</h6></li>
     <li><a class="dropdown-item" href="../articles/text-classification.html">Text Classification</a></li>
@@ -34,6 +43,7 @@ For local dataset loading with Python, see the legacy function or advanced vigne
     <li><a class="dropdown-item" href="../articles/multimodal-images-audio-speech.html">Multimodal Images, Audio, and Speech</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Workflows</h6></li>
+    <li><a class="dropdown-item" href="../articles/dedicated-inference-endpoints.html">Dedicated Inference Endpoints</a></li>
     <li><a class="dropdown-item" href="../articles/hub-datasets-and-modeling.html">Hub, Datasets, and Modeling</a></li>
     <li><a class="dropdown-item" href="../articles/hub-download-upload-share.html">Hub Download, Upload, and Share</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -42,7 +52,12 @@ For local dataset loading with Python, see the legacy function or advanced vigne
     <li><a class="dropdown-item" href="../articles/openai-gdpval-benchmark.html">OpenAI GDPval Benchmark</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
-      </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
+      </ul><ul class="navbar-nav"><li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-versions" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Versions</button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-versions"><li><a class="dropdown-item" href="https://farach.github.io/huggingfaceR/">CRAN stable</a></li>
+    <li><a class="dropdown-item" href="https://farach.github.io/huggingfaceR/dev/">Development (main)</a></li>
+  </ul></li>
+<li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/farach/huggingfaceR/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
 <li class="nav-item dropdown">
@@ -77,7 +92,10 @@ For local dataset loading with Python, see the legacy function or advanced vigne
 <span>  config <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  limit <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>  offset <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  token <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  token <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rows"</span>, <span class="st">"parquet"</span><span class="op">)</span>,</span>
+<span>  max_active <span class="op">=</span> <span class="fl">4L</span>,</span>
+<span>  columns <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -113,24 +131,71 @@ Set to Inf to fetch all rows (may be slow for large datasets).</p></dd>
 <dt id="arg-token">token<a class="anchor" aria-label="anchor" href="#arg-token"></a></dt>
 <dd><p>Character string or NULL. API token for private datasets.</p></dd>
 
+
+<dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
+<dd><p>Either <code>"rows"</code> (default), which reads JSON pages from
+the dataset viewer, or <code>"parquet"</code>, which reads the split's Parquet
+export with the arrow package.</p></dd>
+
+
+<dt id="arg-max-active">max_active<a class="anchor" aria-label="anchor" href="#arg-max-active"></a></dt>
+<dd><p>Integer. The most page or shard requests sent at once.
+Dataset viewer reads are not billed, so the default is 4. Use 1 to send
+requests one at a time.</p></dd>
+
+
+<dt id="arg-columns">columns<a class="anchor" aria-label="anchor" href="#arg-columns"></a></dt>
+<dd><p>Optional character vector of columns in the desired order.
+For Parquet, Arrow reads only these columns from each downloaded shard.
+For JSON, the viewer sends full rows and R converts the requested fields.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with dataset rows, plus .dataset and .split columns.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Rows are requested in pages of 100. The first page reports the size of the
+split, so the remaining pages are requested together, up to
+<code>max_active</code> at a time, and combined in order.</p>
+<p>With <code>format = "parquet"</code>, the split's Parquet export is downloaded
+and read with the arrow package instead. Shards of the export hold about
+500 MB each and are read whole, so this format suits large or complete
+splits (<code>limit = Inf</code>). For a few rows the default <code>"rows"</code>
+format is faster. Column types follow the Parquet schema, so they can
+differ from <code>"rows"</code>: images and audio arrive as data-frame columns of
+raw bytes and file names rather than URLs.</p>
+<p>Each <code>"rows"</code> request returns at most 100 rows, and Hugging Face caps
+how many requests a user or IP address can send in each 5-minute window.
+Anonymous requests get the lowest cap, so set a token with
+<code><a href="hf_set_token.html">hf_set_token()</a></code>. To load more than a few thousand rows, use
+<code>format = "parquet"</code>, which needs far fewer requests. Requests that hit
+the cap are retried after the wait the server asks for.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="hf_dataset_search.html">hf_dataset_search()</a></code>, <code><a href="hf_dataset_filter.html">hf_dataset_filter()</a></code>, and
+  <code><a href="hf_dataset_statistics.html">hf_dataset_statistics()</a></code> to query a split without loading it.</p></div>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
-<span><span class="co"># Load first 1000 rows of IMDB train set</span></span>
-<span><span class="va">imdb</span> <span class="op">&lt;-</span> <span class="fu">hf_load_dataset</span><span class="op">(</span><span class="st">"imdb"</span>, split <span class="op">=</span> <span class="st">"train"</span>, limit <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Load test set</span></span>
-<span><span class="va">imdb_test</span> <span class="op">&lt;-</span> <span class="fu">hf_load_dataset</span><span class="op">(</span><span class="st">"imdb"</span>, split <span class="op">=</span> <span class="st">"test"</span>, limit <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Load a slice of a split</span></span>
-<span><span class="va">imdb_sample</span> <span class="op">&lt;-</span> <span class="fu">hf_load_dataset</span><span class="op">(</span><span class="st">"imdb"</span>, split <span class="op">=</span> <span class="st">"train[100:200]"</span>, limit <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
-<span><span class="op">}</span> <span class="co"># }</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># Load first 1000 rows of IMDB train set</span></span></span>
+<span class="r-in"><span><span class="va">imdb</span> <span class="op">&lt;-</span> <span class="fu">hf_load_dataset</span><span class="op">(</span><span class="st">"imdb"</span>, split <span class="op">=</span> <span class="st">"train"</span>, limit <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Load test set</span></span></span>
+<span class="r-in"><span><span class="va">imdb_test</span> <span class="op">&lt;-</span> <span class="fu">hf_load_dataset</span><span class="op">(</span><span class="st">"imdb"</span>, split <span class="op">=</span> <span class="st">"test"</span>, limit <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Load a slice of a split</span></span></span>
+<span class="r-in"><span><span class="va">imdb_sample</span> <span class="op">&lt;-</span> <span class="fu">hf_load_dataset</span><span class="op">(</span><span class="st">"imdb"</span>, split <span class="op">=</span> <span class="st">"train[100:200]"</span>, limit <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Load a whole split from its Parquet export (requires arrow)</span></span></span>
+<span class="r-in"><span><span class="va">imdb_all</span> <span class="op">&lt;-</span> <span class="fu">hf_load_dataset</span><span class="op">(</span><span class="st">"imdb"</span>, split <span class="op">=</span> <span class="st">"train"</span>, limit <span class="op">=</span> <span class="cn">Inf</span>,</span></span>
+<span class="r-in"><span>                            format <span class="op">=</span> <span class="st">"parquet"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
@@ -151,4 +216,3 @@ Set to Inf to fetch all rows (may be slow for large datasets).</p></dd>
 
 
   </body></html>
-

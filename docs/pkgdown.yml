@@ -1,8 +1,9 @@
-pandoc: 3.8.3
+pandoc: '3.15'
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   anthropic-economic-index: anthropic-economic-index.html
+  dedicated-inference-endpoints: dedicated-inference-endpoints.html
   embeddings-and-similarity: embeddings-and-similarity.html
   getting-started: getting-started.html
   hub-datasets-and-modeling: hub-datasets-and-modeling.html
@@ -10,10 +11,11 @@ articles:
   llm-chat-and-generation: llm-chat-and-generation.html
   local-models: local-models.html
   multimodal-images-audio-speech: multimodal-images-audio-speech.html
+  offline-models: offline-models.html
   openai-gdpval-benchmark: openai-gdpval-benchmark.html
   structured-extraction-and-tools: structured-extraction-and-tools.html
   text-classification: text-classification.html
-last_built: 2026-10-31T12:04Z
+last_built: 2026-12-27T12:54Z
 urls:
   reference: https://farach.github.io/huggingfaceR/reference
   article: https://farach.github.io/huggingfaceR/articles
