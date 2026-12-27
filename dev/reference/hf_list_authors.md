@@ -1,6 +1,8 @@
 # List Authors
 
-List Model Authors
+List authors of public models on the Hub. A plain search term can narrow
+the request. Omitting the pattern or using a complex regular expression
+can require scanning the entire model catalog.
 
 ## Usage
 

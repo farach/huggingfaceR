@@ -1,6 +1,8 @@
 # List Datasets
 
-List Model Datasets
+List dataset tags used by models on the Hub. For dataset repositories,
+use
+[`hf_search_datasets()`](https://farach.github.io/huggingfaceR/dev/reference/hf_search_datasets.md).
 
 ## Usage
 
@@ -17,7 +19,7 @@ hf_list_datasets(pattern = NULL)
 
 ## Value
 
-A character vector of matching dataset names.
+A character vector of matching tag IDs, including the `dataset:` prefix.
 
 ## See also
 

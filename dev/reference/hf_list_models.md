@@ -1,6 +1,10 @@
 # List Models
 
-List Model Names
+List public model IDs on the Hub. A plain search term can narrow the
+request. Omitting the pattern or using a complex regular expression can
+require scanning the entire catalog. For a limited number of results,
+use
+[`hf_search_models()`](https://farach.github.io/huggingfaceR/dev/reference/hf_search_models.md).
 
 ## Usage
 
