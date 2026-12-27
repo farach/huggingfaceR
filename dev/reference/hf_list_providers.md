@@ -31,8 +31,9 @@ the task each provider serves.
 ## Details
 
 The Hub provider mapping is cached for the current R session (successful
-lookups for 15 minutes). Call \[hf_clear_provider_cache()\] first if you
-need a freshly fetched result.
+lookups for 15 minutes). Call
+[`hf_clear_provider_cache()`](https://farach.github.io/huggingfaceR/dev/reference/hf_clear_provider_cache.md)
+first if you need a freshly fetched result.
 
 ## Examples
 

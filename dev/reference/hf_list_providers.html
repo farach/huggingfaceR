@@ -7,7 +7,7 @@ models. Models served by no provider return an empty tibble."><meta property="og
 capabilities. Coverage is assembled from two sources: the Hub's
 `inferenceProviderMapping`, which covers every model and task, and the router
 catalogue, which adds pricing and performance metrics for chat-completion
-models. Models served by no provider return an empty tibble."><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@huggingface"><meta name="twitter:site" content="@huggingface"><meta name="robots" content="noindex"><link rel="icon" type="image/svg+xml" href="favicon/favicon.svg"><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"></head><body>
+models. Models served by no provider return an empty tibble."><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@huggingface"><meta name="twitter:site" content="@huggingface"><meta name="robots" content="noindex"><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
     <div class="container mt-3">
   <div class="alert alert-warning pkgdown-devel" role="note">
@@ -24,7 +24,7 @@ models. Models served by no provider return an empty tibble."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,7 @@ models. Models served by no provider return an empty tibble."><meta property="og
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fa-book-open"></span> Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Getting Started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with huggingfaceR</a></li>
+    <li><a class="dropdown-item" href="../articles/offline-models.html">Explore model downloads offline</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Capabilities</h6></li>
     <li><a class="dropdown-item" href="../articles/text-classification.html">Text Classification</a></li>
@@ -115,7 +116,7 @@ models. Models served by no provider return an empty tibble.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The Hub provider mapping is cached for the current R session (successful
-lookups for 15 minutes). Call [hf_clear_provider_cache()] first if you need a
+lookups for 15 minutes). Call <code><a href="hf_clear_provider_cache.html">hf_clear_provider_cache()</a></code> first if you need a
 freshly fetched result.</p>
     </div>
 

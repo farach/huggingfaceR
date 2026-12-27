@@ -3,11 +3,17 @@
 grouped by dimension and each group is scored with one matrix
 cross-product, so the work is done by compiled linear algebra rather than
 by R code for each pair. Invalid, zero-length, zero-norm, non-finite, or
-dimension-mismatched pairs return `NA_real_`."><meta property="og:description" content="Compute cosine similarity between all pairs of embeddings. Embeddings are
+dimension-mismatched pairs return NA_real_.
+A value of 1 means two vectors point in the same direction. Compare
+vectors from the same model and settings. The score alone cannot
+establish that two texts have the same meaning."><meta property="og:description" content="Compute cosine similarity between all pairs of embeddings. Embeddings are
 grouped by dimension and each group is scored with one matrix
 cross-product, so the work is done by compiled linear algebra rather than
 by R code for each pair. Invalid, zero-length, zero-norm, non-finite, or
-dimension-mismatched pairs return `NA_real_`."><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@huggingface"><meta name="twitter:site" content="@huggingface"><meta name="robots" content="noindex"><link rel="icon" type="image/svg+xml" href="favicon/favicon.svg"><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"></head><body>
+dimension-mismatched pairs return NA_real_.
+A value of 1 means two vectors point in the same direction. Compare
+vectors from the same model and settings. The score alone cannot
+establish that two texts have the same meaning."><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@huggingface"><meta name="twitter:site" content="@huggingface"><meta name="robots" content="noindex"><meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg"><meta name="twitter:card" content="summary"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
     <div class="container mt-3">
   <div class="alert alert-warning pkgdown-devel" role="note">
@@ -24,7 +30,7 @@ dimension-mismatched pairs return `NA_real_`."><meta property="og:image" content
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +43,7 @@ dimension-mismatched pairs return `NA_real_`."><meta property="og:image" content
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fa-book-open"></span> Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Getting Started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with huggingfaceR</a></li>
+    <li><a class="dropdown-item" href="../articles/offline-models.html">Explore model downloads offline</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Capabilities</h6></li>
     <li><a class="dropdown-item" href="../articles/text-classification.html">Text Classification</a></li>
@@ -87,7 +94,10 @@ dimension-mismatched pairs return `NA_real_`."><meta property="og:image" content
 grouped by dimension and each group is scored with one matrix
 cross-product, so the work is done by compiled linear algebra rather than
 by R code for each pair. Invalid, zero-length, zero-norm, non-finite, or
-dimension-mismatched pairs return `NA_real_`.</p>
+dimension-mismatched pairs return <code>NA_real_</code>.
+A value of 1 means two vectors point in the same direction. Compare
+vectors from the same model and settings. The score alone cannot
+establish that two texts have the same meaning.</p>
     </div>
 
     <div class="section level2">
@@ -114,7 +124,14 @@ dimension-mismatched pairs return `NA_real_`.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># Constructed vectors illustrate direction without making an API call.</span></span>
+<span><span class="va">vectors</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
+<span>  text <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"east"</span>, <span class="st">"twice as far east"</span>, <span class="st">"north"</span><span class="op">)</span>,</span>
+<span>  embedding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">hf_similarity</span><span class="op">(</span><span class="va">vectors</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
 <span><span class="va">sentences</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"I love cats"</span>, <span class="st">"I adore felines"</span>, <span class="st">"Dogs are great"</span><span class="op">)</span></span>
 <span><span class="va">embeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="hf_embed.html">hf_embed</a></span><span class="op">(</span><span class="va">sentences</span><span class="op">)</span></span>
 <span><span class="va">similarities</span> <span class="op">&lt;-</span> <span class="fu">hf_similarity</span><span class="op">(</span><span class="va">embeddings</span><span class="op">)</span></span>

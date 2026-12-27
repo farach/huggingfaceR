@@ -29,21 +29,11 @@ The input data frame with an added 'cluster' column.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-library(ggplot2)
-
-# Cluster documents
-docs_clustered <- docs_embedded |>
-  hf_cluster_texts(k = 3)
-
-# Reduce dimensions and visualize
-library(uwot)
-emb_matrix <- do.call(rbind, docs_clustered$embedding)
-coords <- umap(emb_matrix)
-
-docs_clustered |>
-  mutate(umap_1 = coords[, 1], umap_2 = coords[, 2]) |>
-  ggplot(aes(umap_1, umap_2, color = factor(cluster))) +
-  geom_point(size = 3)
-} # }
+# Constructed vectors keep the example offline.
+docs <- tibble::tibble(
+  text = c("garden rose", "garden lily", "train ticket", "train station"),
+  embedding = list(c(1, 0), c(1, 0.1), c(0, 1), c(0.1, 1))
+)
+grouped <- hf_cluster_texts(docs, k = 2, nstart = 5)
+grouped[c("text", "cluster")]
 ```

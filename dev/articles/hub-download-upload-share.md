@@ -6,6 +6,9 @@ library(huggingfaceR)
 library(dplyr)
 ```
 
+The public downloads and searches work without a token. Run the account
+and write examples separately only when you need to modify a repository.
+
 ## Inspect your token
 
 Hub write operations require a write-scoped token.

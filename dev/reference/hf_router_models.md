@@ -29,7 +29,7 @@ A tibble of provider capabilities and metrics.
 
 ## See also
 
-\[hf_list_providers()\],
+[`hf_list_providers()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_providers.md),
 <https://huggingface.co/docs/inference-providers/hub-api>
 
 ## Examples

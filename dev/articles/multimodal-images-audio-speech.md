@@ -6,6 +6,9 @@ library(huggingfaceR)
 library(dplyr)
 ```
 
+Run these examples individually. Hosted requests can incur charges, and
+media files are sent to the selected provider.
+
 ## Transcribe interviews and podcasts
 
 [`hf_transcribe()`](https://farach.github.io/huggingfaceR/dev/reference/hf_transcribe.md)
@@ -74,7 +77,6 @@ hf_classify_image(image, top_k = 3)
 
 boxes <- hf_detect_objects(image, threshold = 0.5) |>
   filter(label == "cat")
-boxes
 ```
 
 Captioning uses a vision-capable chat model and may be subject to live
@@ -85,19 +87,19 @@ provider capacity. Run it when the model/provider is available:
 hf_caption_image(image, max_tokens = 40, temperature = 0)
 ```
 
-Bounding-box output is numeric and ready for visualization.
+## Which detections passed the threshold?
 
 ``` r
 
-library(ggplot2)
-
-ggplot(boxes) +
-  geom_rect(aes(xmin = xmin, ymin = ymin, xmax = xmax, ymax = ymax),
-            fill = NA, color = "red") +
-  geom_text(aes(x = xmin, y = ymin, label = label),
-            hjust = 0, vjust = 1, color = "red") +
-  coord_equal()
+boxes |>
+  arrange(desc(score)) |>
+  select(label, score, xmin, ymin, xmax, ymax)
 ```
+
+Each row describes one candidate region with a score of at least 0.5. An
+empty result means no cat box passed this filter. Multiple boxes can
+cover the same animal. Check the coordinates against the source image
+before counting animals.
 
 ## Text to speech
 

@@ -11,10 +11,11 @@ articles:
   llm-chat-and-generation: llm-chat-and-generation.html
   local-models: local-models.html
   multimodal-images-audio-speech: multimodal-images-audio-speech.html
+  offline-models: offline-models.html
   openai-gdpval-benchmark: openai-gdpval-benchmark.html
   structured-extraction-and-tools: structured-extraction-and-tools.html
   text-classification: text-classification.html
-last_built: 2026-12-26T11:36Z
+last_built: 2026-12-27T13:16Z
 urls:
   reference: https://farach.github.io/huggingfaceR/reference
   article: https://farach.github.io/huggingfaceR/articles

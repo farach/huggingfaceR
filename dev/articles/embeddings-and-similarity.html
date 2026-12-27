@@ -18,7 +18,6 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Embeddings, Similarity, and Semantic Search">
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
 <meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg">
 <meta name="twitter:card" content="summary">
 </head>
@@ -39,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,6 +53,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Getting Started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with huggingfaceR</a></li>
+    <li><a class="dropdown-item" href="../articles/offline-models.html">Explore model downloads offline</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Capabilities</h6></li>
     <li><a class="dropdown-item" href="../articles/text-classification.html">Text Classification</a></li>
@@ -119,6 +119,8 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://farach.github.io/huggingfaceR/">huggingfaceR</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></code></pre></div>
+<p>Hosted inference can incur charges. Run calls individually. Model
+outputs and provider availability can change.</p>
 <div class="section level2">
 <h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
@@ -132,8 +134,8 @@ with <code><a href="../reference/hf_embed.html">hf_embed()</a></code>, measure s
 <code><a href="../reference/hf_similarity.html">hf_similarity()</a></code>, search with
 <code><a href="../reference/hf_nearest_neighbors.html">hf_nearest_neighbors()</a></code>, cluster with
 <code><a href="../reference/hf_cluster_texts.html">hf_cluster_texts()</a></code>, extract topics with
-<code><a href="../reference/hf_extract_topics.html">hf_extract_topics()</a></code>, and visualize with
-<code><a href="../reference/hf_embed_umap.html">hf_embed_umap()</a></code>.</p>
+<code><a href="../reference/hf_extract_topics.html">hf_extract_topics()</a></code>, and compare cluster membership with
+known topics.</p>
 </div>
 <div class="section level2">
 <h2 id="generating-embeddings-with-hf_embed">Generating Embeddings with hf_embed()<a class="anchor" aria-label="anchor" href="#generating-embeddings-with-hf_embed"></a>
@@ -155,15 +157,7 @@ dimensionality of each vector).</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">embeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_embed.html">hf_embed</a></span><span class="op">(</span><span class="va">sentences</span><span class="op">)</span></span>
-<span><span class="va">embeddings</span></span>
-<span><span class="co">#&gt; # A tibble: 5 x 3</span></span>
-<span><span class="co">#&gt;   text                                        embedding   n_dims</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;                                       &lt;list&gt;       &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 Machine learning is transforming healthcare &lt;dbl [384]&gt;    384</span></span>
-<span><span class="co">#&gt; 2 Deep learning models require large datasets &lt;dbl [384]&gt;    384</span></span>
-<span><span class="co">#&gt; 3 The weather forecast predicts rain tomorrow &lt;dbl [384]&gt;    384</span></span>
-<span><span class="co">#&gt; 4 Clinical trials use statistical methods     &lt;dbl [384]&gt;    384</span></span>
-<span><span class="co">#&gt; 5 It will be sunny next week                  &lt;dbl [384]&gt;    384</span></span></code></pre></div>
+<span><span class="va">embeddings</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="accessing-the-vectors">Accessing the Vectors<a class="anchor" aria-label="anchor" href="#accessing-the-vectors"></a>
@@ -174,30 +168,33 @@ matrix.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Single vector</span></span>
 <span><span class="va">embeddings</span><span class="op">$</span><span class="va">embedding</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] -0.0234  0.0451  0.0123 ...</span></span>
 <span></span>
 <span><span class="co"># Convert to a matrix (rows = texts, columns = dimensions)</span></span>
 <span><span class="va">emb_matrix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">embeddings</span><span class="op">$</span><span class="va">embedding</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">emb_matrix</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1]   5 384</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">emb_matrix</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="choosing-a-model">Choosing a Model<a class="anchor" aria-label="anchor" href="#choosing-a-model"></a>
 </h3>
 <p>The default model (<code>BAAI/bge-small-en-v1.5</code>) produces
-384-dimensional embeddings and offers a good balance of speed and
-quality for English text. You can specify any feature-extraction model
-that is available on the Hugging Face Inference API. Not every model on
-the Hub is served by the Inference API — use
+384-dimensional embeddings and offers a compact representation of
+English text. You can specify any feature-extraction model that is
+available on the Hugging Face Inference API. Not every model on the Hub
+is served by the Inference API — use
 <code>hf_check_inference(model_id)</code> to verify before switching
 models.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Use a different embedding model</span></span>
 <span><span class="va">embeddings_alt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_embed.html">hf_embed</a></span><span class="op">(</span></span>
 <span>  <span class="va">sentences</span>,</span>
-<span>  model <span class="op">=</span> <span class="st">"BAAI/bge-base-en-v1.5"</span>  <span class="co"># 768-dimensional, higher quality</span></span>
+<span>  model <span class="op">=</span> <span class="st">"BAAI/bge-base-en-v1.5"</span>  <span class="co"># 768 dimensions</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <table class="table">
+<colgroup>
+<col width="20%">
+<col width="32%">
+<col width="47%">
+</colgroup>
 <thead><tr class="header">
 <th>Model</th>
 <th>Dimensions</th>
@@ -207,12 +204,12 @@ models.</p>
 <tr class="odd">
 <td><code>BAAI/bge-small-en-v1.5</code></td>
 <td>384</td>
-<td>Fast, good quality (default)</td>
+<td>English, package default</td>
 </tr>
 <tr class="even">
 <td><code>BAAI/bge-base-en-v1.5</code></td>
 <td>768</td>
-<td>Higher quality, slower</td>
+<td>English, twice as many dimensions as the default</td>
 </tr>
 <tr class="odd">
 <td><code>intfloat/multilingual-e5-small</code></td>
@@ -270,23 +267,58 @@ alone leaves the GPU running.</p>
 <h2 id="pairwise-similarity-with-hf_similarity">Pairwise Similarity with hf_similarity()<a class="anchor" aria-label="anchor" href="#pairwise-similarity-with-hf_similarity"></a>
 </h2>
 <p><code><a href="../reference/hf_similarity.html">hf_similarity()</a></code> computes cosine similarity between all
-pairs of embeddings. Cosine similarity ranges from -1 (opposite) to 1
-(identical), with values near 0 indicating no semantic relationship.</p>
+pairs of embeddings. A similarity of 1 means the vectors point in the
+same direction. Zero means the vectors are perpendicular. Neither value,
+by itself, determines what the texts mean.</p>
+<div class="section level3">
+<h3 id="check-the-calculation-offline">Check the calculation offline<a class="anchor" aria-label="anchor" href="#check-the-calculation-offline"></a>
+</h3>
+<p>These constructed vectors show what changes when you double the
+length of a vector or change its direction. No model is involved.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_similarity.html">hf_similarity</a></span><span class="op">(</span><span class="va">embeddings</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 10 x 3</span></span>
-<span><span class="co">#&gt;    text_1                                       text_2                      similarity</span></span>
-<span><span class="co">#&gt;    &lt;chr&gt;                                        &lt;chr&gt;                            &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt;  1 Machine learning is transforming healthcare  Deep learning models ...         0.82</span></span>
-<span><span class="co">#&gt;  2 Machine learning is transforming healthcare  The weather forecast ...         0.15</span></span>
-<span><span class="co">#&gt;  3 Machine learning is transforming healthcare  Clinical trials use ...          0.61</span></span>
-<span><span class="co">#&gt;  4 Machine learning is transforming healthcare  It will be sunny ...             0.12</span></span>
-<span><span class="co">#&gt;  5 Deep learning models require large datasets  The weather forecast ...         0.11</span></span>
-<span><span class="co">#&gt; ...</span></span></code></pre></div>
-<p>Texts about related topics (ML and healthcare, ML and statistics)
-score highly, while unrelated pairs (ML and weather) score near zero.
-This is the foundation for semantic search and document
-deduplication.</p>
+<code class="sourceCode R"><span><span class="va">vectors</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
+<span>  text <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"east"</span>, <span class="st">"twice as far east"</span>, <span class="st">"north"</span><span class="op">)</span>,</span>
+<span>  embedding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="fu">huggingfaceR</span><span class="fu">::</span><span class="fu"><a href="../reference/hf_similarity.html">hf_similarity</a></span><span class="op">(</span><span class="va">vectors</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">pairs</span><span class="op">$</span><span class="va">similarity</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">pairs</span>, col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"First vector"</span>, <span class="st">"Second vector"</span>, <span class="st">"Cosine"</span><span class="op">)</span>,</span>
+<span>             caption <span class="op">=</span> <span class="st">"Doubling length preserves direction."</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>Doubling length preserves direction.</caption>
+<thead><tr class="header">
+<th align="left">First vector</th>
+<th align="left">Second vector</th>
+<th align="right">Cosine</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">east</td>
+<td align="left">twice as far east</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">east</td>
+<td align="left">north</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">twice as far east</td>
+<td align="left">north</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="compare-the-five-sentences">Compare the five sentences<a class="anchor" aria-label="anchor" href="#compare-the-five-sentences"></a>
+</h3>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_similarity.html">hf_similarity</a></span><span class="op">(</span><span class="va">embeddings</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">similarity</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Read the top pairs and check whether they match your own relevance
+judgments. Use the same model and settings for all vectors.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="tidytext-integration-hf_embed_text">Tidytext Integration: hf_embed_text()<a class="anchor" aria-label="anchor" href="#tidytext-integration-hf_embed_text"></a>
@@ -297,7 +329,7 @@ point when you already have structured data.</p>
 <div class="section level3">
 <h3 id="embedding-a-data-frame">Embedding a Data Frame<a class="anchor" aria-label="anchor" href="#embedding-a-data-frame"></a>
 </h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">docs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  doc_id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span>,</span>
 <span>  category <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tech"</span>, <span class="st">"tech"</span>, <span class="st">"food"</span>, <span class="st">"food"</span>, <span class="st">"travel"</span>, <span class="st">"travel"</span><span class="op">)</span>,</span>
@@ -322,15 +354,9 @@ point when you already have structured data.</p>
 <p>Find the documents most similar to a query string. The function
 embeds the query, computes cosine similarity against all documents, and
 returns the top matches.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">docs_embedded</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/hf_nearest_neighbors.html">hf_nearest_neighbors</a></span><span class="op">(</span><span class="st">"artificial intelligence applications"</span>, k <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 3 x 5</span></span>
-<span><span class="co">#&gt;   doc_id category text                                      similarity</span></span>
-<span><span class="co">#&gt;    &lt;int&gt; &lt;chr&gt;    &lt;chr&gt;                                          &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1      1 tech     Neural networks power modern AI systems        0.78</span></span>
-<span><span class="co">#&gt; 2      2 tech     Cloud computing enables scalable applic...     0.52</span></span>
-<span><span class="co">#&gt; 3      5 travel   Tokyo offers incredible street food ...        0.18</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/hf_nearest_neighbors.html">hf_nearest_neighbors</a></span><span class="op">(</span><span class="st">"artificial intelligence applications"</span>, k <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <p>This pattern is useful for FAQ matching, document retrieval, and
 recommendation systems.</p>
 </div>
@@ -342,7 +368,7 @@ recommendation systems.</p>
 embedding vectors, grouping semantically similar texts together. The
 data must already have an <code>embedding</code> column (from
 <code><a href="../reference/hf_embed_text.html">hf_embed_text()</a></code> or <code><a href="../reference/hf_embed.html">hf_embed()</a></code>).</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">articles</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">12</span>,</span>
 <span>  text <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -364,6 +390,7 @@ data must already have an <code>embedding</code> column (from
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">clustered</span> <span class="op">&lt;-</span> <span class="va">articles</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/hf_embed_text.html">hf_embed_text</a></span><span class="op">(</span><span class="va">text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/hf_cluster_texts.html">hf_cluster_texts</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
@@ -372,140 +399,55 @@ data must already have an <code>embedding</code> column (from
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">text</span>, <span class="va">cluster</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">cluster</span><span class="op">)</span></span></code></pre></div>
 <p>The resulting <code>cluster</code> column assigns each text to a
-group. Texts about similar topics should be assigned to the same
-cluster.</p>
+group. Check how well the groups match known topics below.</p>
 </div>
 <div class="section level2">
 <h2 id="topic-extraction-with-hf_extract_topics">Topic Extraction with hf_extract_topics()<a class="anchor" aria-label="anchor" href="#topic-extraction-with-hf_extract_topics"></a>
 </h2>
-<p><code><a href="../reference/hf_extract_topics.html">hf_extract_topics()</a></code> builds on clustering by extracting
-representative keywords for each cluster. This requires the
-<code>tidytext</code> package for tokenization and TF-IDF
-computation.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://juliasilge.github.io/tidytext/" class="external-link">tidytext</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">topics</span> <span class="op">&lt;-</span> <span class="va">articles</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/hf_embed_text.html">hf_embed_text</a></span><span class="op">(</span><span class="va">text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/hf_extract_topics.html">hf_extract_topics</a></span><span class="op">(</span>text_col <span class="op">=</span> <span class="st">"text"</span>, k <span class="op">=</span> <span class="fl">3</span>, top_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">topics</span></span>
-<span><span class="co">#&gt; # A tibble: 15 x 3</span></span>
-<span><span class="co">#&gt;    cluster word           tf_idf</span></span>
-<span><span class="co">#&gt;      &lt;int&gt; &lt;chr&gt;           &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt;  1       1 ai             0.231</span></span>
-<span><span class="co">#&gt;  2       1 computing      0.198</span></span>
-<span><span class="co">#&gt;  3       1 chip           0.165</span></span>
-<span><span class="co">#&gt; ...</span></span></code></pre></div>
-<p>Each cluster is described by the words most distinctive to its
-documents, making it straightforward to assign human-readable topic
-labels.</p>
-</div>
-<div class="section level2">
-<h2 id="visualization-with-hf_embed_umap">Visualization with hf_embed_umap()<a class="anchor" aria-label="anchor" href="#visualization-with-hf_embed_umap"></a>
-</h2>
-<p><code><a href="../reference/hf_embed_umap.html">hf_embed_umap()</a></code> reduces high-dimensional embeddings to
-2D coordinates using UMAP (Uniform Manifold Approximation and
-Projection), suitable for scatter plot visualization. This function
-requires the <code>uwot</code> package.</p>
+<p><code><a href="../reference/hf_extract_topics.html">hf_extract_topics()</a></code> runs k-means and counts words in
+each group. It needs <code>tidytext</code>. Reuse the saved vectors to
+avoid another inference call. The function reclusters the data, so its
+group numbers may differ from the earlier fit.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">texts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="co"># Animals</span></span>
-<span>  <span class="st">"cats are independent pets"</span>, <span class="st">"dogs are loyal companions"</span>,</span>
-<span>  <span class="st">"goldfish are low-maintenance pets"</span>, <span class="st">"parrots can mimic speech"</span>,</span>
-<span>  <span class="co"># Vehicles</span></span>
-<span></span>
-<span>  <span class="st">"sedans are practical family cars"</span>, <span class="st">"trucks haul heavy loads"</span>,</span>
-<span>  <span class="st">"bicycles reduce carbon emissions"</span>, <span class="st">"motorcycles offer speed and freedom"</span>,</span>
-<span>  <span class="co"># Food</span></span>
-<span>  <span class="st">"pizza is a popular dinner choice"</span>, <span class="st">"sushi requires fresh fish"</span>,</span>
-<span>  <span class="st">"tacos feature various fillings"</span>, <span class="st">"pasta comes in many shapes"</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_embed_umap.html">hf_embed_umap</a></span><span class="op">(</span><span class="va">texts</span>, n_neighbors <span class="op">=</span> <span class="fl">4</span>, min_dist <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">coords</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">umap_1</span>, <span class="va">umap_2</span>, label <span class="op">=</span> <span class="va">text</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_text</a></span><span class="op">(</span>hjust <span class="op">=</span> <span class="fl">0</span>, nudge_x <span class="op">=</span> <span class="fl">0.02</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"UMAP Projection of Text Embeddings"</span>,</span>
-<span>       x <span class="op">=</span> <span class="st">"UMAP 1"</span>, y <span class="op">=</span> <span class="st">"UMAP 2"</span><span class="op">)</span></span></code></pre></div>
-<p>Semantically related texts cluster together in the 2D projection. The
-<code>n_neighbors</code> and <code>min_dist</code> parameters control
-the trade-off between preserving local versus global structure.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">topics</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_extract_topics.html">hf_extract_topics</a></span><span class="op">(</span><span class="va">clustered</span>, text_col <span class="op">=</span> <span class="st">"text"</span>, k <span class="op">=</span> <span class="fl">3</span>, top_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">topics</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cluster"</span>, <span class="st">"topic_terms"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<p>Each row lists frequent words for one group. Common words can appear
+in several groups. Read some of the original headlines before naming a
+topic.</p>
 </div>
 <div class="section level2">
-<h2 id="practical-example-document-similarity-analysis">Practical Example: Document Similarity Analysis<a class="anchor" aria-label="anchor" href="#practical-example-document-similarity-analysis"></a>
+<h2 id="do-the-groups-match-the-topics">Do the groups match the topics?<a class="anchor" aria-label="anchor" href="#do-the-groups-match-the-topics"></a>
 </h2>
-<p>This end-to-end example combines embedding, clustering, and
-visualization to analyze a set of research paper abstracts.</p>
+<p>The twelve headlines above are synthetic. Their order gives us four
+examples each of technology, health and environment. Cross-tabulate
+those labels against the fitted clusters to see which groups
+overlap.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Simulate research abstracts from three fields</span></span>
-<span><span class="va">abstracts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>  paper_id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">15</span>,</span>
-<span>  field <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NLP"</span>, <span class="st">"genomics"</span>, <span class="st">"climate"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span>
-<span>  abstract <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="st">"Transformer architectures improve machine translation quality"</span>,</span>
-<span>    <span class="st">"Attention mechanisms capture long-range text dependencies"</span>,</span>
-<span>    <span class="st">"Pre-training on large corpora enables few-shot learning"</span>,</span>
-<span>    <span class="st">"Named entity recognition benefits from contextual embeddings"</span>,</span>
-<span>    <span class="st">"Sentiment analysis models generalize across domains"</span>,</span>
-<span>    <span class="st">"CRISPR enables precise genome editing in mammalian cells"</span>,</span>
-<span>    <span class="st">"Single-cell RNA sequencing reveals cell type heterogeneity"</span>,</span>
-<span>    <span class="st">"Epigenetic modifications regulate gene expression patterns"</span>,</span>
-<span>    <span class="st">"Protein folding prediction reaches experimental accuracy"</span>,</span>
-<span>    <span class="st">"Microbiome composition correlates with metabolic health"</span>,</span>
-<span>    <span class="st">"Global temperatures rise faster than model projections"</span>,</span>
-<span>    <span class="st">"Carbon capture technology scales to industrial levels"</span>,</span>
-<span>    <span class="st">"Sea level rise threatens coastal infrastructure worldwide"</span>,</span>
-<span>    <span class="st">"Deforestation reduces regional precipitation patterns"</span>,</span>
-<span>    <span class="st">"Methane emissions from permafrost accelerate warming"</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Embed, cluster, and project to 2D</span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="va">abstracts</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/hf_embed_text.html">hf_embed_text</a></span><span class="op">(</span><span class="va">abstract</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/hf_cluster_texts.html">hf_cluster_texts</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_embed_umap.html">hf_embed_umap</a></span><span class="op">(</span><span class="va">abstracts</span><span class="op">$</span><span class="va">abstract</span>, n_neighbors <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Combine for plotting</span></span>
-<span><span class="va">plot_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_cols.html" class="external-link">bind_cols</a></span><span class="op">(</span></span>
-<span>  <span class="va">result</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">paper_id</span>, <span class="va">field</span>, <span class="va">cluster</span><span class="op">)</span>,</span>
-<span>  <span class="va">coords</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">umap_1</span>, <span class="va">umap_2</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">plot_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">umap_1</span>, <span class="va">umap_2</span>, color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cluster</span><span class="op">)</span>, shape <span class="op">=</span> <span class="va">field</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
-<span>    title <span class="op">=</span> <span class="st">"Research Abstracts by Embedding Cluster"</span>,</span>
-<span>    color <span class="op">=</span> <span class="st">"Cluster"</span>,</span>
-<span>    shape <span class="op">=</span> <span class="st">"True Field"</span></span>
-<span>  <span class="op">)</span></span></code></pre></div>
-<p>When the embedding model captures domain-specific semantics, the
-automatically discovered clusters should align with the true research
-fields.</p>
+<code class="sourceCode R"><span><span class="va">topic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Technology"</span>, <span class="st">"Health"</span>, <span class="st">"Environment"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">topic</span>, <span class="va">clustered</span><span class="op">$</span><span class="va">cluster</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span></code></pre></div>
+<p>Read across a row to see whether one topic splits across clusters.
+Read down a column to see whether several topics share a cluster.
+Cluster numbers are arbitrary. These twelve examples illustrate a
+diagnostic and cannot establish performance on future headlines.</p>
+<p>For a larger collection, <code><a href="../reference/hf_embed_umap.html">hf_embed_umap()</a></code> can help you
+explore local neighborhoods. It embeds the text again, which may incur
+charges. Check apparent groupings against the original vectors before
+interpreting them.</p>
 </div>
 <div class="section level2">
 <h2 id="processing-at-scale">Processing at Scale<a class="anchor" aria-label="anchor" href="#processing-at-scale"></a>
 </h2>
-<p>The functions above process texts sequentially, which is fine for
-small datasets. For production workloads with thousands or millions of
-texts, huggingfaceR provides batch processing functions that use
-parallel requests and disk checkpointing. ### Parallel Processing with
-hf_embed_batch()</p>
+<p>For a small collection you can inspect each result directly. For
+production workloads with thousands or millions of texts, huggingfaceR
+provides batch processing functions that use parallel requests and disk
+checkpointing. ### Parallel Processing with hf_embed_batch()</p>
 <p><code><a href="../reference/hf_embed_batch.html">hf_embed_batch()</a></code> sends multiple API requests in
-parallel, significantly reducing total processing time. The
+parallel, which can reduce elapsed time within provider rate limits. The
 <code>max_active</code> parameter controls how many concurrent requests
 to allow.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Embed 1000 texts with parallel requests</span></span>
+<code class="sourceCode R"><span><span class="co"># Read your own corpus and embed its lines in parallel</span></span>
 <span><span class="va">large_corpus</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="st">"corpus.txt"</span><span class="op">)</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_embed_batch.html">hf_embed_batch</a></span><span class="op">(</span></span>
 <span> <span class="va">large_corpus</span>,</span>
@@ -516,11 +458,6 @@ to allow.</p>
 <span></span>
 <span><span class="co"># Results include error tracking</span></span>
 <span><span class="va">results</span></span>
-<span><span class="co">#&gt; # A tibble: 1,000 x 6</span></span>
-<span><span class="co">#&gt;    text       embedding   n_dims .input_idx .error .error_msg</span></span>
-<span><span class="co">#&gt;    &lt;chr&gt;      &lt;list&gt;       &lt;int&gt;      &lt;int&gt; &lt;lgl&gt;  &lt;chr&gt;</span></span>
-<span><span class="co">#&gt;  1 First doc  &lt;dbl [384]&gt;    384          1 FALSE  NA</span></span>
-<span><span class="co">#&gt;</span></span>
 <span><span class="co"># Check for any failed requests</span></span>
 <span><span class="va">failed</span> <span class="op">&lt;-</span> <span class="va">results</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">.error</span><span class="op">)</span></span></code></pre></div>
 <p>The output includes <code>.input_idx</code> (original position),
@@ -544,10 +481,6 @@ where you left off.</p>
 <span>  max_active <span class="op">=</span> <span class="fl">10</span>,     <span class="co"># concurrent requests</span></span>
 <span>  resume <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; i Processing chunk 1/50 (1000 texts)</span></span>
-<span><span class="co">#&gt; v Chunk 1 completed successfully</span></span>
-<span><span class="co">#&gt; i Processing chunk 2/50 (1000 texts)</span></span>
-<span><span class="co">#&gt; ...</span></span>
 <span></span>
 <span><span class="co"># Read all chunks back into memory</span></span>
 <span><span class="va">all_embeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_read_chunks.html">hf_read_chunks</a></span><span class="op">(</span><span class="st">"embeddings_output"</span><span class="op">)</span></span></code></pre></div>
@@ -559,10 +492,6 @@ Already-completed chunks are skipped automatically.</p>
 <h3 id="when-to-use-each-function">When to Use Each Function<a class="anchor" aria-label="anchor" href="#when-to-use-each-function"></a>
 </h3>
 <table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
 <thead><tr class="header">
 <th>Function</th>
 <th>Use Case</th>
@@ -570,15 +499,15 @@ Already-completed chunks are skipped automatically.</p>
 <tbody>
 <tr class="odd">
 <td><code><a href="../reference/hf_embed.html">hf_embed()</a></code></td>
-<td>Small datasets (&lt; 100 texts), interactive exploration</td>
+<td>Interactive exploration</td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/hf_embed_batch.html">hf_embed_batch()</a></code></td>
-<td>Medium datasets (100 - 10,000 texts), results fit in memory</td>
+<td>Parallel calls with results that fit in memory</td>
 </tr>
 <tr class="odd">
 <td><code><a href="../reference/hf_embed_chunks.html">hf_embed_chunks()</a></code></td>
-<td>Large datasets (10,000+ texts), need checkpoint/resume</td>
+<td>Jobs that need checkpoints and resume</td>
 </tr>
 </tbody>
 </table>

@@ -24,7 +24,8 @@ hf_dataset_filter(
 - dataset:
 
   Character string. Dataset ID (e.g., "stanfordnlp/imdb"). Short names
-  are resolved as in \[hf_load_dataset()\].
+  are resolved as in
+  [`hf_load_dataset()`](https://farach.github.io/huggingfaceR/dev/reference/hf_load_dataset.md).
 
 - where:
 
@@ -78,7 +79,8 @@ have a Parquet export.
 
 ## See also
 
-\[hf_dataset_search()\] for full-text search.
+[`hf_dataset_search()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_search.md)
+for full-text search.
 
 ## Examples
 

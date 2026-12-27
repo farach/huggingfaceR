@@ -23,7 +23,8 @@ hf_dataset_search(
 - dataset:
 
   Character string. Dataset ID (e.g., "stanfordnlp/imdb"). Short names
-  are resolved as in \[hf_load_dataset()\].
+  are resolved as in
+  [`hf_load_dataset()`](https://farach.github.io/huggingfaceR/dev/reference/hf_load_dataset.md).
 
 - query:
 
@@ -65,13 +66,14 @@ position in the split), `.dataset`, and `.split`.
 ## Details
 
 Search works for datasets that have a Parquet export. Use
-\[hf_dataset_validity()\] to check before searching. For large datasets
-the viewer indexes only the first part of the split, and a message says
-so.
+[`hf_dataset_validity()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_validity.md)
+to check before searching. For large datasets the viewer indexes only
+the first part of the split, and a message says so.
 
 ## See also
 
-\[hf_dataset_filter()\] to select rows with a condition.
+[`hf_dataset_filter()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_filter.md)
+to select rows with a condition.
 
 ## Examples
 

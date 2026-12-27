@@ -14,7 +14,8 @@ hf_dataset_statistics(dataset, split = "train", config = NULL, token = NULL)
 - dataset:
 
   Character string. Dataset ID (e.g., "stanfordnlp/imdb"). Short names
-  are resolved as in \[hf_load_dataset()\].
+  are resolved as in
+  [`hf_load_dataset()`](https://farach.github.io/huggingfaceR/dev/reference/hf_load_dataset.md).
 
 - split:
 

@@ -90,14 +90,18 @@ file names rather than URLs.
 Each `"rows"` request returns at most 100 rows, and Hugging Face caps
 how many requests a user or IP address can send in each 5-minute window.
 Anonymous requests get the lowest cap, so set a token with
-\[hf_set_token()\]. To load more than a few thousand rows, use
-`format = "parquet"`, which needs far fewer requests. Requests that hit
-the cap are retried after the wait the server asks for.
+[`hf_set_token()`](https://farach.github.io/huggingfaceR/dev/reference/hf_set_token.md).
+To load more than a few thousand rows, use `format = "parquet"`, which
+needs far fewer requests. Requests that hit the cap are retried after
+the wait the server asks for.
 
 ## See also
 
-\[hf_dataset_search()\], \[hf_dataset_filter()\], and
-\[hf_dataset_statistics()\] to query a split without loading it.
+[`hf_dataset_search()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_search.md),
+[`hf_dataset_filter()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_filter.md),
+and
+[`hf_dataset_statistics()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_statistics.md)
+to query a split without loading it.
 
 ## Examples
 

@@ -1,5 +1,12 @@
 # Getting Started with huggingfaceR
 
+``` r
+
+library(huggingfaceR)
+library(dplyr)
+library(tidyr)
+```
+
 ## What is huggingfaceR?
 
 Use huggingfaceR to search the Hub, load datasets, and call hosted
@@ -23,10 +30,18 @@ keep the original structure of the API response.
 | Multimodal | [`hf_transcribe()`](https://farach.github.io/huggingfaceR/dev/reference/hf_transcribe.md), [`hf_text_to_image()`](https://farach.github.io/huggingfaceR/dev/reference/hf_text_to_image.md), [`hf_classify_image()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_image.md) | transcripts, files/raw bytes, image labels |
 | Hub workflows | [`hf_hub_download()`](https://farach.github.io/huggingfaceR/dev/reference/hf_hub_download.md), [`hf_list_providers()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_providers.md), [`hf_push_dataset()`](https://farach.github.io/huggingfaceR/dev/reference/hf_push_dataset.md) | files, provider metadata, guarded uploads |
 
+## Try the package offline
+
+Use the [model download
+walkthrough](https://farach.github.io/huggingfaceR/dev/articles/offline-models.md)
+to explore the bundled 2022 snapshot without signing in. The provider
+lookup below uses public data. Hosted inference requires a token and can
+incur charges.
+
 ## Installation
 
-Install the released version from CRAN or the development version from
-GitHub:
+Choose one installation. The development site covers features that may
+be absent from CRAN.
 
 ``` r
 
@@ -35,7 +50,7 @@ install.packages("huggingfaceR")
 
 # Development version
 # install.packages("devtools")
-devtools::install_github("farach/huggingfaceR")
+# devtools::install_github("farach/huggingfaceR")
 ```
 
 ## Check a model before calling it
@@ -207,7 +222,7 @@ head(imdb)
 
 ### Extract Structured Data
 
-Turn messy prose into analysis-ready columns.
+Extract candidate fields and verify them against the source text.
 
 ``` r
 
@@ -234,8 +249,9 @@ hf_detect_objects(image, threshold = 0.5) |>
 
 ## Working with Data Frames
 
-All huggingfaceR functions accept character vectors and return tibbles,
-so they integrate naturally into tidyverse pipelines.
+[`hf_classify()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify.md)
+returns one prediction per review here. Keep the review ID when you
+unpack the result so you can inspect each label.
 
 ``` r
 
@@ -260,15 +276,15 @@ reviews |>
 
 ## Next Steps
 
-For deeper coverage of each capability, see the following vignettes:
+For more examples, see the following vignettes:
 
 - [Text Classification and Zero-Shot
   Labeling](https://farach.github.io/huggingfaceR/dev/articles/text-classification.md)
   – sentiment analysis, custom categories, and data frame workflows.
 - [Embeddings, Similarity, and Semantic
   Search](https://farach.github.io/huggingfaceR/dev/articles/embeddings-and-similarity.md)
-  – vector representations, clustering, topic modeling, and
-  visualization.
+  – vector representations, cosine similarity and checks on cluster
+  membership.
 - [Chat, Conversations, and Text
   Generation](https://farach.github.io/huggingfaceR/dev/articles/llm-chat-and-generation.md)
   – LLM interaction patterns, multi-turn conversations, and fill-mask.
@@ -287,8 +303,10 @@ For deeper coverage of each capability, see the following vignettes:
   – file downloads, provider metadata, and guarded repository writes.
 - [Analyzing the Anthropic Economic
   Index](https://farach.github.io/huggingfaceR/dev/articles/anthropic-economic-index.md)
-  – a research-oriented case study using embeddings, clustering, and
-  zero-shot classification on real-world AI adoption data.
+  – compare published shares within a single month and request hierarchy
+  level.
+- [GDPval](https://farach.github.io/huggingfaceR/dev/articles/openai-gdpval-benchmark.md)
+  covers reference files and rubrics.
 
 **For production workloads:** The classification and embeddings
 vignettes cover batch processing functions
@@ -320,7 +338,7 @@ huggingfaceR at it with the `endpoint_url` parameter.
 hf_check_inference("my-org/my-custom-model")
 
 # If not, deploy a Dedicated Endpoint on huggingface.co/inference-endpoints,
-# then pass its URL to any huggingfaceR function:
+# then pass its URL to a compatible function:
 hf_embed(
   "Embed this with my dedicated endpoint",
   model = "my-org/my-custom-model",

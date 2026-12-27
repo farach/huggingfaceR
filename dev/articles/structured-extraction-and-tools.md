@@ -6,7 +6,12 @@ library(huggingfaceR)
 library(dplyr)
 ```
 
-## Why structured output matters
+## Check the extracted fields
+
+Hosted calls can incur charges. Run the examples individually, starting
+with the two synthetic notes. Compare each extracted name, city and role
+with the source. A response can match the schema and still contain
+errors.
 
 Chat models are useful for summarizing messy text, but analysis usually
 needs columns.
@@ -78,7 +83,10 @@ res$tool_calls
 
 [`hf_run_tools()`](https://farach.github.io/huggingfaceR/dev/reference/hf_run_tools.md)
 executes tool calls requested by the assistant, appends tool result
-messages, and asks the model for the final answer.
+messages, and asks the model for the final answer. Review requested
+arguments first. This example exposes only arithmetic. Keep file
+changes, payments and external messages behind a separate confirmation
+step.
 
 ``` r
 

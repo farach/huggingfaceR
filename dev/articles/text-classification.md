@@ -7,6 +7,9 @@ library(dplyr)
 library(tidyr)
 ```
 
+Hosted inference can incur charges. Run calls individually. Model
+outputs and provider availability can change.
+
 ## Introduction
 
 Text classification assigns one or more labels to a piece of text.
@@ -24,21 +27,19 @@ for assigning arbitrary labels without any task-specific training.
 
 [`hf_classify()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify.md)
 sends text to a pre-trained classification model and returns a tibble
-with the predicted label and confidence score.
+with the predicted label and model score.
 
 ``` r
 
 hf_classify("I love using R for data science!")
-#> # A tibble: 1 x 3
-#>   text                              label    score
-#>   <chr>                             <chr>    <dbl>
-#> 1 I love using R for data science!  POSITIVE 0.999
 ```
 
 The default model
 (`distilbert/distilbert-base-uncased-finetuned-sst-2-english`) is
 trained for binary sentiment (POSITIVE/NEGATIVE). The `score` column
-represents the model’s confidence in the predicted label.
+reports a score for that label. Check predictions against hand-labeled
+examples before choosing a cutoff. A score of 0.9 alone cannot establish
+90% accuracy on your data.
 
 ### Classifying Multiple Texts
 
@@ -60,10 +61,10 @@ hf_classify(reviews)
 
 ### Using Alternative Models
 
-Any text-classification model on the Hub can be used by specifying the
-`model` parameter. Use
+Use
 [`hf_search_models()`](https://farach.github.io/huggingfaceR/dev/reference/hf_search_models.md)
-to discover options.
+to find candidates. Check that a provider serves the chosen model for
+text classification before requesting predictions.
 
 ``` r
 
@@ -91,16 +92,9 @@ hf_classify_zero_shot(
   "The Federal Reserve raised interest rates by 25 basis points",
   labels = c("economics", "politics", "technology", "sports")
 )
-#> # A tibble: 4 x 3
-#>   text                                                      label      score
-#>   <chr>                                                     <chr>      <dbl>
-#> 1 The Federal Reserve raised interest rates by 25 basis ... economics  0.85
-#> 2 The Federal Reserve raised interest rates by 25 basis ... politics   0.10
-#> 3 The Federal Reserve raised interest rates by 25 basis ... technology 0.03
-#> 4 The Federal Reserve raised interest rates by 25 basis ... sports     0.02
 ```
 
-The result contains one row per label, sorted by confidence. The model
+The result contains one row per label, ordered by score. The model
 (`facebook/bart-large-mnli` by default) evaluates how well each label
 describes the input.
 
@@ -237,13 +231,13 @@ category_results <- hf_classify_zero_shot(
              "cancellation", "feedback")
 )
 
-# Keep the top category for each ticket
+# Keep one label per message, taking the first in a tie
 categorized <- category_results |>
   group_by(text) |>
-  slice_max(score, n = 1) |>
+  slice_max(score, n = 1, with_ties = FALSE) |>
   ungroup() |>
   left_join(tickets, by = c("text" = "message")) |>
-  select(ticket_id, message = text, category = label, confidence = score)
+  select(ticket_id, message = text, category = label, score)
 
 categorized
 ```
@@ -261,7 +255,7 @@ categorized |>
   group_by(category) |>
   summarise(
     n = n(),
-    avg_confidence = mean(confidence)
+    avg_score = mean(score)
   )
 ```
 
@@ -293,8 +287,8 @@ checkpointing.
 ### Parallel Classification with hf_classify_batch()
 
 [`hf_classify_batch()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_batch.md)
-classifies many texts in parallel, dramatically reducing processing time
-for large datasets.
+can run several requests concurrently. Use a small trial to check
+provider limits, costs and the fraction of failed requests.
 
 ``` r
 
@@ -310,11 +304,6 @@ results <- hf_classify_batch(
 
 # Results include error tracking columns
 results
-#> # A tibble: 5,000 x 6
-#>    text              label    score .input_idx .error .error_msg
-#>    <chr>             <chr>    <dbl>      <int> <lgl>  <chr>
-#>  1 Great product...  POSITIVE 0.98           1 FALSE  NA
-#>  2 Disappointing...  NEGATIVE 0.91           2 FALSE  NA
 
 # Identify any failed classifications
 results |> filter(.error)
@@ -338,7 +327,7 @@ results <- hf_classify_zero_shot_batch(
 # Get top category per ticket
 top_categories <- results |>
   group_by(.input_idx) |>
-  slice_max(score, n = 1) |>
+  slice_max(score, n = 1, with_ties = FALSE) |>
   ungroup()
 ```
 
@@ -371,10 +360,10 @@ chunks are automatically skipped.
 
 | Function | Use Case |
 |----|----|
-| [`hf_classify()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify.md) | Small datasets (\< 100 texts), interactive use |
-| [`hf_classify_batch()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_batch.md) | Medium datasets (100 - 10,000 texts) |
+| [`hf_classify()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify.md) | Interactive exploration |
+| [`hf_classify_batch()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_batch.md) | Parallel calls with results that fit in memory |
 | [`hf_classify_zero_shot_batch()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_zero_shot_batch.md) | Zero-shot at scale |
-| [`hf_classify_chunks()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_chunks.md) | Large datasets (10,000+ texts), need resume capability |
+| [`hf_classify_chunks()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_chunks.md) | Jobs that need checkpoints and resume |
 
 ## See Also
 

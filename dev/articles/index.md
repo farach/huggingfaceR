@@ -4,6 +4,8 @@
 
 - [Getting Started with
   huggingfaceR](https://farach.github.io/huggingfaceR/dev/articles/getting-started.md):
+- [How typical is the average model download
+  count?](https://farach.github.io/huggingfaceR/dev/articles/offline-models.md):
 
 ### Core Capabilities
 
@@ -33,5 +35,5 @@
 
 - [Auditing Claude Usage in the Anthropic Economic
   Index](https://farach.github.io/huggingfaceR/dev/articles/anthropic-economic-index.md):
-- [Auditing GDPval Coverage and Related Hub
-  Models](https://farach.github.io/huggingfaceR/dev/articles/openai-gdpval-benchmark.md):
+- [Auditing the OpenAI GDPval
+  Benchmark](https://farach.github.io/huggingfaceR/dev/articles/openai-gdpval-benchmark.md):

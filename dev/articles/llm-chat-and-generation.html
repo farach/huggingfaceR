@@ -18,7 +18,6 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Chat, Conversations, and Text Generation">
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
 <meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg">
 <meta name="twitter:card" content="summary">
 </head>
@@ -39,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,6 +53,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Getting Started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with huggingfaceR</a></li>
+    <li><a class="dropdown-item" href="../articles/offline-models.html">Explore model downloads offline</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Capabilities</h6></li>
     <li><a class="dropdown-item" href="../articles/text-classification.html">Text Classification</a></li>
@@ -118,6 +118,8 @@
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://farach.github.io/huggingfaceR/">huggingfaceR</a></span><span class="op">)</span></span></code></pre></div>
+<p>Hosted inference can incur charges. Run calls individually. Model
+outputs and provider availability can change.</p>
 <div class="section level2">
 <h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
@@ -126,10 +128,10 @@
 questions, hold multi-turn conversations, generate text continuations,
 and probe masked language models – all without downloading model weights
 or managing GPU resources.</p>
-<p>The default model for chat and generation is
-<code>meta-llama/Llama-3.1-8B-Instruct</code>, a compact yet capable
-open-source model. You can substitute any chat-compatible model
-available on the Hub.</p>
+<p>The package default for chat and generation is
+<code>meta-llama/Llama-3.1-8B-Instruct</code>. Check
+<code><a href="../reference/hf_router_models.html">hf_router_models()</a></code> for current providers and supported
+parameters before choosing a model.</p>
 </div>
 <div class="section level2">
 <h2 id="pick-a-response-format">Pick a response format<a class="anchor" aria-label="anchor" href="#pick-a-response-format"></a>
@@ -153,7 +155,7 @@ Filter for messages before reading their content.</p>
 <span>  max_output_tokens <span class="op">=</span> <span class="fl">64</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">messages</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/funprog.html" class="external-link">Filter</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">type</span>, <span class="st">"message"</span><span class="op">)</span>, <span class="va">result</span><span class="op">$</span><span class="va">output</span><span class="op">)</span></span>
-<span><span class="va">messages</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">content</span></span></code></pre></div>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">messages</span><span class="op">)</span><span class="op">)</span> <span class="va">messages</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">content</span></span></code></pre></div>
 <p>Use <code><a href="../reference/hf_responses.html">hf_messages()</a></code> for Anthropic-style content blocks.
 Here the output budget is 64 tokens. Set <code>stream = TRUE</code> to
 receive decoded events instead. A callback consumes the events as they
@@ -195,14 +197,10 @@ that level.</p>
 <p><code><a href="../reference/hf_chat.html">hf_chat()</a></code> sends a single message to a language model and
 returns the response as a tibble.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_chat.html">hf_chat</a></span><span class="op">(</span><span class="st">"What are the main differences between R and Python for data analysis?"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 1 x 4</span></span>
-<span><span class="co">#&gt;   role      content                                        model         tokens_used</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;     &lt;chr&gt;                                          &lt;chr&gt;               &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 assistant R and Python are both popular for data anal... HuggingFace...        127</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_chat.html">hf_chat</a></span><span class="op">(</span><span class="st">"What are the main differences between R and Python for data analysis?"</span><span class="op">)</span></span></code></pre></div>
 <p>The returned tibble includes the model’s response
-(<code>content</code>), the model identifier, and the number of tokens
-consumed.</p>
+(<code>content</code>), the model identifier, and token usage when the
+provider supplies it.</p>
 </div>
 <div class="section level3">
 <h3 id="system-prompts">System Prompts<a class="anchor" aria-label="anchor" href="#system-prompts"></a>
@@ -284,19 +282,10 @@ to the model, enabling context-aware responses.</p>
 responses.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">convo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/chat.html">chat</a></span><span class="op">(</span><span class="va">convo</span>, <span class="st">"How do I read a CSV file in R?"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; assistant: You can use readr::read_csv() for a fast, tibble-based approach:</span></span>
-<span><span class="co">#&gt;   library(readr)</span></span>
-<span><span class="co">#&gt;   df &lt;- read_csv("data.csv")</span></span>
 <span></span>
 <span><span class="va">convo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/chat.html">chat</a></span><span class="op">(</span><span class="va">convo</span>, <span class="st">"What if the file uses semicolons as delimiters?"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; assistant: Use read_csv2() for semicolon-delimited files, or specify</span></span>
-<span><span class="co">#&gt;   the delimiter explicitly with read_delim():</span></span>
-<span><span class="co">#&gt;   df &lt;- read_delim("data.csv", delim = ";")</span></span>
 <span></span>
-<span><span class="va">convo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/chat.html">chat</a></span><span class="op">(</span><span class="va">convo</span>, <span class="st">"How do I handle missing values during import?"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; assistant: read_csv() automatically converts empty strings and "NA" to</span></span>
-<span><span class="co">#&gt;   NA values. For custom missing indicators, use the na argument:</span></span>
-<span><span class="co">#&gt;   df &lt;- read_csv("data.csv", na = c("", "NA", "N/A", "-999"))</span></span></code></pre></div>
+<span><span class="va">convo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/chat.html">chat</a></span><span class="op">(</span><span class="va">convo</span>, <span class="st">"How do I handle missing values during import?"</span><span class="op">)</span></span></code></pre></div>
 <p>Notice that the model’s third response builds on the earlier context
 about file reading, even though the question alone is ambiguous.</p>
 </div>
@@ -305,22 +294,14 @@ about file reading, even though the question alone is ambiguous.</p>
 </h3>
 <p>Print the conversation object to see the full history:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">convo</span><span class="op">)</span></span>
-<span><span class="co">#&gt; HF Conversation (model: meta-llama/Llama-3.1-8B-Instruct)</span></span>
-<span><span class="co">#&gt; System: You are a helpful R programming tutor...</span></span>
-<span><span class="co">#&gt; ──────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; User: How do I read a CSV file in R?</span></span>
-<span><span class="co">#&gt; Assistant: You can use readr::read_csv()...</span></span>
-<span><span class="co">#&gt; ──────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; User: What if the file uses semicolons as delimiters?</span></span>
-<span><span class="co">#&gt; Assistant: Use read_csv2()...</span></span>
-<span><span class="co">#&gt; ...</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">convo</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="practical-example-iterative-analysis-assistant">Practical Example: Iterative Analysis Assistant<a class="anchor" aria-label="anchor" href="#practical-example-iterative-analysis-assistant"></a>
 </h3>
-<p>Conversations are useful for iterative data analysis workflows where
-each step depends on prior context.</p>
+<p>The model sees the column names in the prompt. It has no access to
+the local <code>sales</code> table. Ask for R code, review it, then
+calculate the answer in your own session.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">analyst</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_conversation.html">hf_conversation</a></span><span class="op">(</span></span>
 <span>  system <span class="op">=</span> <span class="st">"You are a data analysis assistant. The user has a tibble called</span></span>
@@ -328,9 +309,9 @@ each step depends on prior context.</p>
 <span><span class="st">            Help them explore and analyze this data using tidyverse functions."</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">analyst</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/chat.html">chat</a></span><span class="op">(</span><span class="va">analyst</span>, <span class="st">"Show me monthly revenue trends by region"</span><span class="op">)</span></span>
+<span><span class="va">analyst</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/chat.html">chat</a></span><span class="op">(</span><span class="va">analyst</span>, <span class="st">"Write R code to calculate monthly revenue by region."</span><span class="op">)</span></span>
 <span><span class="va">analyst</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/chat.html">chat</a></span><span class="op">(</span><span class="va">analyst</span>, <span class="st">"Now add a 3-month rolling average"</span><span class="op">)</span></span>
-<span><span class="va">analyst</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/chat.html">chat</a></span><span class="op">(</span><span class="va">analyst</span>, <span class="st">"Which region has the highest growth rate?"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">analyst</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/chat.html">chat</a></span><span class="op">(</span><span class="va">analyst</span>, <span class="st">"Write R code to rank regions by year-over-year revenue growth."</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -343,11 +324,7 @@ each step depends on prior context.</p>
 continuation. Unlike <code><a href="../reference/hf_chat.html">hf_chat()</a></code>, it does not use a
 conversational format – it simply extends the input text.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_generate.html">hf_generate</a></span><span class="op">(</span><span class="st">"The three most important principles of tidy data are"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 1 x 2</span></span>
-<span><span class="co">#&gt;   prompt                                             generated_text</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;                                              &lt;chr&gt;</span></span>
-<span><span class="co">#&gt; 1 The three most important principles of tidy dat... Each variable forms a column...</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_generate.html">hf_generate</a></span><span class="op">(</span><span class="st">"The three most important principles of tidy data are"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="controlling-length-and-creativity">Controlling Length and Creativity<a class="anchor" aria-label="anchor" href="#controlling-length-and-creativity"></a>
@@ -360,7 +337,7 @@ conversational format – it simply extends the input text.</p>
 <span>  temperature <span class="op">=</span> <span class="fl">0.8</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Deterministic, focused output</span></span>
+<span><span class="co"># Lower sampling variability</span></span>
 <span><span class="fu"><a href="../reference/hf_generate.html">hf_generate</a></span><span class="op">(</span></span>
 <span>  <span class="st">"The formula for standard deviation is"</span>,</span>
 <span>  max_new_tokens <span class="op">=</span> <span class="fl">100</span>,</span>
@@ -414,15 +391,7 @@ in one call.</p>
 to predict a missing word in context. Replace the target word with
 <code>[MASK]</code> and the model returns its top predictions.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_fill_mask.html">hf_fill_mask</a></span><span class="op">(</span><span class="st">"The capital of France is [MASK]."</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 5 x 4</span></span>
-<span><span class="co">#&gt;   text                                 token  score filled</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;                                &lt;chr&gt;  &lt;dbl&gt; &lt;chr&gt;</span></span>
-<span><span class="co">#&gt; 1 The capital of France is [MASK].     paris  0.88  The capital of France is paris.</span></span>
-<span><span class="co">#&gt; 2 The capital of France is [MASK].     lyon   0.03  The capital of France is lyon.</span></span>
-<span><span class="co">#&gt; 3 The capital of France is [MASK].     lille  0.02  The capital of France is lille.</span></span>
-<span><span class="co">#&gt; 4 The capital of France is [MASK].     tours  0.01  The capital of France is tours.</span></span>
-<span><span class="co">#&gt; 5 The capital of France is [MASK].     marseille 0.01 The capital of France is marseille.</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_fill_mask.html">hf_fill_mask</a></span><span class="op">(</span><span class="st">"The capital of France is [MASK]."</span><span class="op">)</span></span></code></pre></div>
 <p>The <code>filled</code> column shows the complete sentence with each
 prediction substituted in place of the mask token.</p>
 </div>
@@ -474,9 +443,10 @@ through the OpenAI-compatible router, which picks a provider such as
 Groq or Together for you. The first-party <code>hf-inference</code>
 provider has focused on CPU tasks such as classification and embeddings
 since July 2025, so it no longer serves chat models. For
-<code><a href="../reference/hf_fill_mask.html">hf_fill_mask()</a></code>, use any fill-mask model.</p>
+<code><a href="../reference/hf_fill_mask.html">hf_fill_mask()</a></code>, check that the provider serves your chosen
+model for that task.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Use a larger, more capable model</span></span>
+<code class="sourceCode R"><span><span class="co"># Choose a model after checking provider availability</span></span>
 <span><span class="fu"><a href="../reference/hf_chat.html">hf_chat</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Explain the bias-variance tradeoff"</span>,</span>
 <span>  model <span class="op">=</span> <span class="st">"mistralai/Mistral-7B-Instruct-v0.3"</span></span>

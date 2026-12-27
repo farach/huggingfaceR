@@ -2,8 +2,12 @@
 
 Report whether the Hugging Face dataset viewer can preview, page
 through, search, filter, and summarize each dataset. Use it before
-calling \[hf_load_dataset()\], \[hf_dataset_search()\],
-\[hf_dataset_filter()\], or \[hf_dataset_statistics()\].
+calling
+[`hf_load_dataset()`](https://farach.github.io/huggingfaceR/dev/reference/hf_load_dataset.md),
+[`hf_dataset_search()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_search.md),
+[`hf_dataset_filter()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_filter.md),
+or
+[`hf_dataset_statistics()`](https://farach.github.io/huggingfaceR/dev/reference/hf_dataset_statistics.md).
 
 ## Usage
 
@@ -16,7 +20,7 @@ hf_dataset_validity(dataset, token = NULL)
 - dataset:
 
   Character vector of dataset IDs. Short names are resolved as in
-  \[hf_load_dataset()\].
+  [`hf_load_dataset()`](https://farach.github.io/huggingfaceR/dev/reference/hf_load_dataset.md).
 
 - token:
 

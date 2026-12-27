@@ -65,13 +65,14 @@ dispatches on main can publish accepted tags without changing that rule.
 
 ## Stable releases: publish committed docs, never rebuild in CI
 
-Maintainers build release documentation locally with the required
-credentials, local models, and vignette execution flags. Check the
-three-component release version, reference index, rendered article
-outputs, and figure assets, then commit the complete executed `docs/`
-tree **before tagging the release**. Keep development-only APIs out of
-that release source and documentation. Normalize generated text files to
-LF on Windows before committing.
+Maintainers build release documentation locally. Run the offline
+examples and verify the public case studies against their pinned inputs.
+Keep paid inference and private account operations out of published
+renders. Check the three-component release version, reference index,
+rendered article outputs, and figure assets, then commit the complete
+executed `docs/` tree **before tagging the release**. Keep
+development-only APIs out of that release source and documentation.
+Normalize generated text files to LF on Windows before committing.
 
 A published, non-draft, non-prerelease GitHub release triggers stable
 staging. The workflow checks out `refs/tags/vX.Y.Z`, requires that tag
@@ -82,12 +83,14 @@ hashes. It never renders stable articles in CI. Existing executed output
 and images are preserved. Any tag-level `docs/dev/` tree is excluded;
 the published sibling dev tree remains untouched.
 
-Publication before CRAN acceptance fails. After CRAN acceptance,
-manually run the workflow on **main**, **target: stable**, with the
-exact accepted **tag**. Old tags cannot roll the root back to an older
-CRAN version. Older tags that lack the workflow can also be staged
-through a main dispatch, provided their committed docs pass the same
-checks.
+If a GitHub release is newer than CRAN, the release job checks the tag,
+DESCRIPTION and documentation versions, records the deferral and skips
+publication. A premature manual stable dispatch still fails. After CRAN
+acceptance, manually run the workflow on **main**, **target: stable**,
+with the exact accepted **tag**. Old tags cannot roll the root back to
+an older CRAN version. Older tags that lack the workflow can also be
+staged through a main dispatch, provided their committed docs pass the
+same checks.
 
 Main pushes and manual dev runs build main under `/dev/` for both
 release candidates and development versions. Manual dispatches must
@@ -115,11 +118,11 @@ the verified CRAN version.
 For offline dev builds, clear `HF_TOKEN` and `HUGGING_FACE_HUB_TOKEN`,
 and set `HF_RUN_LOCAL_EXAMPLES` and `HF_CASE_STUDY_RUN_*` flags to false
 in the build process. Reference `examples = FALSE` does not disable
-vignette evaluation. CI has no HF token secret, so getting-started,
-hub-download-upload-share, local-models, multimodal-images-audio-speech,
-and structured-extraction-and-tools show code without token/local-gated
-output on dev. That is accepted for development, not a reason to replace
-stable HTML.
+vignette evaluation. CI has no HF token secret. The hosted examples show
+code readers can run separately. The offline walkthrough and constructed
+vector example render in both editions. The case studies include
+verified summaries and code to reproduce them without account
+credentials.
 
 References: [pkgdown development
 mode](https://pkgdown.r-lib.org/reference/build_site.html#development-mode),

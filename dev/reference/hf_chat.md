@@ -104,7 +104,8 @@ hf_chat(
 - reasoning_effort:
 
   Optional reasoning level such as "low" or "high". See
-  \[hf_router_models()\] for model-specific choices.
+  [`hf_router_models()`](https://farach.github.io/huggingfaceR/dev/reference/hf_router_models.md)
+  for model-specific choices.
 
 - details:
 

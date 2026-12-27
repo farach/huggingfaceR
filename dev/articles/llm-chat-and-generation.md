@@ -5,6 +5,9 @@
 library(huggingfaceR)
 ```
 
+Hosted inference can incur charges. Run calls individually. Model
+outputs and provider availability can change.
+
 ## Introduction
 
 huggingfaceR provides access to open-source large language models (LLMs)
@@ -13,10 +16,10 @@ hold multi-turn conversations, generate text continuations, and probe
 masked language models – all without downloading model weights or
 managing GPU resources.
 
-The default model for chat and generation is
-`meta-llama/Llama-3.1-8B-Instruct`, a compact yet capable open-source
-model. You can substitute any chat-compatible model available on the
-Hub.
+The package default for chat and generation is
+`meta-llama/Llama-3.1-8B-Instruct`. Check
+[`hf_router_models()`](https://farach.github.io/huggingfaceR/dev/reference/hf_router_models.md)
+for current providers and supported parameters before choosing a model.
 
 ## Pick a response format
 
@@ -48,7 +51,7 @@ result <- hf_responses(
   max_output_tokens = 64
 )
 messages <- Filter(function(x) identical(x$type, "message"), result$output)
-messages[[1]]$content
+if (length(messages)) messages[[1]]$content
 ```
 
 Use
@@ -102,14 +105,10 @@ tibble.
 ``` r
 
 hf_chat("What are the main differences between R and Python for data analysis?")
-#> # A tibble: 1 x 4
-#>   role      content                                        model         tokens_used
-#>   <chr>     <chr>                                          <chr>               <int>
-#> 1 assistant R and Python are both popular for data anal... HuggingFace...        127
 ```
 
 The returned tibble includes the model’s response (`content`), the model
-identifier, and the number of tokens consumed.
+identifier, and token usage when the provider supplies it.
 
 ### System Prompts
 
@@ -195,19 +194,10 @@ generic to add user messages and receive responses.
 ``` r
 
 convo <- chat(convo, "How do I read a CSV file in R?")
-#> assistant: You can use readr::read_csv() for a fast, tibble-based approach:
-#>   library(readr)
-#>   df <- read_csv("data.csv")
 
 convo <- chat(convo, "What if the file uses semicolons as delimiters?")
-#> assistant: Use read_csv2() for semicolon-delimited files, or specify
-#>   the delimiter explicitly with read_delim():
-#>   df <- read_delim("data.csv", delim = ";")
 
 convo <- chat(convo, "How do I handle missing values during import?")
-#> assistant: read_csv() automatically converts empty strings and "NA" to
-#>   NA values. For custom missing indicators, use the na argument:
-#>   df <- read_csv("data.csv", na = c("", "NA", "N/A", "-999"))
 ```
 
 Notice that the model’s third response builds on the earlier context
@@ -220,21 +210,13 @@ Print the conversation object to see the full history:
 ``` r
 
 print(convo)
-#> HF Conversation (model: meta-llama/Llama-3.1-8B-Instruct)
-#> System: You are a helpful R programming tutor...
-#> ──────────────────────────────────────────────────
-#> User: How do I read a CSV file in R?
-#> Assistant: You can use readr::read_csv()...
-#> ──────────────────────────────────────────────────
-#> User: What if the file uses semicolons as delimiters?
-#> Assistant: Use read_csv2()...
-#> ...
 ```
 
 ### Practical Example: Iterative Analysis Assistant
 
-Conversations are useful for iterative data analysis workflows where
-each step depends on prior context.
+The model sees the column names in the prompt. It has no access to the
+local `sales` table. Ask for R code, review it, then calculate the
+answer in your own session.
 
 ``` r
 
@@ -244,9 +226,9 @@ analyst <- hf_conversation(
             Help them explore and analyze this data using tidyverse functions."
 )
 
-analyst <- chat(analyst, "Show me monthly revenue trends by region")
+analyst <- chat(analyst, "Write R code to calculate monthly revenue by region.")
 analyst <- chat(analyst, "Now add a 3-month rolling average")
-analyst <- chat(analyst, "Which region has the highest growth rate?")
+analyst <- chat(analyst, "Write R code to rank regions by year-over-year revenue growth.")
 ```
 
 ## Text Generation with hf_generate()
@@ -262,10 +244,6 @@ text.
 ``` r
 
 hf_generate("The three most important principles of tidy data are")
-#> # A tibble: 1 x 2
-#>   prompt                                             generated_text
-#>   <chr>                                              <chr>
-#> 1 The three most important principles of tidy dat... Each variable forms a column...
 ```
 
 ### Controlling Length and Creativity
@@ -279,7 +257,7 @@ hf_generate(
   temperature = 0.8
 )
 
-# Deterministic, focused output
+# Lower sampling variability
 hf_generate(
   "The formula for standard deviation is",
   max_new_tokens = 100,
@@ -338,14 +316,6 @@ top predictions.
 ``` r
 
 hf_fill_mask("The capital of France is [MASK].")
-#> # A tibble: 5 x 4
-#>   text                                 token  score filled
-#>   <chr>                                <chr>  <dbl> <chr>
-#> 1 The capital of France is [MASK].     paris  0.88  The capital of France is paris.
-#> 2 The capital of France is [MASK].     lyon   0.03  The capital of France is lyon.
-#> 3 The capital of France is [MASK].     lille  0.02  The capital of France is lille.
-#> 4 The capital of France is [MASK].     tours  0.01  The capital of France is tours.
-#> 5 The capital of France is [MASK].     marseille 0.01 The capital of France is marseille.
 ```
 
 The `filled` column shows the complete sentence with each prediction
@@ -404,11 +374,11 @@ provider such as Groq or Together for you. The first-party
 `hf-inference` provider has focused on CPU tasks such as classification
 and embeddings since July 2025, so it no longer serves chat models. For
 [`hf_fill_mask()`](https://farach.github.io/huggingfaceR/dev/reference/hf_fill_mask.md),
-use any fill-mask model.
+check that the provider serves your chosen model for that task.
 
 ``` r
 
-# Use a larger, more capable model
+# Choose a model after checking provider availability
 hf_chat(
   "Explain the bias-variance tradeoff",
   model = "mistralai/Mistral-7B-Instruct-v0.3"

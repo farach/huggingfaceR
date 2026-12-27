@@ -6,16 +6,15 @@ library(huggingfaceR)
 library(dplyr)
 ```
 
+Hosted inference can incur charges. Run calls individually. Model
+outputs and provider availability can change.
+
 ## Introduction
 
-The Hugging Face Hub hosts over 500,000 models and 100,000 datasets.
-huggingfaceR provides functions to search this registry, load data
-directly into tibbles, and integrate embeddings into tidymodels machine
-learning workflows – all without leaving R. Note that huggingfaceR uses
-the Hugging Face Inference API, which serves a curated subset of Hub
-models. Use
-[`hf_check_inference()`](https://farach.github.io/huggingfaceR/dev/reference/hf_check_inference.md)
-to verify that a model supports serverless inference before using it.
+This guide uses public Hub data to plan a download, inspect class
+balance and prepare a sentiment model. Start with the public data
+checks. The optional prediction steps require a compatible inference
+provider.
 
 ## Searching Models
 
@@ -23,17 +22,14 @@ to verify that a model supports serverless inference before using it.
 
 [`hf_search_models()`](https://farach.github.io/huggingfaceR/dev/reference/hf_search_models.md)
 queries the Hub and returns a tibble of matching models. The `task`
-parameter filters by pipeline type.
+parameter filters by pipeline type. Counts and ordering can change
+between requests. For a reproducible comparison, record the query,
+retrieval date and returned rows.
 
 ``` r
 
 # Text classification models
 hf_search_models(task = "text-classification", limit = 10)
-#> # A tibble: 10 x 7
-#>    model_id                              author    task                downloads  likes tags     library
-#>    <chr>                                 <chr>     <chr>                   <int>  <int> <list>   <chr>
-#>  1 distilbert/distilbert-base-uncased... distilbert text-classification  5234891   412 <chr>    transformers
-#>  2 ...
 
 # Embedding models
 hf_search_models(task = "feature-extraction", limit = 5)
@@ -61,7 +57,7 @@ hf_search_models(
 )
 ```
 
-### Sorting and Pagination
+### Sort search results
 
 Results can be sorted by `"downloads"` or `"likes"`.
 
@@ -84,14 +80,18 @@ hf_search_models(
 
 ### From Discovery to Usage
 
-Model IDs returned by
-[`hf_search_models()`](https://farach.github.io/huggingfaceR/dev/reference/hf_search_models.md)
-can be passed directly to inference functions.
+A search result identifies a repository. To use shared inference, look
+for a model served by a compatible provider and check availability
+first. The final call sends text to the provider and may incur a charge.
 
 ``` r
 
 # Find a model
-models <- hf_search_models(task = "text-classification", search = "emotion")
+models <- hf_search_models(
+  task = "text-classification", search = "emotion",
+  inference_provider = "hf-inference"
+)
+stopifnot(nrow(models) > 0, hf_check_inference(models$model_id[1])$available)
 
 # Use it for classification
 hf_classify(
@@ -114,13 +114,10 @@ info <- hf_model_info("BAAI/bge-small-en-v1.5")
 
 # Key fields
 info$pipeline_tag
-#> [1] "feature-extraction"
 
 info$downloads
-#> [1] 12345678
 
 info$tags
-#> [1] "feature-extraction" "embeddings" "sentence-similarity" ...
 ```
 
 ### Listing Available Tasks
@@ -136,9 +133,6 @@ hf_list_tasks()
 
 # Only classification-related tasks
 hf_list_tasks(pattern = "classification")
-#> [1] "text-classification"      "token-classification"
-#> [3] "zero-shot-classification" "image-classification"
-#> [5] "audio-classification"
 ```
 
 ## Searching Datasets
@@ -151,9 +145,6 @@ queries the Hub’s dataset registry. The interface mirrors
 
 # Find sentiment datasets
 hf_search_datasets(search = "sentiment", limit = 5)
-#> # A tibble: 5 x 5
-#>   dataset_id               author    downloads  likes tags
-#>   <chr>                    <chr>         <int>  <int> <list>
 
 # Filter by task
 hf_search_datasets(task = "text-classification", limit = 10)
@@ -216,12 +207,6 @@ as a tibble. No Python or local downloads are required.
 
 imdb <- hf_load_dataset("imdb", split = "train", limit = 100)
 imdb
-#> # A tibble: 100 x 4
-#>    text                                                    label .dataset .split
-#>    <chr>                                                   <int> <chr>    <chr>
-#>  1 I rented I AM CURIOUS-YELLOW from my video store be...      0 stanfo...  train
-#>  2 "\"I Am Curious: Yellow\" is a risque a]nd target...        0 stanfo...  train
-#> ...
 ```
 
 The function automatically resolves short dataset names (e.g., `"imdb"`
@@ -252,7 +237,7 @@ while still loading through the API-first R interface.
 # First 10% of the train split, capped by the package-level limit
 train_sample <- hf_load_dataset("imdb", split = "train[:10%]", limit = 500)
 
-# Rows 100 through 199 from the train split
+# Zero-based offsets 100 through 199 from the training split
 train_window <- hf_load_dataset("imdb", split = "train[100:200]", limit = Inf)
 ```
 
@@ -367,55 +352,79 @@ rec_prepped <- prep(rec)
 
 # Bake generates the actual embeddings
 baked <- bake(rec_prepped, new_data = train_data)
-names(baked)[1:5]
-#> [1] "text_emb_1" "text_emb_2" "text_emb_3" "text_emb_4" "text_emb_5"
+head(grep("^text_emb_", names(baked), value = TRUE), 5)
 dim(baked)
-#> [1]   6 385  # 384 embedding dims + 1 outcome column
 ```
 
-### Complete Classification Workflow
+### Check both classes before fitting a sentiment model
 
-This example builds a full supervised learning pipeline: load data from
-the Hub, create embeddings with a recipe, train a model, and evaluate
-predictions.
+The first 200 training reviews and first 50 test reviews in the IMDb
+data we checked all had label 0. A classifier fitted to those rows would
+never see a positive example.
+
+This public step uses `arrow` to read both full splits before sampling.
+Sampling within labels gives each class equal weight in this example.
+Run these checks before spending anything on inference.
+
+``` r
+
+set.seed(42)
+sample_reviews <- function(split, per_label) {
+  reviews <- hf_load_dataset(
+    "stanfordnlp/imdb", config = "plain_text", split = split,
+    limit = Inf, format = "parquet", columns = c("text", "label")
+  )
+  stopifnot(setequal(unique(reviews$label), 0:1))
+  reviews |>
+    distinct(text, .keep_all = TRUE) |>
+    group_by(label) |>
+    slice_sample(n = per_label) |>
+    ungroup() |>
+    transmute(text, sentiment = factor(label, 0:1, c("neg", "pos")))
+}
+
+imdb_train <- sample_reviews("train", 100)
+imdb_test <- sample_reviews("test", 25)
+stopifnot(all(table(imdb_train$sentiment) == 100),
+          all(table(imdb_test$sentiment) == 25),
+          !any(imdb_test$text %in% imdb_train$text))
+table(imdb_train$sentiment)
+table(imdb_test$sentiment)
+```
+
+The sample contains 100 negative and 100 positive training reviews, plus
+25 of each for testing. This is a teaching sample. For a deployment
+estimate, evaluate on data that reflect the intended mix of reviews.
+
+### Fit on training reviews and check held-out predictions
+
+Hosted embeddings send review text to a provider and can incur charges.
+The recipe estimates five principal components on the training data so
+the regression has fewer predictors than training observations. Five is
+an illustrative choice. Tune it using training resamples only.
 
 ``` r
 
 library(tidymodels)
-
-# Load labeled data
-imdb_train <- hf_load_dataset("imdb", split = "train", limit = 200) |>
-  mutate(sentiment = factor(ifelse(label == 1, "pos", "neg"))) |>
-  select(text, sentiment)
-
-imdb_test <- hf_load_dataset("imdb", split = "test", limit = 50) |>
-  mutate(sentiment = factor(ifelse(label == 1, "pos", "neg"))) |>
-  select(text, sentiment)
-
-# Define recipe
 embedding_recipe <- recipe(sentiment ~ text, data = imdb_train) |>
-  step_hf_embed(text)
+  step_hf_embed(text) |>
+  step_zv(all_numeric_predictors()) |>
+  step_pca(all_numeric_predictors(), num_comp = 5)
 
-# Define model
-lr_model <- logistic_reg() |>
-  set_engine("glm")
-
-# Build workflow
 wf <- workflow() |>
   add_recipe(embedding_recipe) |>
-  add_model(lr_model)
+  add_model(logistic_reg() |> set_engine("glm"))
 
-# Train
 fitted_wf <- fit(wf, data = imdb_train)
-
-# Predict on test set
 predictions <- predict(fitted_wf, new_data = imdb_test) |>
   bind_cols(imdb_test)
-
-# Evaluate
-predictions |>
-  metrics(truth = sentiment, estimate = .pred_class)
+stopifnot(nrow(predictions) == nrow(imdb_test),
+          !anyNA(predictions$.pred_class))
+conf_mat(predictions, truth = sentiment, estimate = .pred_class)
 ```
+
+The diagonal counts correct classifications. Inspect the off-diagonal
+cells separately to see which type of mistake the model makes.
 
 ### Using a Different Embedding Model
 
@@ -447,76 +456,14 @@ tidy(rec_prepped, number = 1)
 tunable(rec_prepped$steps[[1]])
 ```
 
-### Practical Considerations
+### Avoid repeated inference
 
-- **API rate limits.**
-  [`bake()`](https://recipes.tidymodels.org/reference/bake.html) makes
-  one API call per text row. For large datasets, pre-compute embeddings
-  using
-  [`hf_embed_chunks()`](https://farach.github.io/huggingfaceR/dev/reference/hf_embed_chunks.md)
-  which processes texts in parallel, writes checkpoints to disk (parquet
-  format), and supports resume on interruption. Then read results with
-  [`hf_read_chunks()`](https://farach.github.io/huggingfaceR/dev/reference/hf_read_chunks.md).
-- **Caching strategy.** Compute embeddings once on the training set
-  during [`prep()`](https://recipes.tidymodels.org/reference/prep.html),
-  then reuse for predictions. The recipe stores the trained step
-  configuration.
-- **Batch processing.** For datasets too large for
-  [`step_hf_embed()`](https://farach.github.io/huggingfaceR/dev/reference/step_hf_embed.md),
-  use
-  [`hf_embed_batch()`](https://farach.github.io/huggingfaceR/dev/reference/hf_embed_batch.md)
-  (in-memory parallel) or
-  [`hf_embed_chunks()`](https://farach.github.io/huggingfaceR/dev/reference/hf_embed_chunks.md)
-  (disk checkpoints) to pre-compute embeddings, then join them to your
-  training data.
-- **Model selection.** Smaller embedding models (384 dims) train
-  downstream models faster. Larger models (768+ dims) may improve
-  accuracy for nuanced tasks. Experiment on a validation set.
-
-## End-to-End Example: Topic Classification Pipeline
-
-This example combines Hub discovery, dataset loading, and modeling into
-a complete workflow.
-
-``` r
-
-library(tidymodels)
-
-# Step 1: Discover a suitable dataset
-hf_search_datasets(search = "news classification", limit = 5)
-
-# Step 2: Load and prepare data
-news_train <- hf_load_dataset("stanfordnlp/imdb", split = "train", limit = 300) |>
-  mutate(label = factor(ifelse(label == 1, "positive", "negative"))) |>
-  select(text, label)
-
-news_test <- hf_load_dataset("stanfordnlp/imdb", split = "test", limit = 100) |>
-  mutate(label = factor(ifelse(label == 1, "positive", "negative"))) |>
-  select(text, label)
-
-# Step 3: Find a good embedding model
-hf_search_models(task = "feature-extraction", search = "bge", limit = 5)
-
-# Step 4: Build and train the pipeline
-wf <- workflow() |>
-  add_recipe(
-    recipe(label ~ text, data = news_train) |>
-      step_hf_embed(text, model = "BAAI/bge-small-en-v1.5")
-  ) |>
-  add_model(logistic_reg())
-
-fitted <- fit(wf, data = news_train)
-
-# Step 5: Evaluate
-results <- predict(fitted, news_test) |>
-  bind_cols(news_test)
-
-results |>
-  conf_mat(truth = label, estimate = .pred_class)
-
-results |>
-  metrics(truth = label, estimate = .pred_class)
-```
+[`step_hf_embed()`](https://farach.github.io/huggingfaceR/dev/reference/step_hf_embed.md)
+stores the recipe configuration. Baking new rows calls the embedding
+service again. For repeated model fits with the same fixed embedding
+model, save the vectors with their row IDs and model revision. Keep the
+two splits separate. Fit preprocessing and the classifier on training
+rows only.
 
 ## See Also
 

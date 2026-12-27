@@ -1,279 +1,99 @@
-# Auditing GDPval Coverage and Related Hub Models
+# Auditing the OpenAI GDPval Benchmark
 
-## Question and scope
+## How many tasks need supporting files?
 
-[GDPval](https://huggingface.co/datasets/openai/gdpval) is a public
-benchmark dataset of professional task prompts, reference files,
-deliverables, and rubrics. This case study audits the dataset’s coverage
-from R and shows how to discover Hub models that mention GDPval in their
-metadata.
+**125 of 220 tasks (56.8%)** in this public
+[GDPval](https://huggingface.co/datasets/openai/gdpval) file list at
+least one reference. A pipeline that reads only prompts would skip
+listed inputs on more than half the tasks. The largest reference list
+has 17 files.
 
-This article does not run benchmark evaluations or infer model
-capability. A model tag, download count, or search result is metadata,
-not a GDPval score.
+| What is listed in each task? | Tasks with an entry | Tasks without one |
+|:-----------------------------|--------------------:|------------------:|
+| Reference files              |                 125 |                95 |
+| Deliverable files            |                 185 |                35 |
+| Both rubric formats          |                 220 |                 0 |
 
-To render the live outputs, set `HF_CASE_STUDY_RUN_PUBLIC_DATA=true`
-before building the article.
+Each row uses the same 220 tasks. A single task can appear in multiple
+rows. An empty file list alone says nothing about whether an answer is
+required, how difficult the task is or how well a model performed.
 
-## Load the public Parquet file
+## Read the public sample
 
-GDPval contains list columns for reference and deliverable files.
-Reading the public Parquet file preserves those columns cleanly.
+Run these steps in order with `arrow` installed. Only the small Parquet
+file is downloaded. The example sends no prompts to a model. Set
+`HF_CASE_STUDY_RUN_PUBLIC_DATA=true` to run the checks during rendering.
 
 ``` r
 
+library(huggingfaceR)
 library(dplyr)
-library(stringr)
-library(tibble)
-
-if (!requireNamespace("arrow", quietly = TRUE)) {
-  stop("Install the 'arrow' package to build this article.", call. = FALSE)
-}
-
-gdpval_url <- paste0(
-  "https://huggingface.co/datasets/openai/gdpval/resolve/main/",
-  "data/train-00000-of-00001.parquet"
+path <- hf_hub_download(
+  "openai/gdpval", "data/train-00000-of-00001.parquet",
+  repo_type = "dataset",
+  revision = "11e7900cdcac61bc4daf59e65feb238acda98fbf"
 )
-
-gdpval <- arrow::read_parquet(gdpval_url, as_data_frame = TRUE)
-
-required_cols <- c(
-  "task_id", "sector", "occupation", "prompt",
-  "reference_files", "reference_file_urls", "reference_file_hf_uris",
-  "deliverable_files", "deliverable_file_urls", "deliverable_file_hf_uris",
-  "rubric_pretty", "rubric_json"
-)
-stopifnot(all(required_cols %in% names(gdpval)))
-
-gdpval <- gdpval |>
-  mutate(
-    prompt_chars = nchar(prompt),
-    n_reference_files = lengths(reference_files),
-    n_deliverable_files = lengths(deliverable_files),
-    rubric_chars = nchar(rubric_pretty)
-  )
-
-print(tibble(
-  source_dataset = "openai/gdpval",
-  source_file = "data/train-00000-of-00001.parquet",
-  rows = nrow(gdpval),
-  columns = ncol(gdpval) - 4,
-  sectors = n_distinct(gdpval$sector),
-  occupations = n_distinct(gdpval$occupation),
-  median_prompt_chars = median(gdpval$prompt_chars),
-  zero_reference_tasks = sum(gdpval$n_reference_files == 0),
-  max_reference_files = max(gdpval$n_reference_files)
-), width = Inf)
+tasks <- arrow::read_parquet(path)
+stopifnot(nrow(tasks) == 220, ncol(tasks) == 12,
+          !anyNA(tasks$task_id), !anyDuplicated(tasks$task_id),
+          !anyNA(tasks$sector), n_distinct(tasks$sector) == 9,
+          !anyNA(tasks$occupation), n_distinct(tasks$occupation) == 44,
+          all(table(tasks$occupation) == 5))
 ```
 
-The first summary establishes the basic benchmark shape: 220 tasks, 12
-source columns, 9 sectors, and 44 occupations. Prompt length and
-reference-file counts describe benchmark packaging, not task difficulty
-or model performance.
+There are five tasks per occupation across 44 occupations and nine
+sectors. Each occupation therefore has the same weight in an unweighted
+average over these tasks. This design gives no information about the
+employment share of each occupation.
 
-## Inspect the source schema
+## Count tasks with files
+
+[`lengths()`](https://rdrr.io/r/base/lengths.html) counts the entries
+inside each row’s list. Counting nonmissing columns would miss the
+difference between an empty list and a list of files.
 
 ``` r
 
-print(tibble(
-  column = required_cols,
-  present = required_cols %in% names(gdpval),
-  role = c(
-    "unique task identifier",
-    "sector label",
-    "occupation label",
-    "task instructions",
-    "supporting file names",
-    "supporting file URLs",
-    "supporting file Hugging Face URIs",
-    "expected deliverable file names",
-    "expected deliverable file URLs",
-    "expected deliverable Hugging Face URIs",
-    "human-readable rubric",
-    "machine-readable rubric JSON"
-  )
-), n = Inf, width = Inf)
+n_ref <- lengths(tasks$reference_files)
+n_out <- lengths(tasks$deliverable_files)
+present <- function(x) !is.na(x) & nzchar(trimws(x))
+rubrics <- present(tasks$rubric_pretty) & present(tasks$rubric_json)
+
+stopifnot(all(n_ref == lengths(tasks$reference_file_urls)),
+          all(n_ref == lengths(tasks$reference_file_hf_uris)),
+          all(n_out == lengths(tasks$deliverable_file_urls)),
+          all(n_out == lengths(tasks$deliverable_file_hf_uris)),
+          sum(n_ref > 0) == 125, max(n_ref) == 17,
+          sum(n_out > 0) == 185, all(rubrics))
+c(references = sum(n_ref > 0), deliverables = sum(n_out > 0),
+  both_rubrics = sum(rubrics))
+round(100 * mean(n_ref > 0), 1)
 ```
 
-The deliverable and rubric fields are central to GDPval. They are the
-evidence needed for an actual evaluation, so a metadata audit should
-confirm they are present before any model claims are made.
-
-## Audit sector and occupation coverage
+Matching list lengths are a first check. They cannot verify that each
+URL points to the right file or that the file can be opened. Before
+running a full evaluation, inspect tasks with several references and
+check the files against their instructions.
 
 ``` r
 
-sector_counts <- gdpval |>
-  count(sector, sort = TRUE)
-
-occupation_summary <- gdpval |>
-  count(occupation, sort = TRUE) |>
-  summarise(
-    occupations = n(),
-    min_tasks_per_occupation = min(n),
-    median_tasks_per_occupation = median(n),
-    max_tasks_per_occupation = max(n)
-  )
-
-print(sector_counts, n = Inf, width = Inf)
-print(occupation_summary, width = Inf)
+tasks |>
+  transmute(task_id, occupation, references = n_ref, deliverables = n_out) |>
+  arrange(desc(references)) |>
+  head(3)
 ```
 
-These counts describe benchmark coverage. They should not be read as the
-distribution of activity in the broader economy or as sector-level AI
-exposure.
+## What can a Hub search tell us?
 
-## Audit prompt and file burden
+The pinned dataset above is reproducible. A live search can change as
+repositories change. Use it to find candidates for further reading.
 
 ``` r
 
-prompt_summary <- gdpval |>
-  summarise(
-    min_prompt_chars = min(prompt_chars),
-    median_prompt_chars = median(prompt_chars),
-    max_prompt_chars = max(prompt_chars),
-    median_rubric_chars = median(rubric_chars)
-  )
-
-reference_distribution <- gdpval |>
-  count(n_reference_files, name = "tasks") |>
-  arrange(n_reference_files)
-
-deliverable_distribution <- gdpval |>
-  count(n_deliverable_files, name = "tasks") |>
-  arrange(n_deliverable_files)
-
-print(prompt_summary, width = Inf)
-print(reference_distribution, n = Inf, width = Inf)
-print(deliverable_distribution, n = Inf, width = Inf)
+matches <- hf_search_models(search = "gdpval", limit = 10)
+matches
 ```
 
-The reference-file distribution shows whether a task is pure prompt
-reading or requires supporting documents. That matters for evaluation
-logistics, but it is not by itself a measure of task difficulty.
-
-## Check list-column integrity
-
-For reference and deliverable metadata, the file names, URLs, and
-Hugging Face URIs should have matching lengths within each task.
-
-``` r
-
-integrity <- gdpval |>
-  transmute(
-    reference_lengths_match =
-      lengths(reference_files) == lengths(reference_file_urls) &
-      lengths(reference_files) == lengths(reference_file_hf_uris),
-    deliverable_lengths_match =
-      lengths(deliverable_files) == lengths(deliverable_file_urls) &
-      lengths(deliverable_files) == lengths(deliverable_file_hf_uris),
-    has_rubric_pretty = !is.na(rubric_pretty) & rubric_chars > 0,
-    has_rubric_json = !is.na(rubric_json) & nchar(rubric_json) > 0
-  )
-
-integrity_summary <- integrity |>
-  summarise(
-    reference_lengths_all_match = all(reference_lengths_match),
-    deliverable_lengths_all_match = all(deliverable_lengths_match),
-    tasks_with_rubric_pretty = sum(has_rubric_pretty),
-    tasks_with_rubric_json = sum(has_rubric_json)
-  )
-
-print(integrity_summary, width = Inf)
-```
-
-This check is a guardrail before downloading files or scoring model
-outputs. If file-name and URI lengths do not align, downstream
-evaluation code could silently use the wrong supporting materials.
-
-## Inspect reference-heavy examples
-
-``` r
-
-reference_heavy_examples <- gdpval |>
-  arrange(desc(n_reference_files), desc(prompt_chars)) |>
-  transmute(
-    task_id,
-    sector,
-    occupation,
-    prompt_chars,
-    n_reference_files,
-    n_deliverable_files,
-    prompt_preview = str_trunc(str_squish(prompt), 90)
-  ) |>
-  slice_head(n = 8)
-
-print(reference_heavy_examples, n = Inf, width = Inf)
-```
-
-These examples are useful for planning an evaluation run.
-Reference-heavy tasks may require file parsing, retrieval, or multimodal
-handling in addition to text generation.
-
-## Discover Hub model metadata
-
-The Hub can be searched for model metadata that mentions GDPval. Treat
-these results as leads, not benchmark scores.
-
-``` r
-
-model_mentions <- tryCatch(
-  {
-    huggingfaceR::hf_search_models(search = "gdpval", limit = 10) |>
-      transmute(
-        model_id,
-        task,
-        downloads,
-        likes,
-        evidence = "Hub model search result for 'gdpval'"
-      )
-  },
-  error = function(e) {
-    tibble(
-      model_id = paste("Hub search failed:", conditionMessage(e)),
-      task = NA_character_,
-      downloads = NA_integer_,
-      likes = NA_integer_,
-      evidence = "Search did not complete"
-    )
-  }
-)
-
-print(model_mentions, n = Inf, width = Inf)
-```
-
-A search result means the model card or metadata references GDPval. It
-does not mean the model is official, that it was fine-tuned on GDPval,
-or that it achieved any particular benchmark score.
-
-## Evidence ladder for model claims
-
-``` r
-
-print(tibble(
-  evidence_level = c(
-    "Official GDPval result",
-    "Reproducible evaluation run",
-    "Model card self-report",
-    "Hub metadata or search hit"
-  ),
-  safe_wording = c(
-    "The official source reports this result.",
-    "This exact model/version was run on GDPval with documented prompts, files, and scoring.",
-    "The model card reports a GDPval-related result; verify the method before comparing.",
-    "The model metadata mentions GDPval; this is only a discovery lead."
-  )
-), n = Inf, width = Inf)
-```
-
-The key distinction is evidence. Metadata discovery helps find candidate
-models or cards to read next, but it should not be turned into a
-leaderboard.
-
-## Takeaways
-
-This case study audited GDPval as a public benchmark dataset, not as a
-model-performance claim. The reusable workflow is: load the Parquet
-file, verify the schema, summarize task and file coverage, inspect
-rubrics and deliverables, and treat Hub model search results as metadata
-leads only.
+A search hit alone cannot establish that a model was evaluated. Before
+comparing scores, look for a documented model revision, the tasks and
+files supplied, and the scoring procedure.

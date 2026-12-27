@@ -26,7 +26,6 @@
 <meta name="twitter:creator" content="@huggingface">
 <meta name="twitter:site" content="@huggingface">
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
 <meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg">
 <meta name="twitter:card" content="summary">
 </head>
@@ -47,7 +46,7 @@
 
     <a class="navbar-brand me-2" href="index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,6 +61,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Getting Started</h6></li>
     <li><a class="dropdown-item" href="articles/getting-started.html">Getting Started with huggingfaceR</a></li>
+    <li><a class="dropdown-item" href="articles/offline-models.html">Explore model downloads offline</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Capabilities</h6></li>
     <li><a class="dropdown-item" href="articles/text-classification.html">Text Classification</a></li>
@@ -122,60 +122,53 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>The examples below use <strong>huggingfaceR 2.5.0</strong>. Install from <a href="https://farach.github.io/huggingfaceR/dev/">GitHub</a> for the version on <code>main</code>. The <a href="https://farach.github.io/huggingfaceR/">stable documentation</a> covers the version available on CRAN.</p>
+<p>The examples below use <strong>huggingfaceR 2.5.1</strong>. Install from <a href="https://farach.github.io/huggingfaceR/dev/">GitHub</a> for the version on <code>main</code>. The <a href="https://farach.github.io/huggingfaceR/">stable documentation</a> covers the version available on CRAN.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"farach/huggingfaceR"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"farach/huggingfaceR"</span>, build_vignettes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># For the CRAN version, use install.packages("huggingfaceR")</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="start-offline">Start offline<a class="anchor" aria-label="anchor" href="#start-offline"></a>
+</h2>
+<p>The package includes download counts for 55,524 models from 2022. How different were the typical model and the average? Try this without a token.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu">huggingfaceR</span><span class="fu">::</span><span class="va"><a href="reference/models_with_downloads.html">models_with_downloads</a></span><span class="op">$</span><span class="va">downloads</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span>, mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; median   mean</span></span>
+<span><span class="co">#&gt;      2   3588</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">counts</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 44.7</span></span></code></pre></div>
+<p>The top ten models accounted for 44.7% of the recorded downloads. That helps explain why the mean is so much higher than the median. Open <code><a href="articles/offline-models.html">vignette("offline-models", package = "huggingfaceR")</a></code> to see how missing task tags change the share of models in each category.</p>
+</div>
+<div class="section level2">
 <h2 id="try-a-public-dataset">Try a public dataset<a class="anchor" aria-label="anchor" href="#try-a-public-dataset"></a>
 </h2>
-<p>No token is needed for this example. Check which IMDb splits exist, then load five training labels without converting the review text. The <code>.dataset</code> and <code>.split</code> columns identify where each row came from.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>No token is needed for this example. Check which IMDb splits exist, then load the first five training labels without converting the review text. These rows show the format. Use the full split to estimate class shares. The <code>.dataset</code> and <code>.split</code> columns identify where each row came from.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://farach.github.io/huggingfaceR/">huggingfaceR</a></span><span class="op">)</span></span>
 <span><span class="va">imdb_id</span> <span class="op">&lt;-</span> <span class="st">"stanfordnlp/imdb"</span></span>
 <span><span class="fu"><a href="reference/hf_dataset_size.html">hf_dataset_splits</a></span><span class="op">(</span><span class="va">imdb_id</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 3 × 3</span></span>
-<span><span class="co">#&gt;   dataset          config     split</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;            &lt;chr&gt;      &lt;chr&gt;</span></span>
-<span><span class="co">#&gt; 1 stanfordnlp/imdb plain_text train</span></span>
-<span><span class="co">#&gt; 2 stanfordnlp/imdb plain_text test</span></span>
-<span><span class="co">#&gt; 3 stanfordnlp/imdb plain_text unsupervised</span></span>
 <span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_load_dataset.html">hf_load_dataset</a></span><span class="op">(</span><span class="va">imdb_id</span>, split <span class="op">=</span> <span class="st">"train"</span>, columns <span class="op">=</span> <span class="st">"label"</span>, limit <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">labels</span></span>
-<span><span class="co">#&gt; # A tibble: 5 × 3</span></span>
-<span><span class="co">#&gt;   label .dataset         .split</span></span>
-<span><span class="co">#&gt;   &lt;int&gt; &lt;chr&gt;            &lt;chr&gt;</span></span>
-<span><span class="co">#&gt; 1     0 stanfordnlp/imdb train</span></span>
-<span><span class="co">#&gt; 2     0 stanfordnlp/imdb train</span></span>
-<span><span class="co">#&gt; 3     0 stanfordnlp/imdb train</span></span>
-<span><span class="co">#&gt; 4     0 stanfordnlp/imdb train</span></span>
-<span><span class="co">#&gt; 5     0 stanfordnlp/imdb train</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">labels</span><span class="op">$</span><span class="va">label</span><span class="op">)</span></span></code></pre></div>
 <p>Use the <a href="https://farach.github.io/huggingfaceR/dev/articles/hub-datasets-and-modeling.html">dataset guide</a> to check download sizes, list Parquet files, or read Croissant metadata.</p>
 </div>
 <div class="section level2">
 <h2 id="choose-a-provider">Choose a provider<a class="anchor" aria-label="anchor" href="#choose-a-provider"></a>
 </h2>
 <p>A model on the Hub may have several providers or none. Compare live providers that support tools and at least 32,000 tokens of context. The catalog is public. Each row represents a model and provider pair.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">providers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_router_models.html">hf_router_models</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">candidates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">providers</span>, <span class="va">status</span> <span class="op">==</span> <span class="st">"live"</span> <span class="op">&amp;</span> <span class="va">supports_tools</span> <span class="op">&amp;</span></span>
 <span>                       <span class="va">context_length</span> <span class="op">&gt;=</span> <span class="fl">32000</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">candidates</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model_id"</span>, <span class="st">"provider"</span>, <span class="st">"context_length"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 3 × 3</span></span>
-<span><span class="co">#&gt;   model_id                         provider  context_length</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;                            &lt;chr&gt;              &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 meta-models/Muse-Glimmer-1.5-30B deepinfra        1048576</span></span>
-<span><span class="co">#&gt; 2 meta-models/Muse-Glimmer-1.5-30B inworld          1048576</span></span>
-<span><span class="co">#&gt; 3 meta-models/Muse-Glimmer-1.5-30B io-net            262144</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">candidates</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model_id"</span>, <span class="st">"provider"</span>, <span class="st">"context_length"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="set-up-inference">Set up inference<a class="anchor" aria-label="anchor" href="#set-up-inference"></a>
 </h2>
 <p>For shared providers, create a <a href="https://huggingface.co/docs/hub/security-tokens" class="external-link">token</a> with <strong>Make calls to Inference Providers</strong> permission. For a <a href="#dedicated-inference-endpoints">dedicated endpoint</a>, grant permission to call Inference Endpoints and, for deployment from R, to manage them. Set <code>HF_TOKEN</code> in your R environment or call <code><a href="reference/hf_set_token.html">hf_set_token()</a></code> for the current session. The package also reads <code>HUGGING_FACE_HUB_TOKEN</code>. Check <a href="https://huggingface.co/docs/inference-providers/pricing" class="external-link">inference pricing</a> before running the model examples. The following calls only read account data.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/hf_whoami.html">hf_whoami</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">token_role</span></span>
 <span><span class="va">credits</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_get_credits.html">hf_get_credits</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">credits</span><span class="op">$</span><span class="va">balanceUsd</span></span></code></pre></div>
@@ -184,7 +177,7 @@
 <h2 id="inspect-a-chat-response">Inspect a chat response<a class="anchor" aria-label="anchor" href="#inspect-a-chat-response"></a>
 </h2>
 <p>The <a href="https://huggingface.co/docs/inference-providers/routing" class="external-link">router</a> weighs price, speed and reliability. Append <code>:fastest</code> to prioritize throughput or <code>:cheapest</code> to prioritize price. A named provider disables failover. Use <code>details = TRUE</code> to check why generation stopped and how many tokens the provider reported.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">answer</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_chat.html">hf_chat</a></span><span class="op">(</span></span>
 <span>  <span class="st">"What is a factor in R? Answer in one sentence."</span>,</span>
 <span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="reference/hf_default_model.html">hf_default_model</a></span><span class="op">(</span><span class="st">"chat"</span><span class="op">)</span>, <span class="st">":fastest"</span><span class="op">)</span>,</span>
@@ -193,7 +186,7 @@
 <span><span class="va">answer</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"content"</span>, <span class="st">"finish_reason"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">answer</span><span class="op">$</span><span class="va">usage</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 <p>For native response objects and streamed events, see <a href="https://farach.github.io/huggingfaceR/dev/articles/llm-chat-and-generation.html">Responses and Messages</a>. For a probability instead of generated text, ask a decision model a yes-or-no question. The model’s estimate is between 0 and 1.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ticket</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_decide.html">hf_decide</a></span><span class="op">(</span><span class="st">"My order arrived with a cracked screen."</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  damage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"noul"</span>, instructions <span class="op">=</span> <span class="st">"Does the customer report damage?"</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
@@ -202,7 +195,7 @@
 <div class="section level2">
 <h2 id="text-classification">Text Classification<a class="anchor" aria-label="anchor" href="#text-classification"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Sentiment analysis</span></span>
 <span><span class="fu"><a href="reference/hf_classify.html">hf_classify</a></span><span class="op">(</span><span class="st">"I love using R for data science!"</span><span class="op">)</span></span>
 <span></span>
@@ -215,7 +208,7 @@
 <div class="section level2">
 <h2 id="embeddings-and-similarity">Embeddings and Similarity<a class="anchor" aria-label="anchor" href="#embeddings-and-similarity"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sentences</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"The cat sat on the mat"</span>,</span>
 <span>  <span class="st">"A feline rested on the rug"</span>,</span>
@@ -227,7 +220,7 @@
 <span></span>
 <span><span class="fu"><a href="reference/hf_similarity.html">hf_similarity</a></span><span class="op">(</span><span class="va">embeddings</span><span class="op">)</span></span></code></pre></div>
 <p>For a model served through the embeddings API, batch texts in one request. The result keeps the input order, including missing rows.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vectors</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_embed.html">hf_embed</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"late delivery"</span>, <span class="cn">NA</span>, <span class="st">"package arrived late"</span><span class="op">)</span>,</span>
 <span>  model <span class="op">=</span> <span class="st">"Qwen/Qwen3-Embedding-8B"</span>, api <span class="op">=</span> <span class="st">"router"</span></span>
@@ -237,7 +230,7 @@
 <div class="section level2">
 <h2 id="chat-with-open-source-llms">Chat with Open-Source LLMs<a class="anchor" aria-label="anchor" href="#chat-with-open-source-llms"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/hf_chat.html">hf_chat</a></span><span class="op">(</span><span class="st">"What is the tidyverse?"</span>, max_tokens <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># With a system prompt</span></span>
@@ -261,7 +254,7 @@
 <div class="section level2">
 <h2 id="text-generation">Text Generation<a class="anchor" aria-label="anchor" href="#text-generation"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/hf_generate.html">hf_generate</a></span><span class="op">(</span><span class="st">"Once upon a time in a land far away,"</span>, max_new_tokens <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/hf_fill_mask.html">hf_fill_mask</a></span><span class="op">(</span><span class="st">"The capital of France is [MASK]."</span><span class="op">)</span></span></code></pre></div>
@@ -269,7 +262,7 @@
 <div class="section level2">
 <h2 id="structured-extraction-and-tools">Structured Extraction and Tools<a class="anchor" aria-label="anchor" href="#structured-extraction-and-tools"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Turn unstructured text into typed columns</span></span>
 <span><span class="fu"><a href="reference/hf_extract.html">hf_extract</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Amelie is a chef in Paris who mentions burnout."</span>,</span>
@@ -292,7 +285,7 @@
 <div class="section level2">
 <h2 id="multimodal">Multimodal<a class="anchor" aria-label="anchor" href="#multimodal"></a>
 </h2>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Audio transcription</span></span>
 <span><span class="va">audio</span> <span class="op">&lt;-</span> <span class="st">"https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"</span></span>
 <span><span class="va">transcript</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_transcribe.html">hf_transcribe</a></span><span class="op">(</span><span class="va">audio</span>, return_timestamps <span class="op">=</span> <span class="st">"word"</span><span class="op">)</span></span>
@@ -358,7 +351,7 @@
 </tbody>
 </table>
 <p>Check rates with <code><a href="reference/hf_list_endpoints.html">hf_endpoint_hardware()</a></code> and existing deployments with <code><a href="reference/hf_list_endpoints.html">hf_list_endpoints()</a></code>. Changes require <code>confirm = TRUE</code>. The following <strong>billable</strong> example creates a private CPU endpoint, waits for it, classifies a clip and deletes the endpoint on return or error. The price check limits the quoted hourly rate at creation. Total cost still depends on runtime.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://farach.github.io/huggingfaceR/">huggingfaceR</a></span><span class="op">)</span></span>
 <span><span class="va">clip</span> <span class="op">&lt;-</span> <span class="st">"https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"</span></span>
 <span><span class="va">name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"hfr-audio-"</span><span class="op">)</span><span class="op">)</span></span>
@@ -378,7 +371,7 @@
 <h2 id="tidyverse-integration">Tidyverse Integration<a class="anchor" aria-label="anchor" href="#tidyverse-integration"></a>
 </h2>
 <p>Pass a column of reviews to <code><a href="reference/hf_classify.html">hf_classify()</a></code> and unpack its labels and scores.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span>
 <span></span>
@@ -399,7 +392,7 @@
 <h3 id="tidymodels">Tidymodels<a class="anchor" aria-label="anchor" href="#tidymodels"></a>
 </h3>
 <p>Use <code><a href="reference/step_hf_embed.html">step_hf_embed()</a></code> to turn a text column into numeric predictors. Baking the recipe calls the embedding model.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tidymodels/recipes" class="external-link">recipes</a></span><span class="op">)</span></span>
 <span><span class="va">train_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  text <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Good value"</span>, <span class="st">"It broke"</span>, <span class="st">"Fast delivery"</span>, <span class="st">"Arrived late"</span><span class="op">)</span>,</span>
@@ -414,7 +407,7 @@
 <h3 id="semantic-search">Semantic search<a class="anchor" aria-label="anchor" href="#semantic-search"></a>
 </h3>
 <p>Embed the documents once and reuse the vectors for each query.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">docs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>text <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Fitting a regression"</span>, <span class="st">"Baking bread"</span>, <span class="st">"Training a classifier"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_embed_text.html">hf_embed_text</a></span><span class="op">(</span><span class="va">docs</span>, <span class="va">text</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/hf_nearest_neighbors.html">hf_nearest_neighbors</a></span><span class="op">(</span><span class="va">index</span>, <span class="st">"machine learning"</span>, k <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
@@ -424,37 +417,21 @@
 <h2 id="search-and-download-hub-files">Search and download Hub files<a class="anchor" aria-label="anchor" href="#search-and-download-hub-files"></a>
 </h2>
 <p>Request only the fields you plan to compare. With <code>expand</code>, the result uses the Hub’s field names, including <code>id</code> for the repository.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_search_models.html">hf_search_models</a></span><span class="op">(</span></span>
 <span>  task <span class="op">=</span> <span class="st">"text-generation"</span>, gated <span class="op">=</span> <span class="cn">FALSE</span>, num_parameters <span class="op">=</span> <span class="st">"min:1B,max:8B"</span>,</span>
 <span>  sort <span class="op">=</span> <span class="st">"trending_score"</span>, expand <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"downloads"</span>, <span class="st">"trendingScore"</span><span class="op">)</span>, limit <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">models</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"downloads"</span>, <span class="st">"trendingScore"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # A tibble: 3 × 3</span></span>
-<span><span class="co">#&gt;   id                                           downloads trendingScore</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;                                            &lt;int&gt;         &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF      58433           272</span></span>
-<span><span class="co">#&gt; 2 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16       3866           143</span></span>
-<span><span class="co">#&gt; 3 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4      1814            55</span></span></code></pre></div>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<span><span class="va">models</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"downloads"</span>, <span class="st">"trendingScore"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">repo</span> <span class="op">&lt;-</span> <span class="st">"BAAI/bge-small-en-v1.5"</span></span>
 <span><span class="va">files</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_list_repo_files.html">hf_list_repo_files</a></span><span class="op">(</span><span class="va">repo</span>, recursive <span class="op">=</span> <span class="cn">FALSE</span>, limit <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">files</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"path"</span>, <span class="st">"size"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # A tibble: 5 × 2</span></span>
-<span><span class="co">#&gt;   path            size</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;          &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 1_Pooling          0</span></span>
-<span><span class="co">#&gt; 2 onnx               0</span></span>
-<span><span class="co">#&gt; 3 .gitattributes  1519</span></span>
-<span><span class="co">#&gt; 4 README.md      94783</span></span>
-<span><span class="co">#&gt; 5 config.json      743</span></span>
 <span><span class="va">readme</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hf_hub_download.html">hf_hub_download</a></span><span class="op">(</span><span class="va">repo</span>, <span class="st">"README.md"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">readme</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "---"                     "tags:"</span></span>
-<span><span class="co">#&gt; [3] "- sentence-transformers"</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">readme</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="guides-for-250">Guides for 2.5.0<a class="anchor" aria-label="anchor" href="#guides-for-250"></a>
+<h2 id="guides-for-251">Guides for 2.5.1<a class="anchor" aria-label="anchor" href="#guides-for-251"></a>
 </h2>
 <ul>
 <li>
@@ -473,6 +450,8 @@
 <a href="https://farach.github.io/huggingfaceR/dev/articles/hub-download-upload-share.html">Hub files</a> covers provider metadata, downloads and guarded uploads.</li>
 <li>
 <a href="https://farach.github.io/huggingfaceR/dev/articles/anthropic-economic-index.html">Anthropic Economic Index</a> applies these tools to a research dataset.</li>
+<li>
+<a href="https://farach.github.io/huggingfaceR/dev/articles/openai-gdpval-benchmark.html">GDPval</a> checks how many tasks list supporting files.</li>
 </ul>
 </div>
 <div class="section level2">

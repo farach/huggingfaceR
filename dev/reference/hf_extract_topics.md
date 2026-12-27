@@ -1,7 +1,8 @@
 # Extract Semantic Topics from Text
 
-Identify semantic topics by clustering embeddings and extracting
-representative keywords from each cluster.
+Cluster the embeddings, count words within each cluster and keep the
+most frequent terms. Common words can appear in several clusters. This
+function runs k-means again even if the input has a cluster column.
 
 ## Usage
 
@@ -29,16 +30,20 @@ hf_extract_topics(data, text_col = "text", k = 5, top_n = 10)
 
 ## Value
 
-A tibble with topics and their top terms.
+A tibble with one row per reported cluster. The `cluster` column
+identifies the group and `topic_terms` lists its most frequent words,
+separated by commas.
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-library(tidytext)
-
-# Extract topics
-topics <- docs_embedded |>
-  hf_extract_topics(text_col = "text", k = 3, top_n = 5)
-} # }
+# These constructed vectors require no model or token.
+docs <- tibble::tibble(
+  text = c("garden rose", "garden lily", "train ticket", "train station"),
+  embedding = list(c(1, 0), c(1, 0.1), c(0, 1), c(0.1, 1))
+)
+if (requireNamespace("tidytext", quietly = TRUE)) {
+  set.seed(42)
+  hf_extract_topics(docs, k = 2, top_n = 1)
+}
 ```

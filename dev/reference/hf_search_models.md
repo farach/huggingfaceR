@@ -73,7 +73,8 @@ hf_search_models(
 
   Character vector or NULL. Keep only models served by these Inference
   Providers (e.g., `"groq"` or `c("together", "fireworks-ai")`). Use
-  `"all"` for models served by any provider. See \[hf_list_providers()\]
+  `"all"` for models served by any provider. See
+  [`hf_list_providers()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_providers.md)
   for provider names.
 
 - gated:

@@ -18,7 +18,6 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Text Classification and Zero-Shot Labeling">
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
 <meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg">
 <meta name="twitter:card" content="summary">
 </head>
@@ -39,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,6 +53,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Getting Started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with huggingfaceR</a></li>
+    <li><a class="dropdown-item" href="../articles/offline-models.html">Explore model downloads offline</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Capabilities</h6></li>
     <li><a class="dropdown-item" href="../articles/text-classification.html">Text Classification</a></li>
@@ -120,6 +120,8 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://farach.github.io/huggingfaceR/">huggingfaceR</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span></code></pre></div>
+<p>Hosted inference can incur charges. Run calls individually. Model
+outputs and provider availability can change.</p>
 <div class="section level2">
 <h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
@@ -137,19 +139,15 @@ assigning arbitrary labels without any task-specific training.</p>
 <h3 id="classifying-a-single-text">Classifying a Single Text<a class="anchor" aria-label="anchor" href="#classifying-a-single-text"></a>
 </h3>
 <p><code><a href="../reference/hf_classify.html">hf_classify()</a></code> sends text to a pre-trained classification
-model and returns a tibble with the predicted label and confidence
-score.</p>
+model and returns a tibble with the predicted label and model score.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_classify.html">hf_classify</a></span><span class="op">(</span><span class="st">"I love using R for data science!"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 1 x 3</span></span>
-<span><span class="co">#&gt;   text                              label    score</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;                             &lt;chr&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 I love using R for data science!  POSITIVE 0.999</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_classify.html">hf_classify</a></span><span class="op">(</span><span class="st">"I love using R for data science!"</span><span class="op">)</span></span></code></pre></div>
 <p>The default model
 (<code>distilbert/distilbert-base-uncased-finetuned-sst-2-english</code>)
 is trained for binary sentiment (POSITIVE/NEGATIVE). The
-<code>score</code> column represents the model’s confidence in the
-predicted label.</p>
+<code>score</code> column reports a score for that label. Check
+predictions against hand-labeled examples before choosing a cutoff. A
+score of 0.9 alone cannot establish 90% accuracy on your data.</p>
 </div>
 <div class="section level3">
 <h3 id="classifying-multiple-texts">Classifying Multiple Texts<a class="anchor" aria-label="anchor" href="#classifying-multiple-texts"></a>
@@ -170,9 +168,9 @@ result is a tibble with one row per input text.</p>
 <div class="section level3">
 <h3 id="using-alternative-models">Using Alternative Models<a class="anchor" aria-label="anchor" href="#using-alternative-models"></a>
 </h3>
-<p>Any text-classification model on the Hub can be used by specifying
-the <code>model</code> parameter. Use <code><a href="../reference/hf_search_models.html">hf_search_models()</a></code> to
-discover options.</p>
+<p>Use <code><a href="../reference/hf_search_models.html">hf_search_models()</a></code> to find candidates. Check that a
+provider serves the chosen model for text classification before
+requesting predictions.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Find emotion detection models</span></span>
 <span><span class="fu"><a href="../reference/hf_search_models.html">hf_search_models</a></span><span class="op">(</span>task <span class="op">=</span> <span class="st">"text-classification"</span>, search <span class="op">=</span> <span class="st">"emotion"</span>, limit <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
@@ -197,17 +195,10 @@ input text without requiring any task-specific training data.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_classify_zero_shot.html">hf_classify_zero_shot</a></span><span class="op">(</span></span>
 <span>  <span class="st">"The Federal Reserve raised interest rates by 25 basis points"</span>,</span>
 <span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"economics"</span>, <span class="st">"politics"</span>, <span class="st">"technology"</span>, <span class="st">"sports"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 4 x 3</span></span>
-<span><span class="co">#&gt;   text                                                      label      score</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;                                                     &lt;chr&gt;      &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 The Federal Reserve raised interest rates by 25 basis ... economics  0.85</span></span>
-<span><span class="co">#&gt; 2 The Federal Reserve raised interest rates by 25 basis ... politics   0.10</span></span>
-<span><span class="co">#&gt; 3 The Federal Reserve raised interest rates by 25 basis ... technology 0.03</span></span>
-<span><span class="co">#&gt; 4 The Federal Reserve raised interest rates by 25 basis ... sports     0.02</span></span></code></pre></div>
-<p>The result contains one row per label, sorted by confidence. The
-model (<code>facebook/bart-large-mnli</code> by default) evaluates how
-well each label describes the input.</p>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The result contains one row per label, ordered by score. The model
+(<code>facebook/bart-large-mnli</code> by default) evaluates how well
+each label describes the input.</p>
 </div>
 <div class="section level3">
 <h3 id="multi-label-classification">Multi-Label Classification<a class="anchor" aria-label="anchor" href="#multi-label-classification"></a>
@@ -339,13 +330,13 @@ workflows where categories may change over time.</p>
 <span>             <span class="st">"cancellation"</span>, <span class="st">"feedback"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Keep the top category for each ticket</span></span>
+<span><span class="co"># Keep one label per message, taking the first in a tie</span></span>
 <span><span class="va">categorized</span> <span class="op">&lt;-</span> <span class="va">category_results</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_max</a></span><span class="op">(</span><span class="va">score</span>, n <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_max</a></span><span class="op">(</span><span class="va">score</span>, n <span class="op">=</span> <span class="fl">1</span>, with_ties <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">tickets</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"text"</span> <span class="op">=</span> <span class="st">"message"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">ticket_id</span>, message <span class="op">=</span> <span class="va">text</span>, category <span class="op">=</span> <span class="va">label</span>, confidence <span class="op">=</span> <span class="va">score</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">ticket_id</span>, message <span class="op">=</span> <span class="va">text</span>, category <span class="op">=</span> <span class="va">label</span>, <span class="va">score</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">categorized</span></span></code></pre></div>
 </div>
@@ -361,7 +352,7 @@ workflows where categories may change over time.</p>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">category</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    n <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    avg_confidence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">confidence</span><span class="op">)</span></span>
+<span>    avg_score <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">score</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 </div>
 </div>
@@ -419,8 +410,9 @@ checkpointing.</p>
 <div class="section level3">
 <h3 id="parallel-classification-with-hf_classify_batch">Parallel Classification with hf_classify_batch()<a class="anchor" aria-label="anchor" href="#parallel-classification-with-hf_classify_batch"></a>
 </h3>
-<p><code><a href="../reference/hf_classify_batch.html">hf_classify_batch()</a></code> classifies many texts in parallel,
-dramatically reducing processing time for large datasets.</p>
+<p><code><a href="../reference/hf_classify_batch.html">hf_classify_batch()</a></code> can run several requests
+concurrently. Use a small trial to check provider limits, costs and the
+fraction of failed requests.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Classify 5000 customer reviews in parallel</span></span>
 <span><span class="va">all_reviews</span> <span class="op">&lt;-</span> <span class="fu">read_csv</span><span class="op">(</span><span class="st">"customer_reviews.csv"</span><span class="op">)</span><span class="op">$</span><span class="va">text</span></span>
@@ -434,11 +426,6 @@ dramatically reducing processing time for large datasets.</p>
 <span></span>
 <span><span class="co"># Results include error tracking columns</span></span>
 <span><span class="va">results</span></span>
-<span><span class="co">#&gt; # A tibble: 5,000 x 6</span></span>
-<span><span class="co">#&gt;    text              label    score .input_idx .error .error_msg</span></span>
-<span><span class="co">#&gt;    &lt;chr&gt;             &lt;chr&gt;    &lt;dbl&gt;      &lt;int&gt; &lt;lgl&gt;  &lt;chr&gt;</span></span>
-<span><span class="co">#&gt;  1 Great product...  POSITIVE 0.98           1 FALSE  NA</span></span>
-<span><span class="co">#&gt;  2 Disappointing...  NEGATIVE 0.91           2 FALSE  NA</span></span>
 <span></span>
 <span><span class="co"># Identify any failed classifications</span></span>
 <span><span class="va">results</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">.error</span><span class="op">)</span></span></code></pre></div>
@@ -460,7 +447,7 @@ dramatically reducing processing time for large datasets.</p>
 <span><span class="co"># Get top category per ticket</span></span>
 <span><span class="va">top_categories</span> <span class="op">&lt;-</span> <span class="va">results</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">.input_idx</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_max</a></span><span class="op">(</span><span class="va">score</span>, n <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_max</a></span><span class="op">(</span><span class="va">score</span>, n <span class="op">=</span> <span class="fl">1</span>, with_ties <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -499,11 +486,11 @@ chunks are automatically skipped.</p>
 <tbody>
 <tr class="odd">
 <td><code><a href="../reference/hf_classify.html">hf_classify()</a></code></td>
-<td>Small datasets (&lt; 100 texts), interactive use</td>
+<td>Interactive exploration</td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/hf_classify_batch.html">hf_classify_batch()</a></code></td>
-<td>Medium datasets (100 - 10,000 texts)</td>
+<td>Parallel calls with results that fit in memory</td>
 </tr>
 <tr class="odd">
 <td><code><a href="../reference/hf_classify_zero_shot_batch.html">hf_classify_zero_shot_batch()</a></code></td>
@@ -511,7 +498,7 @@ chunks are automatically skipped.</p>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/hf_classify_chunks.html">hf_classify_chunks()</a></code></td>
-<td>Large datasets (10,000+ texts), need resume capability</td>
+<td>Jobs that need checkpoints and resume</td>
 </tr>
 </tbody>
 </table>

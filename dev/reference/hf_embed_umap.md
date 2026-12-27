@@ -57,13 +57,10 @@ and rows whose text is \`NA\` get \`NA\` coordinates.
 
 ``` r
 if (FALSE) { # \dontrun{
-# Reduce and visualize
-library(ggplot2)
+# Hosted embeddings require a token. Install uwot first.
 texts <- c("cat", "dog", "kitten", "puppy", "car", "truck")
-coords <- hf_embed_umap(texts)
-
-ggplot(coords, aes(umap_1, umap_2, label = text)) +
-  geom_text() +
-  theme_minimal()
+set.seed(42)
+coords <- hf_embed_umap(texts, n_neighbors = 3)
+coords[c("text", "umap_1", "umap_2")]
 } # }
 ```

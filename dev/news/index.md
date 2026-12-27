@@ -1,5 +1,24 @@
 # Changelog
 
+## huggingfaceR 2.5.1
+
+### Documentation
+
+- Explore the bundled 2022 model snapshot without a token or network
+  connection. Run
+  [`vignette("offline-models", package = "huggingfaceR")`](https://farach.github.io/huggingfaceR/dev/articles/offline-models.md)
+  to compare mean and median downloads and see how missing tags affect
+  comparisons across tasks.
+- The IMDb workflow samples both sentiment classes in separate training
+  and test splits. The Anthropic and GDPval guides identify the exact
+  data revisions and check the reported results.
+- The embedding guide and help pages show how to check cosine
+  similarity, clustering and frequent terms using small examples. The
+  topic example now describes the word counts returned by
+  [`hf_extract_topics()`](https://farach.github.io/huggingfaceR/dev/reference/hf_extract_topics.md).
+- Website examples distinguish computed values from calls that require a
+  provider. This release leaves the R functions unchanged from 2.5.0.
+
 ## huggingfaceR 2.5.0
 
 ### Inference Providers and Hub updates
