@@ -29,5 +29,5 @@ subset(models, status == "live" & supports_tools & context_length >= 32000)
 }
 }
 \seealso{
-[hf_list_providers()], \url{https://huggingface.co/docs/inference-providers/hub-api}
+\code{\link{hf_list_providers}()}, \url{https://huggingface.co/docs/inference-providers/hub-api}
 }

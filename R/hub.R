@@ -11,7 +11,7 @@
 #' @param inference_provider Character vector or NULL. Keep only models served
 #'   by these Inference Providers (e.g., \code{"groq"} or
 #'   \code{c("together", "fireworks-ai")}). Use \code{"all"} for models served
-#'   by any provider. See [hf_list_providers()] for provider names.
+#'   by any provider. See \code{\link{hf_list_providers}()} for provider names.
 #' @param gated Optional logical. Filter to gated or ungated repositories.
 #' @param apps Vector of compatible apps, for example `c("ollama", "vllm")`.
 #' @param trained_dataset Dataset IDs used in training.
@@ -631,7 +631,7 @@ hf_hub_download <- function(repo_id,
 #'   the task each provider serves.
 #' @details
 #' The Hub provider mapping is cached for the current R session (successful
-#' lookups for 15 minutes). Call [hf_clear_provider_cache()] first if you need a
+#' lookups for 15 minutes). Call \code{\link{hf_clear_provider_cache}()} first if you need a
 #' freshly fetched result.
 #' @export
 #'
@@ -687,7 +687,7 @@ hf_provider_table <- function(model_id, token, mapping) {
 #' @param model_id Optional Hub ID without a routing suffix.
 #' @param token Optional Hugging Face token.
 #' @returns A tibble of provider capabilities and metrics.
-#' @seealso [hf_list_providers()], \url{https://huggingface.co/docs/inference-providers/hub-api}
+#' @seealso \code{\link{hf_list_providers}()}, \url{https://huggingface.co/docs/inference-providers/hub-api}
 #' @examples
 #' \dontrun{
 #' models <- hf_router_models()

@@ -8,7 +8,7 @@ hf_dataset_statistics(dataset, split = "train", config = NULL, token = NULL)
 }
 \arguments{
 \item{dataset}{Character string. Dataset ID (e.g., "stanfordnlp/imdb").
-Short names are resolved as in [hf_load_dataset()].}
+Short names are resolved as in \code{\link{hf_load_dataset}()}.}
 
 \item{split}{Character string. Split name. Default: "train". Slice syntax
 is not supported here.}

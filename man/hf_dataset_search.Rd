@@ -17,7 +17,7 @@ hf_dataset_search(
 }
 \arguments{
 \item{dataset}{Character string. Dataset ID (e.g., "stanfordnlp/imdb").
-Short names are resolved as in [hf_load_dataset()].}
+Short names are resolved as in \code{\link{hf_load_dataset}()}.}
 
 \item{query}{Character string. The text to search for.}
 
@@ -47,7 +47,7 @@ Hugging Face dataset viewer. Only the matching rows are downloaded.
 }
 \details{
 Search works for datasets that have a Parquet export. Use
-[hf_dataset_validity()] to check before searching. For large datasets the
+\code{\link{hf_dataset_validity}()} to check before searching. For large datasets the
 viewer indexes only the first part of the split, and a message says so.
 }
 \examples{
@@ -57,5 +57,5 @@ hf_dataset_search("cornell-movie-review-data/rotten_tomatoes", "dull",
 }
 }
 \seealso{
-[hf_dataset_filter()] to select rows with a condition.
+\code{\link{hf_dataset_filter}()} to select rows with a condition.
 }

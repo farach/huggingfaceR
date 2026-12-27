@@ -19,7 +19,7 @@ use Python through `reticulate`.
 
 ## Installation
 
-The examples below use **huggingfaceR 2.5.0**. Install from
+The examples below use **huggingfaceR 2.5.1**. Install from
 [GitHub](https://farach.github.io/huggingfaceR/dev/) for the version on
 `main`. The [stable
 documentation](https://farach.github.io/huggingfaceR/) covers the
@@ -27,37 +27,44 @@ version available on CRAN.
 
 ``` r
 # install.packages("remotes")
-remotes::install_github("farach/huggingfaceR")
+remotes::install_github("farach/huggingfaceR", build_vignettes = TRUE)
 
 # For the CRAN version, use install.packages("huggingfaceR")
 ```
 
+## Start offline
+
+The package includes download counts for 55,524 models from 2022. How
+different were the typical model and the average? Try this without a
+token.
+
+``` r
+counts <- huggingfaceR::models_with_downloads$downloads
+round(c(median = median(counts), mean = mean(counts)))
+#> median   mean
+#>      2   3588
+round(100 * sum(head(sort(counts, decreasing = TRUE), 10)) / sum(counts), 1)
+#> [1] 44.7
+```
+
+The top ten models accounted for 44.7% of the recorded downloads. That
+helps explain why the mean is so much higher than the median. Open
+`vignette("offline-models", package = "huggingfaceR")` to see how
+missing task tags change the share of models in each category.
+
 ## Try a public dataset
 
 No token is needed for this example. Check which IMDb splits exist, then
-load five training labels without converting the review text. The
-`.dataset` and `.split` columns identify where each row came from.
+load the first five training labels without converting the review text.
+These rows show the format. Use the full split to estimate class shares.
+The `.dataset` and `.split` columns identify where each row came from.
 
 ``` r
 library(huggingfaceR)
 imdb_id <- "stanfordnlp/imdb"
 hf_dataset_splits(imdb_id)
-#> # A tibble: 3 × 3
-#>   dataset          config     split
-#>   <chr>            <chr>      <chr>
-#> 1 stanfordnlp/imdb plain_text train
-#> 2 stanfordnlp/imdb plain_text test
-#> 3 stanfordnlp/imdb plain_text unsupervised
 labels <- hf_load_dataset(imdb_id, split = "train", columns = "label", limit = 5)
-labels
-#> # A tibble: 5 × 3
-#>   label .dataset         .split
-#>   <int> <chr>            <chr>
-#> 1     0 stanfordnlp/imdb train
-#> 2     0 stanfordnlp/imdb train
-#> 3     0 stanfordnlp/imdb train
-#> 4     0 stanfordnlp/imdb train
-#> 5     0 stanfordnlp/imdb train
+table(labels$label)
 ```
 
 Use the [dataset
@@ -75,12 +82,6 @@ providers <- hf_router_models()
 candidates <- subset(providers, status == "live" & supports_tools &
                        context_length >= 32000)
 head(candidates[c("model_id", "provider", "context_length")], 3)
-#> # A tibble: 3 × 3
-#>   model_id                         provider  context_length
-#>   <chr>                            <chr>              <int>
-#> 1 meta-models/Muse-Glimmer-1.5-30B deepinfra        1048576
-#> 2 meta-models/Muse-Glimmer-1.5-30B inworld          1048576
-#> 3 meta-models/Muse-Glimmer-1.5-30B io-net            262144
 ```
 
 ## Set up inference
@@ -364,33 +365,17 @@ models <- hf_search_models(
   sort = "trending_score", expand = c("downloads", "trendingScore"), limit = 3
 )
 models[c("id", "downloads", "trendingScore")]
-#> # A tibble: 3 × 3
-#>   id                                           downloads trendingScore
-#>   <chr>                                            <int>         <int>
-#> 1 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF      58433           272
-#> 2 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16       3866           143
-#> 3 nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4      1814            55
 ```
 
 ``` r
 repo <- "BAAI/bge-small-en-v1.5"
 files <- hf_list_repo_files(repo, recursive = FALSE, limit = 5)
 files[c("path", "size")]
-#> # A tibble: 5 × 2
-#>   path            size
-#>   <chr>          <int>
-#> 1 1_Pooling          0
-#> 2 onnx               0
-#> 3 .gitattributes  1519
-#> 4 README.md      94783
-#> 5 config.json      743
 readme <- hf_hub_download(repo, "README.md")
 readLines(readme, n = 3)
-#> [1] "---"                     "tags:"
-#> [3] "- sentence-transformers"
 ```
 
-## Guides for 2.5.0
+## Guides for 2.5.1
 
 - [Getting
   started](https://farach.github.io/huggingfaceR/dev/articles/getting-started.html)
@@ -414,6 +399,8 @@ readLines(readme, n = 3)
 - [Anthropic Economic
   Index](https://farach.github.io/huggingfaceR/dev/articles/anthropic-economic-index.html)
   applies these tools to a research dataset.
+- [GDPval](https://farach.github.io/huggingfaceR/dev/articles/openai-gdpval-benchmark.html)
+  checks how many tasks list supporting files.
 
 ## License
 
