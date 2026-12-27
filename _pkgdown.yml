@@ -243,6 +243,16 @@ reference:
       - hf_search_datasets
       - hf_dataset_info
 
+  - title: "Public Hub listings"
+    desc: "Look up model IDs, authors and tags directly from R without Python."
+    contents:
+      - hf_list_authors
+      - hf_list_datasets
+      - hf_list_languages
+      - hf_list_libraries
+      - hf_list_licenses
+      - hf_list_models
+
   - title: "Datasets"
     desc: "Load, search, filter, and summarize dataset splits from the Hub."
     contents:
@@ -270,12 +280,6 @@ reference:
       - hf_load_AutoModel_for_task
       - hf_load_pipeline
       - hf_load_sentence_model
-      - hf_list_authors
-      - hf_list_datasets
-      - hf_list_languages
-      - hf_list_libraries
-      - hf_list_licenses
-      - hf_list_models
       - hf_inference
       - hf_sentence_encode
       - hf_set_device

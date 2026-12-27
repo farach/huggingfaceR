@@ -7,17 +7,22 @@
 hf_list_licenses(pattern = NULL)
 }
 \arguments{
-\item{pattern}{A search term or regular expression. Defaults to NULL (return all results).}
+\item{pattern}{A case-insensitive regular expression, or \code{NULL} for
+all results. Use \code{^} and \code{$} to match a complete value.}
 }
 \value{
 A character vector of matching license identifiers.
 }
 \description{
-List Model Licenses
+Find license IDs by name or label. Keep the \code{license:} prefix
+when using the result as a model tag.
+}
+\details{
+This function queries public Hub metadata directly from R without Python.
 }
 \examples{
 \dontrun{
-hf_list_licenses("mit")
+hf_list_licenses("^MIT$")
 }
 }
 \seealso{

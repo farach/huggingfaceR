@@ -7,13 +7,18 @@
 hf_list_libraries(pattern = NULL)
 }
 \arguments{
-\item{pattern}{A search term or regular expression. Defaults to NULL (return all results).}
+\item{pattern}{A case-insensitive regular expression, or \code{NULL} for
+all results. Use \code{^} and \code{$} to match a complete value.}
 }
 \value{
-A character vector of matching library names.
+A character vector of matching library IDs.
 }
 \description{
-List Model Libraries
+Find library IDs by name or label. Pass an ID to the
+\code{library} argument of \code{\link{hf_search_models}()}.
+}
+\details{
+This function queries public Hub metadata directly from R without Python.
 }
 \examples{
 \dontrun{
