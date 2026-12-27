@@ -28,6 +28,8 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      deferred: ${{ steps.stable.outputs.deferred }}
     if: >-
       github.event_name != 'release' ||
       (!github.event.release.prerelease && !github.event.release.draft)
@@ -87,14 +89,20 @@ jobs:
         run: source("scripts/test-pkgdown.R")
 
       - name: Verify and copy committed stable documentation verbatim
+        id: stable
         if: env.TARGET == 'stable'
         shell: Rscript {0}
         run: |
           source("scripts/pkgdown.R")
-          pkgdown_stage_stable(
-            "site-source", "site-output",
-            Sys.getenv("RELEASE_TAG"), pkgdown_cran_version()
-          )
+          tag <- Sys.getenv("RELEASE_TAG")
+          cran <- pkgdown_cran_version()
+          if (pkgdown_defer_release("site-source", tag, cran, Sys.getenv("GITHUB_EVENT_NAME"))) {
+            cat("deferred=true\n", file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE)
+            cat("Stable docs remain on CRAN", cran, "until", tag, "is accepted.\n",
+                file = Sys.getenv("GITHUB_STEP_SUMMARY"), append = TRUE)
+          } else {
+            pkgdown_stage_stable("site-source", "site-output", tag, cran)
+          }
 
       - name: Build and verify documentation
         if: env.TARGET == 'dev'
@@ -110,6 +118,7 @@ jobs:
           pkgdown_check_site(pkg, target)
 
       - uses: actions/upload-artifact@v4
+        if: steps.stable.outputs.deferred != 'true'
         with:
           name: pkgdown-${{ env.TARGET }}
           path: site-output
@@ -125,7 +134,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && needs.build.outputs.deferred != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -24,7 +24,7 @@ models. Models served by no provider return an empty tibble.
 }
 \details{
 The Hub provider mapping is cached for the current R session (successful
-lookups for 15 minutes). Call [hf_clear_provider_cache()] first if you need a
+lookups for 15 minutes). Call \code{\link{hf_clear_provider_cache}()} first if you need a
 freshly fetched result.
 }
 \examples{

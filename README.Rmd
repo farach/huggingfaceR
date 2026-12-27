@@ -37,30 +37,47 @@ use Python through `reticulate`.
 
 ## Installation
 
-The examples below use **huggingfaceR 2.5.0**. Install from
+The examples below use **huggingfaceR 2.5.1**. Install from
 [GitHub](https://farach.github.io/huggingfaceR/dev/) for the version on
 `main`. The [stable documentation](https://farach.github.io/huggingfaceR/)
 covers the version available on CRAN.
 
 ```{r, eval = FALSE}
 # install.packages("remotes")
-remotes::install_github("farach/huggingfaceR")
+remotes::install_github("farach/huggingfaceR", build_vignettes = TRUE)
 
 # For the CRAN version, use install.packages("huggingfaceR")
 ```
 
+## Start offline
+
+The package includes download counts for 55,524 models from 2022. How
+different were the typical model and the average? Try this without a token.
+
+```{r offline-summary, eval = TRUE}
+counts <- huggingfaceR::models_with_downloads$downloads
+round(c(median = median(counts), mean = mean(counts)))
+round(100 * sum(head(sort(counts, decreasing = TRUE), 10)) / sum(counts), 1)
+```
+
+The top ten models accounted for 44.7% of the recorded downloads.
+That helps explain why the mean is so much higher than the median.
+Open `vignette("offline-models", package = "huggingfaceR")` to see
+how missing task tags change the share of models in each category.
+
 ## Try a public dataset
 
 No token is needed for this example. Check which IMDb splits exist, then
-load five training labels without converting the review text. The
+load the first five training labels without converting the review text.
+These rows show the format. Use the full split to estimate class shares. The
 `.dataset` and `.split` columns identify where each row came from.
 
-```{r public-imdb, eval = TRUE}
+```{r public-imdb, eval = FALSE}
 library(huggingfaceR)
 imdb_id <- "stanfordnlp/imdb"
 hf_dataset_splits(imdb_id)
 labels <- hf_load_dataset(imdb_id, split = "train", columns = "label", limit = 5)
-labels
+table(labels$label)
 ```
 
 Use the [dataset guide](https://farach.github.io/huggingfaceR/dev/articles/hub-datasets-and-modeling.html)
@@ -72,7 +89,7 @@ A model on the Hub may have several providers or none. Compare live
 providers that support tools and at least 32,000 tokens of context.
 The catalog is public. Each row represents a model and provider pair.
 
-```{r public-catalog, eval = TRUE}
+```{r public-catalog, eval = FALSE}
 providers <- hf_router_models()
 candidates <- subset(providers, status == "live" & supports_tools &
                        context_length >= 32000)
@@ -348,7 +365,7 @@ hf_nearest_neighbors(index, "machine learning", k = 2)
 Request only the fields you plan to compare. With `expand`, the result
 uses the Hub's field names, including `id` for the repository.
 
-```{r public-search, eval = TRUE}
+```{r public-search, eval = FALSE}
 models <- hf_search_models(
   task = "text-generation", gated = FALSE, num_parameters = "min:1B,max:8B",
   sort = "trending_score", expand = c("downloads", "trendingScore"), limit = 3
@@ -356,7 +373,7 @@ models <- hf_search_models(
 models[c("id", "downloads", "trendingScore")]
 ```
 
-```{r public-download, eval = TRUE}
+```{r public-download, eval = FALSE}
 repo <- "BAAI/bge-small-en-v1.5"
 files <- hf_list_repo_files(repo, recursive = FALSE, limit = 5)
 files[c("path", "size")]
@@ -364,7 +381,7 @@ readme <- hf_hub_download(repo, "README.md")
 readLines(readme, n = 3)
 ```
 
-## Guides for 2.5.0
+## Guides for 2.5.1
 
 - [Getting started](https://farach.github.io/huggingfaceR/dev/articles/getting-started.html) covers setup and a first request.
 - [Classification](https://farach.github.io/huggingfaceR/dev/articles/text-classification.html) compares sentiment, zero-shot labels and decision scores.
@@ -374,6 +391,7 @@ readLines(readme, n = 3)
 - [Images, audio and video](https://farach.github.io/huggingfaceR/dev/articles/multimodal-images-audio-speech.html) covers speech, segmentation, image edits and video generation.
 - [Hub files](https://farach.github.io/huggingfaceR/dev/articles/hub-download-upload-share.html) covers provider metadata, downloads and guarded uploads.
 - [Anthropic Economic Index](https://farach.github.io/huggingfaceR/dev/articles/anthropic-economic-index.html) applies these tools to a research dataset.
+- [GDPval](https://farach.github.io/huggingfaceR/dev/articles/openai-gdpval-benchmark.html) checks how many tasks list supporting files.
 
 ## License
 

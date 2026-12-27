@@ -8,14 +8,12 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
-has_hf_token <- nzchar(Sys.getenv("HF_TOKEN", unset = "")) ||
-  nzchar(Sys.getenv("HUGGING_FACE_HUB_TOKEN", unset = ""))
 options(cli.num_colors = 1, crayon.enabled = FALSE, pillar.subtle = FALSE)
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   message = FALSE,
-  eval = has_hf_token
+  eval = FALSE
 )
 ```
 
@@ -23,6 +21,9 @@ knitr::opts_chunk$set(
 library(huggingfaceR)
 library(dplyr)
 ```
+
+The public downloads and searches work without a token. Run the account
+and write examples separately only when you need to modify a repository.
 
 ## Inspect your token
 

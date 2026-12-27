@@ -8,14 +8,12 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
-has_hf_token <- nzchar(Sys.getenv("HF_TOKEN", unset = "")) ||
-  nzchar(Sys.getenv("HUGGING_FACE_HUB_TOKEN", unset = ""))
 options(cli.num_colors = 1, crayon.enabled = FALSE, pillar.subtle = FALSE)
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   message = FALSE,
-  eval = has_hf_token
+  eval = FALSE
 )
 ```
 
@@ -23,6 +21,9 @@ knitr::opts_chunk$set(
 library(huggingfaceR)
 library(dplyr)
 ```
+
+Run these examples individually. Hosted requests can incur charges, and
+media files are sent to the selected provider.
 
 ## Transcribe interviews and podcasts
 
@@ -85,7 +86,6 @@ hf_classify_image(image, top_k = 3)
 
 boxes <- hf_detect_objects(image, threshold = 0.5) |>
   filter(label == "cat")
-boxes
 ```
 
 Captioning uses a vision-capable chat model and may be subject to live provider
@@ -95,18 +95,18 @@ capacity. Run it when the model/provider is available:
 hf_caption_image(image, max_tokens = 40, temperature = 0)
 ```
 
-Bounding-box output is numeric and ready for visualization.
+## Which detections passed the threshold?
 
-```{r, fig.alt = "Object detection boxes around two cats in the COCO sample image."}
-library(ggplot2)
-
-ggplot(boxes) +
-  geom_rect(aes(xmin = xmin, ymin = ymin, xmax = xmax, ymax = ymax),
-            fill = NA, color = "red") +
-  geom_text(aes(x = xmin, y = ymin, label = label),
-            hjust = 0, vjust = 1, color = "red") +
-  coord_equal()
+```{r}
+boxes |>
+  arrange(desc(score)) |>
+  select(label, score, xmin, ymin, xmax, ymax)
 ```
+
+Each row describes one candidate region with a score of at least 0.5.
+An empty result means no cat box passed this filter. Multiple boxes can
+cover the same animal. Check the coordinates against the source image
+before counting animals.
 
 ## Text to speech
 

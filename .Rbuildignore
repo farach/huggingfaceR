@@ -5,7 +5,7 @@
 ^CLAUDE\.md$
 ^LICENSE\.md$
 ^data-raw$
-^vignettes
+^vignettes/(?!offline-models[.]Rmd$)
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$

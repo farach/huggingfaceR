@@ -8,14 +8,12 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
-has_hf_token <- nzchar(Sys.getenv("HF_TOKEN", unset = "")) ||
-  nzchar(Sys.getenv("HUGGING_FACE_HUB_TOKEN", unset = ""))
 options(cli.num_colors = 1, crayon.enabled = FALSE, pillar.subtle = FALSE)
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   message = FALSE,
-  eval = has_hf_token
+  eval = FALSE
 )
 ```
 
@@ -24,7 +22,11 @@ library(huggingfaceR)
 library(dplyr)
 ```
 
-## Why structured output matters
+## Check the extracted fields
+
+Hosted calls can incur charges. Run the examples individually, starting
+with the two synthetic notes. Compare each extracted name, city and role
+with the source. A response can match the schema and still contain errors.
 
 Chat models are useful for summarizing messy text, but analysis usually needs
 columns. `hf_extract()` asks a chat model for JSON that conforms to a schema and
@@ -88,7 +90,9 @@ res$tool_calls
 ## Running tools in a conversation
 
 `hf_run_tools()` executes tool calls requested by the assistant, appends tool
-result messages, and asks the model for the final answer.
+result messages, and asks the model for the final answer. Review requested
+arguments first. This example exposes only arithmetic. Keep file changes,
+payments and external messages behind a separate confirmation step.
 
 ```{r}
 convo <- hf_conversation(model = "Qwen/Qwen2.5-72B-Instruct")

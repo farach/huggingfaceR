@@ -141,10 +141,11 @@ jobs:
         shell: bash
         run: |
           cd "$RUNNER_TEMP/hf-build"
-          R CMD build --no-manual --no-build-vignettes "$HF_LOCAL_SOURCE"
+          R CMD build --no-manual "$HF_LOCAL_SOURCE"
           package_tar="$(find "$RUNNER_TEMP/hf-build" -maxdepth 1 -name 'huggingfaceR_*.tar.gz' -print -quit)"
           test -n "$package_tar"
           R CMD INSTALL --library="$HF_LOCAL_R_LIBRARY" "$package_tar"
+          test -f "$HF_LOCAL_R_LIBRARY/huggingfaceR/doc/offline-models.html"
           echo "HF_LOCAL_PACKAGE_TAR=$package_tar" >> "$GITHUB_ENV"
 
       - name: Run deterministic package tests without hosted inference

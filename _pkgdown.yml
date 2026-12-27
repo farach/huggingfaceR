@@ -36,7 +36,6 @@ template:
         </div>
       </div>
     in_header: |
-      <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
       <meta property="og:image" content="https://farach.github.io/huggingfaceR/logo.svg">
       <meta name="twitter:card" content="summary">
   opengraph:
@@ -63,6 +62,8 @@ navbar:
         - text: "Getting Started"
         - text: Getting Started with huggingfaceR
           href: articles/getting-started.html
+        - text: Explore model downloads offline
+          href: articles/offline-models.html
         - text: "---"
         - text: "Core Capabilities"
         - text: Text Classification
@@ -287,6 +288,7 @@ articles:
   - title: "Getting Started"
     contents:
       - getting-started
+      - offline-models
   - title: "Core Capabilities"
     contents:
       - text-classification

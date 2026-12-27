@@ -8,7 +8,7 @@ hf_dataset_validity(dataset, token = NULL)
 }
 \arguments{
 \item{dataset}{Character vector of dataset IDs. Short names are resolved
-as in [hf_load_dataset()].}
+as in \code{\link{hf_load_dataset}()}.}
 
 \item{token}{Character string or NULL. API token for private or gated
 datasets.}
@@ -21,8 +21,8 @@ A tibble with one row per dataset and logical columns
 \description{
 Report whether the Hugging Face dataset viewer can preview, page through,
 search, filter, and summarize each dataset. Use it before calling
-[hf_load_dataset()], [hf_dataset_search()], [hf_dataset_filter()], or
-[hf_dataset_statistics()].
+\code{\link{hf_load_dataset}()}, \code{\link{hf_dataset_search}()}, \code{\link{hf_dataset_filter}()}, or
+\code{\link{hf_dataset_statistics}()}.
 }
 \examples{
 \dontrun{

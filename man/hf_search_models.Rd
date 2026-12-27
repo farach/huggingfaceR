@@ -48,7 +48,7 @@ Default: "downloads".}
 \item{inference_provider}{Character vector or NULL. Keep only models served
 by these Inference Providers (e.g., \code{"groq"} or
 \code{c("together", "fireworks-ai")}). Use \code{"all"} for models served
-by any provider. See [hf_list_providers()] for provider names.}
+by any provider. See \code{\link{hf_list_providers}()} for provider names.}
 
 \item{gated}{Optional logical. Filter to gated or ungated repositories.}
 

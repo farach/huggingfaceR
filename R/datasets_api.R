@@ -628,7 +628,7 @@ hf_parquet_split <- function(dataset, config, split, offset, limit,
 #' Each \code{"rows"} request returns at most 100 rows, and Hugging Face caps
 #' how many requests a user or IP address can send in each 5-minute window.
 #' Anonymous requests get the lowest cap, so set a token with
-#' [hf_set_token()]. To load more than a few thousand rows, use
+#' \code{\link{hf_set_token}()}. To load more than a few thousand rows, use
 #' \code{format = "parquet"}, which needs far fewer requests. Requests that hit
 #' the cap are retried after the wait the server asks for.
 #'
@@ -654,8 +654,8 @@ hf_parquet_split <- function(dataset, config, split, offset, limit,
 #'   requests one at a time.
 #'
 #' @returns A tibble with dataset rows, plus .dataset and .split columns.
-#' @seealso [hf_dataset_search()], [hf_dataset_filter()], and
-#'   [hf_dataset_statistics()] to query a split without loading it.
+#' @seealso \code{\link{hf_dataset_search}()}, \code{\link{hf_dataset_filter}()}, and
+#'   \code{\link{hf_dataset_statistics}()} to query a split without loading it.
 #' @export
 #'
 #' @examples
@@ -744,11 +744,11 @@ hf_load_dataset <- function(dataset,
 #' Hugging Face dataset viewer. Only the matching rows are downloaded.
 #'
 #' Search works for datasets that have a Parquet export. Use
-#' [hf_dataset_validity()] to check before searching. For large datasets the
+#' \code{\link{hf_dataset_validity}()} to check before searching. For large datasets the
 #' viewer indexes only the first part of the split, and a message says so.
 #'
 #' @param dataset Character string. Dataset ID (e.g., "stanfordnlp/imdb").
-#'   Short names are resolved as in [hf_load_dataset()].
+#'   Short names are resolved as in \code{\link{hf_load_dataset}()}.
 #' @param query Character string. The text to search for.
 #' @param split Character string. Split name. Default: "train". Slice syntax
 #'   is not supported here.
@@ -763,7 +763,7 @@ hf_load_dataset <- function(dataset,
 #'
 #' @returns A tibble with one row per match, plus \code{.row_idx} (the row's
 #'   0-based position in the split), \code{.dataset}, and \code{.split}.
-#' @seealso [hf_dataset_filter()] to select rows with a condition.
+#' @seealso \code{\link{hf_dataset_filter}()} to select rows with a condition.
 #' @export
 #'
 #' @examples
@@ -803,7 +803,7 @@ hf_dataset_search <- function(dataset, query, split = "train", config = NULL,
 #'
 #' @returns A tibble with one row per match, plus \code{.row_idx},
 #'   \code{.dataset}, and \code{.split}.
-#' @seealso [hf_dataset_search()] for full-text search.
+#' @seealso \code{\link{hf_dataset_search}()} for full-text search.
 #' @export
 #'
 #' @examples
@@ -979,11 +979,11 @@ hf_stats_frequencies <- function(frequencies) {
 #'
 #' Report whether the Hugging Face dataset viewer can preview, page through,
 #' search, filter, and summarize each dataset. Use it before calling
-#' [hf_load_dataset()], [hf_dataset_search()], [hf_dataset_filter()], or
-#' [hf_dataset_statistics()].
+#' \code{\link{hf_load_dataset}()}, \code{\link{hf_dataset_search}()}, \code{\link{hf_dataset_filter}()}, or
+#' \code{\link{hf_dataset_statistics}()}.
 #'
 #' @param dataset Character vector of dataset IDs. Short names are resolved
-#'   as in [hf_load_dataset()].
+#'   as in \code{\link{hf_load_dataset}()}.
 #' @param token Character string or NULL. API token for private or gated
 #'   datasets.
 #'
