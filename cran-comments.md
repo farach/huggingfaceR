@@ -16,7 +16,7 @@ before uploading if the check reports any errors, warnings or notes.
 The same source revision passed R CMD check --as-cran --no-manual
 on Linux with R-devel, R-release and R-oldrel-1, and on Windows and
 macOS with R-release. See the results at
-https://github.com/farach/huggingfaceR/actions/runs/51939681241.
+https://github.com/farach/huggingfaceR/actions/runs/52112798243.
 
 The CRAN index lists no reverse dependencies.
 
@@ -28,6 +28,10 @@ or paid inference is needed to check the package. Examples that require
 credentials, Python software or model downloads are marked as dontrun.
 Remote changes to dedicated endpoints require explicit confirmation.
 The package includes no model weights or third-party Python source.
+
+The Hub listing helpers now use the public API directly. A separate
+integration run on Linux exercised the public dataset queries and
+local Python predictions with downloaded model weights.
 
 The long-form articles are published on the package website and are
 excluded from the source archive.
