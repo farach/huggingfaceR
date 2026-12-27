@@ -10,10 +10,12 @@ hf_list_datasets(pattern = NULL)
 \item{pattern}{A search term or regular expression. Defaults to NULL (return all results).}
 }
 \value{
-A character vector of matching dataset names.
+A character vector of matching tag IDs, including the
+  \code{dataset:} prefix.
 }
 \description{
-List Model Datasets
+List dataset tags used by models on the Hub. For dataset repositories,
+use \code{\link{hf_search_datasets}()}.
 }
 \examples{
 \dontrun{

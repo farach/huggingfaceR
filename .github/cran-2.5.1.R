@@ -10,7 +10,7 @@ stopifnot(file.exists("huggingfaceR/inst/doc/offline-models.html"),
           file.exists("huggingfaceR/vignettes/offline-models.Rmd"))
 log <- readLines("huggingfaceR.Rcheck/00check.log")
 tests <- readLines("huggingfaceR.Rcheck/tests/testthat.Rout")
-stopifnot(any(grepl("FAIL 0 | WARN 0 | SKIP 62 | PASS 1450", tests, fixed = TRUE)),
+stopifnot(any(grepl("FAIL 0 | WARN 0 | SKIP 62 | PASS 1462", tests, fixed = TRUE)),
           any(grepl("checking re-building of vignette outputs.*OK", log)),
           any(grepl("checking PDF version of manual.*OK", log)),
           any(grepl("checking HTML version of manual.*OK", log)))

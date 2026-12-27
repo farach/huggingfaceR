@@ -13,7 +13,15 @@
   clustering and frequent terms using small examples. The topic example
   now describes the word counts returned by `hf_extract_topics()`.
 * Website examples distinguish computed values from calls that require
-  a provider. This release leaves the R functions unchanged from 2.5.0.
+  a provider.
+
+## Hub and Python fixes
+
+* The six Hub listing helpers for datasets, models, authors, libraries,
+  languages and licenses now use the public Hub API. They no longer require
+  Python or the retired `ModelSearchArguments` class.
+* `hf_load_AutoModel_for_task()` now passes model IDs and tokens directly to
+  Transformers and keeps the existing R argument `use_auth_token`.
 
 # huggingfaceR 2.5.0
 

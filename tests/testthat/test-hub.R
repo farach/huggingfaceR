@@ -146,6 +146,24 @@ mock_hub_pages <- function(pages, requested) {
   }
 }
 
+test_that("model and author lists retain original IDs across pages", {
+  pages <- list(
+    list(list(id = "org/other", author = "org")),
+    list(list(id = "org/A-Model"), list(id = "org2/A-Model"), list(id = "unowned"))
+  )
+  requested <- character()
+  httr2::local_mocked_responses(
+    mock_hub_pages(pages, function(url) requested <<- c(requested, url))
+  )
+
+  expect_identical(hf_list_models("^a-model$")$model, c("org/A-Model", "org2/A-Model"))
+  expect_identical(httr2::url_parse(requested[1])$query$search, "a-model")
+  expect_identical(hf_list_authors("^org[0-9]?$"), c("org", "org2"))
+  expect_null(httr2::url_parse(requested[3])$query$search)
+  expect_identical(hf_list_models("absent")$model, character())
+  expect_identical(hf_list_authors(), c("org", "org2"))
+})
+
 test_that("hf_search_models pages through results and binds records", {
   pages <- list(
     list(

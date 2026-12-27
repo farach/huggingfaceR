@@ -13,7 +13,10 @@ hf_list_models(pattern = NULL)
 A tibble with a `model` column containing matching model IDs.
 }
 \description{
-List Model Names
+List public model IDs on the Hub. A plain search term can narrow the
+request. Omitting the pattern or using a complex regular expression can
+require scanning the entire catalog. For a limited number of results,
+use \code{\link{hf_search_models}()}.
 }
 \examples{
 \dontrun{

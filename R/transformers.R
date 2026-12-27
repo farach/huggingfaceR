@@ -152,14 +152,11 @@ hf_load_model <- function(model_id, ...){
 #' }
 #' @seealso
 #' \url{https://huggingface.co/transformers/v3.0.2/model_doc/auto.html}
-hf_load_AutoModel_for_task  <- function(model_type = "AutoModelForSequenceClassification", model_id, use_auth_token = NULL){
-  hf_import_AutoModel(model_type)
-
-  string_to_run <- paste0("reticulate::py$", model_type, "$from_pretrained('", model_id, "', use_auth_token ='", use_auth_token, "')")
-
-  model <- eval(parse(text = string_to_run))
-
-  return(model)
+hf_load_AutoModel_for_task <- function(model_type = "AutoModelForSequenceClassification",
+                                       model_id, use_auth_token = NULL) {
+  transformers <- reticulate::import("transformers")
+  model_class <- reticulate::py_get_attr(transformers, model_type)
+  model_class$from_pretrained(model_id, token = use_auth_token)
 }
 
 

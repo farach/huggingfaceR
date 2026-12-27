@@ -29,10 +29,10 @@ jobs:
     timeout-minutes: 90
     env:
       ARCHIVE: huggingfaceR_2.5.1.tar.gz
-      SHA256: 28ad15ffced825fe14a69d1c951b2284c1e8880d47e5c9a64091faf4051a6161
-      # R-release source from run 52111683868, retained until 2027-03-27.
-      ARTIFACT: '17976159924'
-      RELEASE: d182370f916ea13c1159920ab85c6be3c5330f0f
+      SHA256: aa5320b780fee600556a8d0215506eca25a986ea7f0a73c6aba8448763997c07
+      # R-release source from run 52114580673, retained until 2027-03-27.
+      ARTIFACT: '17977778495'
+      RELEASE: fa6d8f1e013d25396296a117688e7f87e1baf265
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '1'
     steps:

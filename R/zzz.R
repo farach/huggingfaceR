@@ -94,75 +94,6 @@ hf_load_api <- function() {
   T
 }
 
-# Loads the model search arguments into memory.
-hf_load_model_args <- function() {
-  if (!"model_args" %in% names(reticulate::py)) {
-    result <-
-      tryCatch(
-        {
-          reticulate::py_run_string("from huggingface_hub import ModelSearchArguments")
-          reticulate::py_run_string("model_args = ModelSearchArguments()")
-        },
-        error = function(e) e
-      )
-
-    if ("error" %in% class(result)) {
-      if (result$message %>% stringr::str_detect("No module named")) {
-        env <- get_current_python_environment()
-
-        stop(glue::glue("\nMissing Python library! Run hf_python_depends('huggingface_hub') to install the missing library, or run hf_python_depends() to install all needed libraries.\n", .trim = FALSE))
-      }
-    }
-  }
-
-  T
-}
-
-# Loads the model filter into memory.
-hf_load_model_filter <- function() {
-  if (!"ModelFilter" %in% names(reticulate::py)) {
-    result <-
-      tryCatch(
-        {
-          reticulate::py_run_string("from huggingface_hub import ModelFilter")
-        },
-        error = function(e) e
-      )
-
-    if ("error" %in% class(result)) {
-      if (result$message %>% stringr::str_detect("No module named")) {
-        env <- get_current_python_environment()
-
-        stop(glue::glue("\nMissing Python library! Run hf_python_depends('huggingface_hub') to install the missing library, or run hf_python_depends() to install all needed libraries.\n", .trim = FALSE))
-      }
-    }
-  }
-
-  T
-}
-
-# List searchable model attributes
-hf_list_model_attributes <- function() {
-  stopifnot(hf_load_model_args())
-
-  reticulate::py$model_args %>% names()
-}
-
-# Return all or a matched subset of values for a given attribute.
-hf_list_attribute_options <- function(attribute, pattern = NULL, ignore_case = TRUE) {
-  stopifnot(hf_load_model_args())
-
-  vals <- reticulate::py$model_args[attribute]
-
-  if (is.null(pattern)) {
-    #  purrr::map_dfr(vals %>% names(), function(val) tibble(term = val , value = vals[val]))
-    purrr::map_chr(vals %>% names(), function(val) vals[val])
-  } else {
-    #  purrr::map_dfr(vals %>% names() %>% stringr::str_subset(stringr::regex(pattern, ignore_case = T)), function(val) tibble(term = val , value = vals[val]))
-    purrr::map_chr(vals %>% names() %>% stringr::str_subset(stringr::regex(pattern %>% stringr::str_replace_all("-", "."), ignore_case = ignore_case)), function(val) vals[val])
-  }
-}
-
 # install and load AutoTokenizer from the transformers python library
 hf_import_autotokenizer <- function() {
   if (!"AutoTokenizer" %in% names(reticulate::py)) {
@@ -277,21 +208,6 @@ hf_import_datasets_transformers <- function() {
   }
 
   TRUE
-}
-
-
-#Import a specific type of AutoModel.
-hf_import_AutoModel <- function(model_type = "AutoModelForSequenceClassification"){
-  if(!paste0(model_type) %in% names(reticulate::py)){
-
-    reticulate::py_run_string(paste0("from transformers import ", model_type))
-
-  } else if (paste0(model_type) %in% names(reticulate::py)) {
-
-    message(paste0(model_type, " was already imported, loading your model"))
-  }
-
-
 }
 
 
