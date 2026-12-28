@@ -14,6 +14,58 @@ balance and prepare a sentiment model. Start with the public data
 checks. The optional prediction steps require a compatible inference
 provider.
 
+## Which identifier do you need?
+
+Suppose you want to find models that mention IMDb in their training
+metadata. First check the dataset tags. To read the reviews themselves,
+search for the dataset repository instead. These public lookups run in R
+without starting Python.
+
+\
+`tags`` ``<-`` `[`hf_list_datasets`](https://farach.github.io/huggingfaceR/reference/hf_list_datasets.md)`(``"imdb"``)`\
+`tags`\
+`repos`` ``<-`` `[`hf_search_datasets`](https://farach.github.io/huggingfaceR/reference/hf_search_datasets.md)`(``search ``=`` ``"imdb"``, limit ``=`` ``5``)`\
+`repos``$``dataset_id`
+
+A tag such as `dataset:stanfordnlp/imdb` belongs in a model filter. Use
+`stanfordnlp/imdb` as the repository ID in
+[`hf_load_dataset()`](https://farach.github.io/huggingfaceR/reference/hf_load_dataset.md).
+A tag records a metadata claim. You still need to check the model card
+for the split and preprocessing details.
+
+### Look up a model and its author
+
+\
+`authors`` ``<-`` `[`hf_list_authors`](https://farach.github.io/huggingfaceR/reference/hf_list_authors.md)`(``"^distilbert$"``)`\
+`ids`` ``<-`` `[`hf_list_models`](https://farach.github.io/huggingfaceR/reference/hf_list_models.md)`(``"^distilbert/distilbert-base-uncased$"``)`\
+`authors`\
+`ids``$``model`
+
+The author lookup returns a character vector. The model lookup returns a
+tibble with a `model` column. An omitted pattern or a complex regular
+expression may scan the whole model catalog. Use
+[`hf_search_models()`](https://farach.github.io/huggingfaceR/reference/hf_search_models.md)
+with a limit if you only need a few matches.
+
+### Choose language, library and license filters
+
+\
+`languages`` ``<-`` `[`hf_list_languages`](https://farach.github.io/huggingfaceR/reference/hf_list_languages.md)`(``"^English$"``)`\
+`libraries`` ``<-`` `[`hf_list_libraries`](https://farach.github.io/huggingfaceR/reference/hf_list_libraries.md)`(``"^Transformers$"``)`\
+`licenses`` ``<-`` `[`hf_list_licenses`](https://farach.github.io/huggingfaceR/reference/hf_list_licenses.md)`(``"^MIT$"``)`\
+[`list`](https://rdrr.io/r/base/list.html)`(``languages ``=`` ``languages``, libraries ``=`` ``libraries``, licenses ``=`` ``licenses``)`
+
+The helpers match IDs and labels without regard to case. An exact label
+can match several IDs. Inspect `languages` before choosing a code.
+Preserve the prefix in a license ID such as `license:mit` when passing
+it to `tags`. Read the license for the model before using it.
+
+\
+`models`` ``<-`` `[`hf_search_models`](https://farach.github.io/huggingfaceR/reference/hf_search_models.md)`(`\
+`  language ``=`` ``"en"``, library ``=`` ``"transformers"``, tags ``=`` ``"license:mit"``, limit ``=`` ``5`\
+`)`\
+`models``[`[`c`](https://rdrr.io/r/base/c.html)`(``"model_id"``, ``"task"``)``]`
+
 ## Searching Models
 
 ### By Task

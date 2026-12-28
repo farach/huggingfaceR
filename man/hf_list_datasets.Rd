@@ -2,12 +2,13 @@
 % Please edit documentation in R/huggingface_hub.R
 \name{hf_list_datasets}
 \alias{hf_list_datasets}
-\title{List Datasets}
+\title{List Dataset Tags Used by Models}
 \usage{
 hf_list_datasets(pattern = NULL)
 }
 \arguments{
-\item{pattern}{A search term or regular expression. Defaults to NULL (return all results).}
+\item{pattern}{A case-insensitive regular expression, or \code{NULL} for
+all results. Use \code{^} and \code{$} to match a complete value.}
 }
 \value{
 A character vector of matching tag IDs, including the
@@ -16,6 +17,9 @@ A character vector of matching tag IDs, including the
 \description{
 List dataset tags used by models on the Hub. For dataset repositories,
 use \code{\link{hf_search_datasets}()}.
+}
+\details{
+This function queries public Hub metadata directly from R without Python.
 }
 \examples{
 \dontrun{

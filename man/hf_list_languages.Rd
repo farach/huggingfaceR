@@ -7,17 +7,22 @@
 hf_list_languages(pattern = NULL)
 }
 \arguments{
-\item{pattern}{A search term or regular expression. Defaults to NULL (return all results).}
+\item{pattern}{A case-insensitive regular expression, or \code{NULL} for
+all results. Use \code{^} and \code{$} to match a complete value.}
 }
 \value{
 A character vector of matching language tags.
 }
 \description{
-List Model Languages
+Find language IDs by code or label. A language name can match more
+than one ID. Inspect the result before choosing a filter.
+}
+\details{
+This function queries public Hub metadata directly from R without Python.
 }
 \examples{
 \dontrun{
-hf_list_languages("es")
+hf_list_languages("^English$")
 }
 }
 \seealso{

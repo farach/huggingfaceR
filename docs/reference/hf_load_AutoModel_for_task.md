@@ -1,8 +1,8 @@
-# Import a pre-trained AutoModel object for a specific task.
+# Load a Transformers Model for a Specific Task
 
-Use this function when you need to load an AutoModel for a specific task
-separate to a pipeline. The model's config should come ready-equipped
-for a specific task according to what you input as model_type.
+Load a Python model when you need direct access to its configuration or
+weights. The active Python environment must have Transformers and a
+compatible backend installed. The first call may download model files.
 
 ## Usage
 
@@ -18,33 +18,37 @@ hf_load_AutoModel_for_task(
 
 - model_type:
 
-  The AutoModel's type passed as a string e.g.
-  c("AutoModelForQuestionAnswering", "AutoModelForTokenClassification",
-  "AutoModelForSequenceClassification")
+  Name of a Transformers AutoModel class that matches the task, such as
+  `"AutoModelForQuestionAnswering"`.
 
 - model_id:
 
-  The model's name or id on the Hugging Face hub
+  Hub model ID or local directory passed to `from_pretrained()`.
 
 - use_auth_token:
 
-  For private models, copy and paste your auth token in as a string.
+  Optional read token passed as `token` to Transformers. Leave it as
+  `NULL` to use the Python client's default authentication. For private
+  models, obtain the value from `Sys.getenv("HF_TOKEN")` instead of
+  storing it in source code.
 
 ## Value
 
-an AutoModel object for a specific task
+A Python model object accessed through reticulate.
 
 ## See also
 
-<https://huggingface.co/transformers/v3.0.2/model_doc/auto.html>
+[`hf_load_pipeline()`](https://farach.github.io/huggingfaceR/reference/hf_load_pipeline.md),
+<https://huggingface.co/docs/transformers/model_doc/auto>
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
 model <- hf_load_AutoModel_for_task(
-  "AutoModelForSequenceClassification",
-  "distilbert-base-uncased-finetuned-sst-2-english"
+  model_type = "AutoModelForSequenceClassification",
+  model_id = "cardiffnlp/twitter-roberta-base-sentiment-latest"
 )
+model$config$num_labels
 } # }
 ```

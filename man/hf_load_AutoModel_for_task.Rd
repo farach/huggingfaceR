@@ -2,7 +2,7 @@
 % Please edit documentation in R/transformers.R
 \name{hf_load_AutoModel_for_task}
 \alias{hf_load_AutoModel_for_task}
-\title{Import a pre-trained AutoModel object for a specific task.}
+\title{Load a Transformers Model for a Specific Task}
 \usage{
 hf_load_AutoModel_for_task(
   model_type = "AutoModelForSequenceClassification",
@@ -11,27 +11,35 @@ hf_load_AutoModel_for_task(
 )
 }
 \arguments{
-\item{model_type}{The AutoModel's type passed as a string e.g. c("AutoModelForQuestionAnswering", "AutoModelForTokenClassification", "AutoModelForSequenceClassification")}
+\item{model_type}{Name of a Transformers AutoModel class that matches
+the task, such as \code{"AutoModelForQuestionAnswering"}.}
 
-\item{model_id}{The model's name or id on the Hugging Face hub}
+\item{model_id}{Hub model ID or local directory passed to
+\code{from_pretrained()}.}
 
-\item{use_auth_token}{For private models, copy and paste your auth token in as a string.}
+\item{use_auth_token}{Optional read token passed as \code{token} to
+Transformers. Leave it as \code{NULL} to use the Python client's
+default authentication. For private models, obtain the value from
+\code{Sys.getenv("HF_TOKEN")} instead of storing it in source code.}
 }
 \value{
-an AutoModel object for a specific task
+A Python model object accessed through \pkg{reticulate}.
 }
 \description{
-Use this function when you need to load an AutoModel for a specific task separate to a pipeline.
-The model's config should come ready-equipped for a specific task according to what you input as model_type.
+Load a Python model when you need direct access to its configuration
+or weights. The active Python environment must have Transformers and
+a compatible backend installed. The first call may download model files.
 }
 \examples{
 \dontrun{
 model <- hf_load_AutoModel_for_task(
-  "AutoModelForSequenceClassification",
-  "distilbert-base-uncased-finetuned-sst-2-english"
+  model_type = "AutoModelForSequenceClassification",
+  model_id = "cardiffnlp/twitter-roberta-base-sentiment-latest"
 )
+model$config$num_labels
 }
 }
 \seealso{
-\url{https://huggingface.co/transformers/v3.0.2/model_doc/auto.html}
+\code{\link{hf_load_pipeline}()},
+  \url{https://huggingface.co/docs/transformers/model_doc/auto}
 }

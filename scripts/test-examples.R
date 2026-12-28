@@ -22,6 +22,16 @@ cat("Testing", version, "from", find.package("huggingfaceR"), "\n")
 probability <- function(x) is.numeric(x) && length(x) == 1L && x >= 0 && x <= 1
 checks <- alist(
   public_imdb = nrow(labels) == 5 && !"text" %in% names(labels),
+  public_identifiers = "distilbert/distilbert-base-uncased" %in% ids$model &&
+    any(grepl("^dataset:.*imdb", imdb_tags, ignore.case = TRUE)),
+  public_tag_lookup = any(startsWith(tags, "dataset:")) &&
+    length(repos$dataset_id) > 0,
+  public_model_ids = "distilbert" %in% authors &&
+    "distilbert/distilbert-base-uncased" %in% ids$model,
+  public_tag_filters = "en" %in% languages && "transformers" %in% libraries &&
+    "license:mit" %in% licenses,
+  public_filtered = nrow(models) > 0 && nrow(models) <= 5 &&
+    all(c("model_id", "task") %in% names(models)),
   public_catalog = nrow(candidates) > 0,
   public_search = nrow(models) > 0 && nrow(models) <= 3,
   public_download = nrow(files) > 0 && file.size(readme) > 0,

@@ -2,15 +2,16 @@
 % Please edit documentation in R/huggingface_hub.R
 \name{hf_list_models}
 \alias{hf_list_models}
-\title{List Models}
+\title{List Public Model IDs}
 \usage{
 hf_list_models(pattern = NULL)
 }
 \arguments{
-\item{pattern}{A search term or regular expression. Defaults to NULL (return all results).}
+\item{pattern}{A case-insensitive regular expression, or \code{NULL} for
+all results. Use \code{^} and \code{$} to match a complete value.}
 }
 \value{
-A tibble with a `model` column containing matching model IDs.
+A tibble with a \code{model} column containing matching model IDs.
 }
 \description{
 List public model IDs on the Hub. A plain search term can narrow the
@@ -18,9 +19,12 @@ request. Omitting the pattern or using a complex regular expression can
 require scanning the entire catalog. For a limited number of results,
 use \code{\link{hf_search_models}()}.
 }
+\details{
+This function queries public Hub metadata directly from R without Python.
+}
 \examples{
 \dontrun{
-hf_list_models("bert-base-cased")
+hf_list_models("^distilbert/distilbert-base-uncased$")
 }
 }
 \seealso{

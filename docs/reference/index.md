@@ -222,6 +222,23 @@ repositories.
 - [`hf_dataset_info()`](https://farach.github.io/huggingfaceR/reference/hf_dataset_info.md)
   : Get Dataset Information
 
+## Public Hub listings
+
+Look up model IDs, authors and tags directly from R without Python.
+
+- [`hf_list_authors()`](https://farach.github.io/huggingfaceR/reference/hf_list_authors.md)
+  : List Model Authors on the Hub
+- [`hf_list_datasets()`](https://farach.github.io/huggingfaceR/reference/hf_list_datasets.md)
+  : List Dataset Tags Used by Models
+- [`hf_list_languages()`](https://farach.github.io/huggingfaceR/reference/hf_list_languages.md)
+  : List Languages
+- [`hf_list_libraries()`](https://farach.github.io/huggingfaceR/reference/hf_list_libraries.md)
+  : List Libraries
+- [`hf_list_licenses()`](https://farach.github.io/huggingfaceR/reference/hf_list_licenses.md)
+  : List Licenses
+- [`hf_list_models()`](https://farach.github.io/huggingfaceR/reference/hf_list_models.md)
+  : List Public Model IDs
+
 ## Datasets
 
 Load, search, filter, and summarize dataset splits from the Hub.
@@ -332,25 +349,13 @@ Functions from earlier versions. These may require Python/reticulate.
 - [`hf_load_model()`](https://farach.github.io/huggingfaceR/reference/hf_load_model.md)
   : Load a pre-trained AutoModel object from Hugging Face
 - [`hf_load_AutoModel_for_task()`](https://farach.github.io/huggingfaceR/reference/hf_load_AutoModel_for_task.md)
-  : Import a pre-trained AutoModel object for a specific task.
+  : Load a Transformers Model for a Specific Task
 - [`hf_load_pipeline()`](https://farach.github.io/huggingfaceR/reference/hf_load_pipeline.md)
   : Load a pipeline object from Hugging Face - pipelines usually include
   a model, tokenizer and task.
 - [`hf_load_sentence_model()`](https://farach.github.io/huggingfaceR/reference/hf_load_sentence_model.md)
   : Load a Sentence Transformers model to extract sentence/document
   embeddings
-- [`hf_list_authors()`](https://farach.github.io/huggingfaceR/reference/hf_list_authors.md)
-  : List Authors
-- [`hf_list_datasets()`](https://farach.github.io/huggingfaceR/reference/hf_list_datasets.md)
-  : List Datasets
-- [`hf_list_languages()`](https://farach.github.io/huggingfaceR/reference/hf_list_languages.md)
-  : List Languages
-- [`hf_list_libraries()`](https://farach.github.io/huggingfaceR/reference/hf_list_libraries.md)
-  : List Libraries
-- [`hf_list_licenses()`](https://farach.github.io/huggingfaceR/reference/hf_list_licenses.md)
-  : List Licenses
-- [`hf_list_models()`](https://farach.github.io/huggingfaceR/reference/hf_list_models.md)
-  : List Models
 - [`hf_inference()`](https://farach.github.io/huggingfaceR/reference/hf_inference.md)
   : Inference using a downloaded Hugging Face model or pipeline, or
   using the Inference API

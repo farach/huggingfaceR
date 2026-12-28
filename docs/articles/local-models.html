@@ -37,7 +37,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -164,6 +164,40 @@ process finished successfully. The automated real-model runs for this
 workflow use native Linux CPU runners.</p>
 </div>
 <div class="section level2">
+<h2 id="when-do-i-need-a-python-model-object">When do I need a Python model object?<a class="anchor" aria-label="anchor" href="#when-do-i-need-a-python-model-object"></a>
+</h2>
+<p>Use <code><a href="../reference/hf_list_models.html">hf_list_models()</a></code> to check a repository ID or
+<code><a href="../reference/hf_list_datasets.html">hf_list_datasets()</a></code> to look up dataset tags. Those lookups
+use the public Hub API directly from R. They require network access and
+leave the Python session alone.</p>
+<p>If you need the classification head or configuration, load a
+Transformers model. The first call can download the weights. Use a
+Python environment with Transformers and PyTorch installed, as described
+above.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_load_AutoModel_for_task.html">hf_load_AutoModel_for_task</a></span><span class="op">(</span></span>
+<span>  model_type <span class="op">=</span> <span class="st">"AutoModelForSequenceClassification"</span>,</span>
+<span>  model_id <span class="op">=</span> <span class="st">"cardiffnlp/twitter-roberta-base-sentiment-latest"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">model</span><span class="op">$</span><span class="va">config</span><span class="op">$</span><span class="va">num_labels</span></span>
+<span><span class="va">model</span><span class="op">$</span><span class="va">config</span><span class="op">$</span><span class="va">id2label</span></span></code></pre></div>
+<p>Inspect the label mapping before interpreting a class index. For a
+prediction table, follow the <code><a href="../reference/hf_classify_local.html">hf_classify_local()</a></code> workflow
+below.</p>
+<p>For a private model, keep the R argument <code>use_auth_token</code>.
+The helper passes it to Transformers as <code>token</code>. Read the
+value from the environment and use an ID you have permission to
+access.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"HF_PRIVATE_MODEL_ID"</span><span class="op">)</span></span>
+<span><span class="va">token</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"HF_TOKEN"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">token</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">private_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_load_AutoModel_for_task.html">hf_load_AutoModel_for_task</a></span><span class="op">(</span></span>
+<span>  model_type <span class="op">=</span> <span class="st">"AutoModelForSequenceClassification"</span>,</span>
+<span>  model_id <span class="op">=</span> <span class="va">id</span>, use_auth_token <span class="op">=</span> <span class="va">token</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="download-reproducible-model-snapshots">Download reproducible model snapshots<a class="anchor" aria-label="anchor" href="#download-reproducible-model-snapshots"></a>
 </h2>
 <p>Pin a full commit revision rather than relying on a moving
@@ -171,7 +205,7 @@ workflow use native Linux CPU runners.</p>
 version-aware cache and preserves the repository’s subdirectories. It
 retrieves safetensors weights and standard configuration/tokenizer
 files, not every alternative model format.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cache_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span></span>
 <span>  <span class="st">"HF_LOCAL_CACHE_DIR"</span>,</span>
 <span>  unset <span class="op">=</span> <span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/userdir.html" class="external-link">R_user_dir</a></span><span class="op">(</span><span class="st">"huggingfaceR"</span>, <span class="st">"cache"</span><span class="op">)</span></span>
@@ -196,7 +230,7 @@ files, not every alternative model format.</p>
 <p>Downloading again reuses the cache. A snapshot is a directory
 containing the model’s files, not a single weight file. For example, the
 embedding model also needs its pooling configuration:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">embedding_path</span>, pattern <span class="op">=</span> <span class="st">"config.json$"</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -204,12 +238,12 @@ embedding model also needs its pooling configuration:</p>
 </h2>
 <p>Loading from a downloaded directory uses local files only. Tokenizer
 and model components come from the same snapshot.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">embedding_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_load_local_model.html">hf_load_local_model</a></span><span class="op">(</span></span>
 <span>  <span class="va">embedding_path</span>, task <span class="op">=</span> <span class="st">"embed"</span>, local_files_only <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">embedding_model</span></span></code></pre></div>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sentences</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"The cat sat on the mat."</span>,</span>
 <span>  <span class="st">"A feline is resting on a rug."</span>,</span>
@@ -225,7 +259,7 @@ and model components come from the same snapshot.</p>
 <p>The output has the same <code>text</code>, <code>embedding</code>,
 and <code>n_dims</code> columns as <code><a href="../reference/hf_embed.html">hf_embed()</a></code>. Each
 embedding is a numeric vector in a list-column.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">similarities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_similarity.html">hf_similarity</a></span><span class="op">(</span><span class="va">embeddings</span><span class="op">)</span></span>
 <span><span class="va">similarities</span></span>
 <span></span>
@@ -241,7 +275,7 @@ them for retrieval.</p>
 <div class="section level2">
 <h2 id="classify-text-locally">Classify text locally<a class="anchor" aria-label="anchor" href="#classify-text-locally"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">classifier</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_load_local_model.html">hf_load_local_model</a></span><span class="op">(</span></span>
 <span>  <span class="va">classifier_path</span>, task <span class="op">=</span> <span class="st">"classify"</span>, local_files_only <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
@@ -270,7 +304,7 @@ chunks.</p>
 <div class="section level2">
 <h2 id="missing-values-repeated-text-and-reuse">Missing values, repeated text, and reuse<a class="anchor" aria-label="anchor" href="#missing-values-repeated-text-and-reuse"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_classify_local.html">hf_classify_local</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">reviews</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="cn">NA_character_</span>, <span class="va">reviews</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>, <span class="va">classifier</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/hf_embed_local.html">hf_embed_local</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sentences</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="cn">NA_character_</span>, <span class="va">sentences</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>, <span class="va">embedding_model</span><span class="op">)</span></span></code></pre></div>
 <p>Input order and duplicates are preserved. Missing text produces
@@ -290,7 +324,7 @@ in the next session.</p>
 <p>Once both the Python dependencies and model snapshots are present,
 start a new R session with the Hub offline flag set before initializing
 Python:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>HF_HUB_OFFLINE <span class="op">=</span> <span class="st">"1"</span>, TRANSFORMERS_OFFLINE <span class="op">=</span> <span class="st">"1"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://farach.github.io/huggingfaceR/">huggingfaceR</a></span><span class="op">)</span></span>
 <span></span>
@@ -323,7 +357,7 @@ needs about 293 MiB, before model memory and other allocations.</p>
 R-side chunks. Write each result to disk or pass it to a downstream
 consumer instead of retaining every embedding in memory. This small
 example only records row counts:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">indices</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">sentences</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">sentences</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">indices</span>, <span class="kw">function</span><span class="op">(</span><span class="va">index</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">batch</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_embed_local.html">hf_embed_local</a></span><span class="op">(</span><span class="va">sentences</span><span class="op">[</span><span class="va">index</span><span class="op">]</span>, <span class="va">embedding_model</span><span class="op">)</span></span>
@@ -347,7 +381,7 @@ timings are descriptive, not a promise of performance on another machine
 or evidence of a statistically established speedup. The profiling
 artifacts also contain R-only result-shaping measurements and
 <code><a href="https://rdrr.io/r/utils/Rprof.html" class="external-link">Rprof()</a></code> call summaries.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">profile_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"HF_LOCAL_PROFILE_DIR"</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">profile_dir</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">timing</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">profile_dir</span>, <span class="st">"comparison.csv"</span><span class="op">)</span><span class="op">)</span></span>
@@ -373,7 +407,7 @@ performance baseline.</p>
 <p>Rendering is opt-in so ordinary package checks do not install Python
 or download models. From an installation containing these functions, set
 <code>HF_RUN_LOCAL_EXAMPLES=true</code> and render this source:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>HF_RUN_LOCAL_EXAMPLES <span class="op">=</span> <span class="st">"true"</span><span class="op">)</span></span>
 <span><span class="fu">rmarkdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">render</a></span><span class="op">(</span><span class="st">"vignettes/local-models.Rmd"</span><span class="op">)</span></span></code></pre></div>
 <p>The repository’s <code>scripts/test-local-models.R</code>
@@ -381,7 +415,7 @@ independently exercises downloads, real predictions, output shapes,
 missing values, and cached offline reuse in a fresh R process. It also
 rejects an incomplete embedding snapshot. Its online and offline modes
 compare numeric outputs.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">metadata</span> <span class="op">&lt;-</span> <span class="fu">reticulate</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/import.html" class="external-link">import</a></span><span class="op">(</span><span class="st">"importlib.metadata"</span><span class="op">)</span></span>
 <span><span class="va">python_packages</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"torch"</span>, <span class="st">"transformers"</span>, <span class="st">"sentence-transformers"</span>, <span class="st">"huggingface-hub"</span>, <span class="st">"numpy"</span></span>

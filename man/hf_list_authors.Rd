@@ -2,12 +2,13 @@
 % Please edit documentation in R/huggingface_hub.R
 \name{hf_list_authors}
 \alias{hf_list_authors}
-\title{List Authors}
+\title{List Model Authors on the Hub}
 \usage{
 hf_list_authors(pattern = NULL)
 }
 \arguments{
-\item{pattern}{A search term or regular expression. Defaults to NULL (return all results).}
+\item{pattern}{A case-insensitive regular expression, or \code{NULL} for
+all results. Use \code{^} and \code{$} to match a complete value.}
 }
 \value{
 A character vector of matching model authors.
@@ -17,9 +18,12 @@ List authors of public models on the Hub. A plain search term can narrow
 the request. Omitting the pattern or using a complex regular expression
 can require scanning the entire model catalog.
 }
+\details{
+This function queries public Hub metadata directly from R without Python.
+}
 \examples{
 \dontrun{
-hf_list_authors(pattern = "^sam")
+hf_list_authors(pattern = "^distilbert$")
 }
 }
 \seealso{
