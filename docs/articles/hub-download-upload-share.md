@@ -111,13 +111,13 @@ basic Git LFS transfers. Use a client with multipart LFS or Xet support
 when the repository requires it.
 
 \
-`repo_id`` ``<-`` ``"your-username/analysis-results"`\
+`repo_id`` ``<-`` `[`paste0`](https://rdrr.io/r/base/paste.html)`(`[`hf_whoami`](https://farach.github.io/huggingfaceR/reference/hf_whoami.md)`(``)``$``name``, ``"/"``, `[`basename`](https://rdrr.io/r/base/basename.html)`(`[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``"analysis-results-"``)``)``)`\
 \
 [`hf_create_repo`](https://farach.github.io/huggingfaceR/reference/hf_create_repo.md)`(`\
 `  ``repo_id``,`\
 `  repo_type ``=`` ``"dataset"``,`\
 `  private ``=`` ``TRUE``,`\
-`  exist_ok ``=`` ``TRUE``,`\
+`  exist_ok ``=`` ``FALSE``,`\
 `  confirm ``=`` ``TRUE`\
 `)`\
 \
@@ -134,9 +134,10 @@ when the repository requires it.
 `  confirm ``=`` ``TRUE`\
 `)`
 
-Destructive deletes are more heavily guarded:
+Only run the next chunk for the temporary dataset you just created.
+Check `repo_id` first. Deletion is permanent and
 [`hf_delete_repo()`](https://farach.github.io/huggingfaceR/reference/hf_delete_repo.md)
-also refuses to run when `CI=true`.
+refuses to run when `CI=true`.
 
 \
 [`hf_delete_repo`](https://farach.github.io/huggingfaceR/reference/hf_delete_repo.md)`(``repo_id``, repo_type ``=`` ``"dataset"``, confirm ``=`` ``TRUE``)`

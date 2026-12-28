@@ -340,13 +340,13 @@ check that the provider serves your chosen model for that task.
 `# Choose a model after checking provider availability`\
 [`hf_chat`](https://farach.github.io/huggingfaceR/reference/hf_chat.md)`(`\
 `  ``"Explain the bias-variance tradeoff"``,`\
-`  model ``=`` ``"mistralai/Mistral-7B-Instruct-v0.3"`\
+`  model ``=`` ``"Qwen/Qwen2.5-72B-Instruct"`\
 `)`\
 \
 `# Use a specific provider with the :provider suffix`\
 [`hf_chat`](https://farach.github.io/huggingfaceR/reference/hf_chat.md)`(`\
 `  ``"What is tidymodels?"``,`\
-`  model ``=`` ``"meta-llama/Llama-3-8B-Instruct:together"`\
+`  model ``=`` ``"meta-llama/Llama-3.1-8B-Instruct:groq"`\
 `)`
 
 ### Finding Available Models

@@ -11,15 +11,18 @@ media files are sent to the selected provider.
 
 [`hf_transcribe()`](https://farach.github.io/huggingfaceR/reference/hf_transcribe.md)
 accepts a local audio path, URL, or raw vector and returns a tibble with
-transcript text. Set `return_timestamps = "word"` when the model
-supports word-level chunks.
+transcript text. The default model is `openai/whisper-large-v3-turbo`.
+If you need word timing, request `return_timestamps = "word"` with
+`api = "router"`. The task API can omit the final end time. The first
+three entries below show each `word` with its `start` and `end` times in
+seconds.
 
 \
 `audio`` ``<-`` ``"https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"`\
 \
-`transcript`` ``<-`` `[`hf_transcribe`](https://farach.github.io/huggingfaceR/reference/hf_transcribe.md)`(``audio``, return_timestamps ``=`` ``"word"``)`\
+`transcript`` ``<-`` `[`hf_transcribe`](https://farach.github.io/huggingfaceR/reference/hf_transcribe.md)`(``audio``, return_timestamps ``=`` ``"word"``, api ``=`` ``"router"``)`\
 `transcript``$``text`\
-`transcript``$``chunks``[[``1``]``]`
+[`head`](https://rdrr.io/r/utils/head.html)`(``transcript``$``chunks``[[``1``]``]``, ``3``)`
 
 Transcripts are ordinary text, so you can pipe them into other package
 features:

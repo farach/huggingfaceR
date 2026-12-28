@@ -17,7 +17,7 @@ speech recognition via the Hugging Face Inference Providers API."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -107,13 +107,13 @@ paths/URLs.</p></dd>
 
 
 <dt id="arg-return-timestamps">return_timestamps<a class="anchor" aria-label="anchor" href="#arg-return-timestamps"></a></dt>
-<dd><p>Logical or character. Use `FALSE` for text only,
-`TRUE` for chunk timestamps, or a model-supported value such as `"word"`.</p></dd>
+<dd><p>Logical or character. Use <code>FALSE</code> for text only,
+<code>TRUE</code> for chunk timestamps, or a model-supported value such as <code>"word"</code>.</p></dd>
 
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
 <dd><p>Character string. Model ID from Hugging Face Hub. Default:
-"openai/whisper-large-v3".</p></dd>
+"openai/whisper-large-v3-turbo".</p></dd>
 
 
 <dt id="arg-token">token<a class="anchor" aria-label="anchor" href="#arg-token"></a></dt>
@@ -145,7 +145,7 @@ default for every per-input function.</p></dd>
 
 
 <dt id="arg-api">api<a class="anchor" aria-label="anchor" href="#arg-api"></a></dt>
-<dd><p>Use `"router"` for multipart transcription or `"task"` for raw
+<dd><p>Use <code>"router"</code> for multipart transcription or <code>"task"</code> for raw
 audio. Auto keeps the task API for the default Whisper model and dedicated
 endpoints, and uses the router for other hosted models or router options.</p></dd>
 
@@ -156,7 +156,10 @@ endpoints, and uses the router for other hosted models or router options.</p></d
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with columns: audio, text, chunks.</p>
+    <p>A tibble with columns <code>audio</code>, <code>text</code> and <code>chunks</code>. With
+<code>api = "router"</code> and <code>return_timestamps = "word"</code>, each entry of
+<code>chunks</code> holds a list of words with <code>word</code>, <code>start</code> and <code>end</code> fields.
+Times are in seconds. The task API can omit the final end time.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -167,7 +170,9 @@ endpoints, and uses the router for other hosted models or router options.</p></d
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="fu">hf_transcribe</span><span class="op">(</span><span class="st">"interview.flac"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">hf_transcribe</span><span class="op">(</span><span class="st">"interview.flac"</span>, return_timestamps <span class="op">=</span> <span class="st">"word"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">transcript</span> <span class="op">&lt;-</span> <span class="fu">hf_transcribe</span><span class="op">(</span><span class="st">"interview.flac"</span>, return_timestamps <span class="op">=</span> <span class="st">"word"</span>,</span></span>
+<span class="r-in"><span>                            api <span class="op">=</span> <span class="st">"router"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">transcript</span><span class="op">$</span><span class="va">chunks</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

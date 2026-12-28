@@ -1,9 +1,12 @@
 ## Submission type
 
-This update of huggingfaceR from 2.4.0 to 2.5.2 adds tools to manage
+This update of huggingfaceR from 2.4.0 to 2.5.3 adds tools to manage
 dedicated Hugging Face Inference Endpoints and expands support for
 inference providers, chat, media tasks and dataset access. Batch
 classification now preserves input order when reviews are missing.
+This release also updates the speech transcription model, accepts
+empty or plain text replies to Hub deletion requests and supports
+both names of the text argument in Sentence Transformers.
 The package imports curl and openssl for HTTP and upload operations.
 
 ## Checks
@@ -16,7 +19,7 @@ before uploading if the check reports any errors, warnings or notes.
 The same source revision passed R CMD check --as-cran --no-manual
 on Linux with R-devel, R-release and R-oldrel-1, and on Windows and
 macOS with R-release. See the results at
-https://github.com/farach/huggingfaceR/actions/runs/52203850677.
+https://github.com/farach/huggingfaceR/actions/runs/52206842890.
 
 The CRAN index lists no reverse dependencies.
 

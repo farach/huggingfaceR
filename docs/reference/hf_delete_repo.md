@@ -30,7 +30,8 @@ hf_delete_repo(repo_id, repo_type = "model", token = NULL, confirm = FALSE)
 
 ## Value
 
-The parsed Hub API response.
+The Hub response as text or parsed JSON, or invisible `TRUE` for an
+empty success response.
 
 ## Examples
 

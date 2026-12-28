@@ -219,10 +219,14 @@ request. The result keeps the input order, including missing rows.
 
 ## Multimodal
 
+Use the router for word timestamps. The default transcription model is
+`openai/whisper-large-v3-turbo`. Inspect the first three words in
+`chunks[[1]]` to see their start and end times in seconds.
+
 \
 `# Audio transcription`\
 `audio`` ``<-`` ``"https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"`\
-`transcript`` ``<-`` `[`hf_transcribe`](https://farach.github.io/huggingfaceR/reference/hf_transcribe.md)`(``audio``, return_timestamps ``=`` ``"word"``)`\
+`transcript`` ``<-`` `[`hf_transcribe`](https://farach.github.io/huggingfaceR/reference/hf_transcribe.md)`(``audio``, return_timestamps ``=`` ``"word"``, api ``=`` ``"router"``)`\
 [`substr`](https://rdrr.io/r/base/substr.html)`(``transcript``$``text``, ``1``, ``120``)`\
 [`head`](https://rdrr.io/r/utils/head.html)`(``transcript``$``chunks``[[``1``]``]``, ``3``)`\
 \
@@ -369,7 +373,7 @@ uses the Hub’s field names, including `id` for the repository.
 `readme`` ``<-`` `[`hf_hub_download`](https://farach.github.io/huggingfaceR/reference/hf_hub_download.md)`(``repo``, ``"README.md"``)`\
 [`readLines`](https://rdrr.io/r/base/readLines.html)`(``readme``, n ``=`` ``3``)`
 
-## Guides for 2.5.2
+## Guides for 2.5.3
 
 The [local model
 guide](https://farach.github.io/huggingfaceR/articles/local-models.html)

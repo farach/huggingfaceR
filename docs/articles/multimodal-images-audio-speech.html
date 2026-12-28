@@ -37,7 +37,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -124,15 +124,18 @@ and media files are sent to the selected provider.</p>
 <h2 id="transcribe-interviews-and-podcasts">Transcribe interviews and podcasts<a class="anchor" aria-label="anchor" href="#transcribe-interviews-and-podcasts"></a>
 </h2>
 <p><code><a href="../reference/hf_transcribe.html">hf_transcribe()</a></code> accepts a local audio path, URL, or raw
-vector and returns a tibble with transcript text. Set
-<code>return_timestamps = "word"</code> when the model supports
-word-level chunks.</p>
+vector and returns a tibble with transcript text. The default model is
+<code>openai/whisper-large-v3-turbo</code>. If you need word timing,
+request <code>return_timestamps = "word"</code> with
+<code>api = "router"</code>. The task API can omit the final end time.
+The first three entries below show each <code>word</code> with its
+<code>start</code> and <code>end</code> times in seconds.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">audio</span> <span class="op">&lt;-</span> <span class="st">"https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"</span></span>
 <span></span>
-<span><span class="va">transcript</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_transcribe.html">hf_transcribe</a></span><span class="op">(</span><span class="va">audio</span>, return_timestamps <span class="op">=</span> <span class="st">"word"</span><span class="op">)</span></span>
+<span><span class="va">transcript</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_transcribe.html">hf_transcribe</a></span><span class="op">(</span><span class="va">audio</span>, return_timestamps <span class="op">=</span> <span class="st">"word"</span>, api <span class="op">=</span> <span class="st">"router"</span><span class="op">)</span></span>
 <span><span class="va">transcript</span><span class="op">$</span><span class="va">text</span></span>
-<span><span class="va">transcript</span><span class="op">$</span><span class="va">chunks</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">transcript</span><span class="op">$</span><span class="va">chunks</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <p>Transcripts are ordinary text, so you can pipe them into other
 package features:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">

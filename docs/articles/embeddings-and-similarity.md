@@ -308,8 +308,9 @@ within provider rate limits. The `max_active` parameter controls how
 many concurrent requests to allow.
 
 \
-`# Read your own corpus and embed its lines in parallel`\
-`large_corpus`` ``<-`` `[`readLines`](https://rdrr.io/r/base/readLines.html)`(``"corpus.txt"``)`\
+`# Try the twelve articles above before sending your own data.`\
+`large_corpus`` ``<-`` ``articles``$``text`\
+`# For one text per line, use large_corpus <- readLines("corpus.txt")`\
 `results`` ``<-`` `[`hf_embed_batch`](https://farach.github.io/huggingfaceR/reference/hf_embed_batch.md)`(`\
 ` ``large_corpus``,`\
 ` batch_size ``=`` ``100``,   ``# texts per API request`\

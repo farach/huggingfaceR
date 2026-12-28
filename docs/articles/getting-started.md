@@ -216,7 +216,7 @@ Extract candidate fields and verify them against the source text.
 `audio`` ``<-`` ``"https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"`\
 `image`` ``<-`` ``"https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/cats.png"`\
 \
-`transcript`` ``<-`` `[`hf_transcribe`](https://farach.github.io/huggingfaceR/reference/hf_transcribe.md)`(``audio``, return_timestamps ``=`` ``"word"``)`\
+`transcript`` ``<-`` `[`hf_transcribe`](https://farach.github.io/huggingfaceR/reference/hf_transcribe.md)`(``audio``, return_timestamps ``=`` ``"word"``, api ``=`` ``"router"``)`\
 [`substr`](https://rdrr.io/r/base/substr.html)`(``transcript``$``text``, ``1``, ``120``)`\
 \
 [`hf_classify_image`](https://farach.github.io/huggingfaceR/reference/hf_classify_image.md)`(``image``, top_k ``=`` ``3``)`\

@@ -1,12 +1,12 @@
-name: huggingfaceR 2.5.2 CRAN submission
+name: huggingfaceR 2.5.3 CRAN submission
 run-name: ${{ github.event_name == 'schedule' && 'January 8 CRAN submission' || 'CRAN rehearsal (no upload)' }}
 
 on:
   workflow_dispatch: {}
   pull_request:
     paths:
-      - '.github/workflows/cran-2.5.2.yaml'
-      - '.github/cran-2.5.2.R'
+      - '.github/workflows/cran-2.5.3.yaml'
+      - '.github/cran-2.5.3.R'
       - 'cran-comments.md'
   schedule:
     # 09:00 and 09:37 Eastern. GitHub cron has no year field.
@@ -17,7 +17,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: huggingfaceR-cran-2.5.2-${{ github.event_name == 'schedule' && 'live' || github.run_id }}
+  group: huggingfaceR-cran-2.5.3-${{ github.event_name == 'schedule' && 'live' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -28,11 +28,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      ARCHIVE: huggingfaceR_2.5.2.tar.gz
-      SHA256: 52c238537ed4c6944ee55d0fd761c1dc0f2fbad1195b18c73ab54c8d1ff5f948
-      # R-release source from run 52203850677, retained until 2027-03-28.
-      ARTIFACT: '18012678692'
-      RELEASE: b541fda994cb248318e8253e66411aeb5414ff14
+      ARCHIVE: huggingfaceR_2.5.3.tar.gz
+      SHA256: f9dca2cbcdd1d7d3a29295498145de235677d2d8164d11e1501f19f3deac537b
+      # R-release source from run 52206842890, retained until 2027-03-28.
+      ARTIFACT: '18013554369'
+      RELEASE: 03fe64448c0a347164e0038e2ffea091645adb74
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '1'
     steps:
@@ -45,7 +45,7 @@ jobs:
         run: |
           # A future release may replace the submission notes after this artifact expires.
           if [[ "$(date +%F)" > 2027-01-08 ]]; then
-            echo "The 2.5.2 submission window has ended." >> "$GITHUB_STEP_SUMMARY"
+            echo "The 2.5.3 submission window has ended." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
@@ -59,7 +59,7 @@ jobs:
 
           # Serialize both schedules. A failed or ambiguous POST must never be retried.
           api="repos/$GITHUB_REPOSITORY/actions"
-          runs=$(gh api "$api/workflows/cran-2.5.2.yaml/runs?event=schedule&per_page=100")
+          runs=$(gh api "$api/workflows/cran-2.5.3.yaml/runs?event=schedule&per_page=100")
           jq -e --argjson id "$GITHUB_RUN_ID" '
             .total_count == (.workflow_runs | length) and any(.workflow_runs[]; .id == $id)
           ' <<< "$runs" > /dev/null
@@ -81,7 +81,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Extract the checked 2.5.2 source from the R-release results
+      - name: Extract the checked 2.5.3 source from the R-release results
         if: steps.gate.outputs.mode
         env:
           GH_TOKEN: ${{ github.token }}
@@ -130,10 +130,10 @@ jobs:
         if: steps.gate.outputs.mode
         env:
           MODE: ${{ steps.gate.outputs.mode }}
-        run: Rscript --vanilla .github/cran-2.5.2.R rehearse
+        run: Rscript --vanilla .github/cran-2.5.3.R rehearse
 
       - name: Submit once
         if: github.event_name == 'schedule' && github.run_attempt == '1' && steps.gate.outputs.mode == 'submit'
         run: |
           echo "$SHA256  $ARCHIVE" | sha256sum --check
-          Rscript --vanilla .github/cran-2.5.2.R submit
+          Rscript --vanilla .github/cran-2.5.3.R submit
