@@ -1,5 +1,25 @@
 # Changelog
 
+## huggingfaceR 2.5.2
+
+### Hub discovery and Python compatibility
+
+- Look up model IDs, authors, dataset tags, languages, libraries and
+  licenses directly from R. The six `hf_list_*()` helpers updated in
+  [\#85](https://github.com/farach/huggingfaceR/pull/85) use the public
+  Hub API and no longer depend on the retired Python class
+  `ModelSearchArguments`. Use
+  [`hf_list_datasets()`](https://farach.github.io/huggingfaceR/reference/hf_list_datasets.md)
+  for model tags and
+  [`hf_search_datasets()`](https://farach.github.io/huggingfaceR/reference/hf_search_datasets.md)
+  for dataset repositories.
+- [`hf_load_AutoModel_for_task()`](https://farach.github.io/huggingfaceR/reference/hf_load_AutoModel_for_task.md)
+  passes the model ID directly to Transformers. Existing R calls can
+  keep using `use_auth_token`. The package passes its value as the
+  Python argument `token`.
+- The Hub and local model guides now show when Python is needed, how to
+  inspect tag IDs and how to load a task-specific model.
+
 ## huggingfaceR 2.5.1
 
 ### Documentation
@@ -17,7 +37,7 @@
   topic example now describes the word counts returned by
   [`hf_extract_topics()`](https://farach.github.io/huggingfaceR/reference/hf_extract_topics.md).
 - Website examples distinguish computed values from calls that require a
-  provider. This release leaves the R functions unchanged from 2.5.0.
+  provider.
 
 ## huggingfaceR 2.5.0
 

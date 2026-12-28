@@ -1,6 +1,7 @@
 # List Licenses
 
-List Model Licenses
+Find license IDs by name or label. Keep the `license:` prefix when using
+the result as a model tag.
 
 ## Usage
 
@@ -12,12 +13,17 @@ hf_list_licenses(pattern = NULL)
 
 - pattern:
 
-  A search term or regular expression. Defaults to NULL (return all
-  results).
+  A case-insensitive regular expression, or `NULL` for all results. Use
+  `^` and `$` to match a complete value.
 
 ## Value
 
 A character vector of matching license identifiers.
+
+## Details
+
+This function queries public Hub metadata directly from R without
+Python.
 
 ## See also
 
@@ -27,6 +33,6 @@ A character vector of matching license identifiers.
 
 ``` r
 if (FALSE) { # \dontrun{
-hf_list_licenses("mit")
+hf_list_licenses("^MIT$")
 } # }
 ```

@@ -30,6 +30,28 @@ helps explain why the mean is so much higher than the median. Open
 to see how missing task tags change the share of models in each
 category.
 
+## Find a model or a dataset tag without Python
+
+To check a model ID, use
+[`hf_list_models()`](https://farach.github.io/huggingfaceR/reference/hf_list_models.md).
+Its `model` column contains repository IDs. To look up a dataset tag
+used by model authors, use
+[`hf_list_datasets()`](https://farach.github.io/huggingfaceR/reference/hf_list_datasets.md).
+Both calls read public Hub metadata.
+
+\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`huggingfaceR`](https://farach.github.io/huggingfaceR/)`)`\
+`ids`` ``<-`` `[`hf_list_models`](https://farach.github.io/huggingfaceR/reference/hf_list_models.md)`(``"^distilbert/distilbert-base-uncased$"``)`\
+`ids``$``model`\
+`imdb_tags`` ``<-`` `[`hf_list_datasets`](https://farach.github.io/huggingfaceR/reference/hf_list_datasets.md)`(``"imdb"``)`\
+`imdb_tags`
+
+Keep the `dataset:` prefix when filtering models by tag. For dataset
+repositories, use `hf_search_datasets(search = "imdb", limit = 5)`. The
+[Hub
+guide](https://farach.github.io/huggingfaceR/articles/hub-datasets-and-modeling.html)
+also covers authors, languages, libraries and licenses.
+
 ## Try a public dataset
 
 No token is needed for this example. Check which IMDb splits exist, then
@@ -347,7 +369,13 @@ uses the Hub’s field names, including `id` for the repository.
 `readme`` ``<-`` `[`hf_hub_download`](https://farach.github.io/huggingfaceR/reference/hf_hub_download.md)`(``repo``, ``"README.md"``)`\
 [`readLines`](https://rdrr.io/r/base/readLines.html)`(``readme``, n ``=`` ``3``)`
 
-## Guides for 2.5.1
+## Guides for 2.5.2
+
+The [local model
+guide](https://farach.github.io/huggingfaceR/articles/local-models.html)
+shows how to load a task-specific Transformers model. Existing calls to
+[`hf_load_AutoModel_for_task()`](https://farach.github.io/huggingfaceR/reference/hf_load_AutoModel_for_task.md)
+can keep the R argument `use_auth_token`.
 
 - [Getting
   started](https://farach.github.io/huggingfaceR/articles/getting-started.html)

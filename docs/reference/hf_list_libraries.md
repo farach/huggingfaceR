@@ -1,6 +1,8 @@
 # List Libraries
 
-List Model Libraries
+Find library IDs by name or label. Pass an ID to the `library` argument
+of
+[`hf_search_models()`](https://farach.github.io/huggingfaceR/reference/hf_search_models.md).
 
 ## Usage
 
@@ -12,12 +14,17 @@ hf_list_libraries(pattern = NULL)
 
 - pattern:
 
-  A search term or regular expression. Defaults to NULL (return all
-  results).
+  A case-insensitive regular expression, or `NULL` for all results. Use
+  `^` and `$` to match a complete value.
 
 ## Value
 
-A character vector of matching library names.
+A character vector of matching library IDs.
+
+## Details
+
+This function queries public Hub metadata directly from R without
+Python.
 
 ## See also
 

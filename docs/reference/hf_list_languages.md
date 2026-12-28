@@ -1,6 +1,7 @@
 # List Languages
 
-List Model Languages
+Find language IDs by code or label. A language name can match more than
+one ID. Inspect the result before choosing a filter.
 
 ## Usage
 
@@ -12,12 +13,17 @@ hf_list_languages(pattern = NULL)
 
 - pattern:
 
-  A search term or regular expression. Defaults to NULL (return all
-  results).
+  A case-insensitive regular expression, or `NULL` for all results. Use
+  `^` and `$` to match a complete value.
 
 ## Value
 
 A character vector of matching language tags.
+
+## Details
+
+This function queries public Hub metadata directly from R without
+Python.
 
 ## See also
 
@@ -27,6 +33,6 @@ A character vector of matching language tags.
 
 ``` r
 if (FALSE) { # \dontrun{
-hf_list_languages("es")
+hf_list_languages("^English$")
 } # }
 ```
