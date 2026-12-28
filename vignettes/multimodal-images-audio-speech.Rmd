@@ -28,15 +28,18 @@ media files are sent to the selected provider.
 ## Transcribe interviews and podcasts
 
 `hf_transcribe()` accepts a local audio path, URL, or raw vector and returns a
-tibble with transcript text. Set `return_timestamps = "word"` when the model
-supports word-level chunks.
+tibble with transcript text. The default model is
+`openai/whisper-large-v3-turbo`. If you need word timing, request
+`return_timestamps = "word"` with `api = "router"`. The task API can
+omit the final end time. The first three entries below show each `word`
+with its `start` and `end` times in seconds.
 
 ```{r}
 audio <- "https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"
 
-transcript <- hf_transcribe(audio, return_timestamps = "word")
+transcript <- hf_transcribe(audio, return_timestamps = "word", api = "router")
 transcript$text
-transcript$chunks[[1]]
+head(transcript$chunks[[1]], 3)
 ```
 
 Transcripts are ordinary text, so you can pipe them into other package features:

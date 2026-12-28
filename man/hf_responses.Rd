@@ -39,7 +39,7 @@ messages, images or tool results.}
 \item{model}{Character string. Model ID from Hugging Face Hub.
 Default: "meta-llama/Llama-3.1-8B-Instruct". Append `:fastest` for
 throughput, `:cheapest` for price, or a `:provider` suffix to select
-a specific provider (e.g., "meta-llama/Llama-3.1-8B-Instruct:together").}
+a specific provider (e.g., "meta-llama/Llama-3.1-8B-Instruct:groq").}
 
 \item{instructions, system}{Optional instructions in the respective API format.}
 

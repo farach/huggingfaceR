@@ -3,12 +3,13 @@
 #' Transcribe speech from an audio file, URL, or raw vector using automatic
 #' speech recognition via the Hugging Face Inference Providers API.
 #'
+#' @md
 #' @param audio Audio input: a local file path, URL, raw vector, or vector/list of
 #'   paths/URLs.
 #' @param return_timestamps Logical or character. Use `FALSE` for text only,
 #'   `TRUE` for chunk timestamps, or a model-supported value such as `"word"`.
 #' @param model Character string. Model ID from Hugging Face Hub. Default:
-#'   "openai/whisper-large-v3".
+#'   "openai/whisper-large-v3-turbo".
 #' @param token Character string or NULL. API token for authentication.
 #' @param endpoint_url Character string or NULL. A custom Inference Endpoint URL.
 #' @param content_type Character string or NULL. MIME type to use for raw audio
@@ -20,14 +21,19 @@
 #' @param language Optional language code for router transcription.
 #' @param ... Additional scalar multipart fields such as prompt or temperature.
 #'
-#' @returns A tibble with columns: audio, text, chunks.
+#' @returns A tibble with columns `audio`, `text` and `chunks`. With
+#'   `api = "router"` and `return_timestamps = "word"`, each entry of
+#'   `chunks` holds a list of words with `word`, `start` and `end` fields.
+#'   Times are in seconds. The task API can omit the final end time.
 #' @export
 #' @seealso \url{https://huggingface.co/docs/inference-providers/tasks/automatic-speech-recognition}
 #'
 #' @examples
 #' \dontrun{
 #' hf_transcribe("interview.flac")
-#' hf_transcribe("interview.flac", return_timestamps = "word")
+#' transcript <- hf_transcribe("interview.flac", return_timestamps = "word",
+#'                             api = "router")
+#' head(transcript$chunks[[1]], 3)
 #' }
 hf_transcribe <- function(audio,
                           return_timestamps = FALSE,

@@ -1,16 +1,16 @@
-# One-time release of the tested 2.5.2 archive. Manual dispatch is read-only.
+# One-time release of the tested 2.5.3 archive. Manual dispatch is read-only.
 mode <- commandArgs(TRUE)
 stopifnot(length(mode) == 1L, mode %in% c("rehearse", "submit"))
-archive <- normalizePath("huggingfaceR_2.5.2.tar.gz", mustWork = TRUE)
+archive <- normalizePath("huggingfaceR_2.5.3.tar.gz", mustWork = TRUE)
 email <- "alexfarach@gmail.com"
 info <- read.dcf("huggingfaceR/DESCRIPTION")
-stopifnot(info[1, "Package"] == "huggingfaceR", info[1, "Version"] == "2.5.2",
+stopifnot(info[1, "Package"] == "huggingfaceR", info[1, "Version"] == "2.5.3",
           info[1, "Maintainer"] == paste0("Alex Farach <", email, ">"))
 stopifnot(file.exists("huggingfaceR/inst/doc/offline-models.html"),
           file.exists("huggingfaceR/vignettes/offline-models.Rmd"))
 log <- readLines("huggingfaceR.Rcheck/00check.log")
 tests <- readLines("huggingfaceR.Rcheck/tests/testthat.Rout")
-stopifnot(any(grepl("FAIL 0 | WARN 0 | SKIP 62 | PASS 1462", tests, fixed = TRUE)),
+stopifnot(any(grepl("FAIL 0 | WARN 0 | SKIP 62 | PASS 1469", tests, fixed = TRUE)),
           any(grepl("checking re-building of vignette outputs.*OK", log)),
           any(grepl("checking PDF version of manual.*OK", log)),
           any(grepl("checking HTML version of manual.*OK", log)))
@@ -86,7 +86,7 @@ check_cran <- function() {
 client <- devtools:::upload_cran
 stopifnot(identical(devtools:::cran_submission_url, paste0(portal, "index2.php")))
 comments <- readLines("cran-comments.md")
-stopifnot(any(grepl("2.4.0 to 2.5.2", comments, fixed = TRUE)))
+stopifnot(any(grepl("2.4.0 to 2.5.3", comments, fixed = TRUE)))
 writeLines(comments, "huggingfaceR/cran-comments.md")
 
 if (mode == "rehearse") {

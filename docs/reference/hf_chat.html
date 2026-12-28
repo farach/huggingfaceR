@@ -21,7 +21,7 @@ tool-capable model such as "Qwen/Qwen2.5-72B-Instruct".'><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -125,7 +125,7 @@ tool-capable model such as <code>"Qwen/Qwen2.5-72B-Instruct"</code>.</p>
 <dd><p>Character string. Model ID from Hugging Face Hub.
 Default: "meta-llama/Llama-3.1-8B-Instruct". Append `:fastest` for
 throughput, `:cheapest` for price, or a `:provider` suffix to select
-a specific provider (e.g., "meta-llama/Llama-3.1-8B-Instruct:together").</p></dd>
+a specific provider (e.g., "meta-llama/Llama-3.1-8B-Instruct:groq").</p></dd>
 
 
 <dt id="arg-max-tokens">max_tokens<a class="anchor" aria-label="anchor" href="#arg-max-tokens"></a></dt>
@@ -210,7 +210,7 @@ is supplied, `tokens_used` is estimated from the text length.</p></dd>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Use a specific provider</span></span></span>
-<span class="r-in"><span><span class="fu">hf_chat</span><span class="op">(</span><span class="st">"Hello!"</span>, model <span class="op">=</span> <span class="st">"meta-llama/Llama-3-8B-Instruct:together"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">hf_chat</span><span class="op">(</span><span class="st">"Hello!"</span>, model <span class="op">=</span> <span class="st">"meta-llama/Llama-3.1-8B-Instruct:groq"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Stream response deltas</span></span></span>
 <span class="r-in"><span><span class="fu">hf_chat</span><span class="op">(</span><span class="st">"Reply with exactly: OK"</span>, stream <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>

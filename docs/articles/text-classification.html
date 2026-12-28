@@ -37,7 +37,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -413,8 +413,9 @@ checkpointing.</p>
 concurrently. Use a small trial to check provider limits, costs and the
 fraction of failed requests.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Classify 5000 customer reviews in parallel</span></span>
-<span><span class="va">all_reviews</span> <span class="op">&lt;-</span> <span class="fu">read_csv</span><span class="op">(</span><span class="st">"customer_reviews.csv"</span><span class="op">)</span><span class="op">$</span><span class="va">text</span></span>
+<code class="sourceCode R"><span><span class="co"># Try the six reviews above before sending your own data.</span></span>
+<span><span class="va">all_reviews</span> <span class="op">&lt;-</span> <span class="va">customer_reviews</span><span class="op">$</span><span class="va">text</span></span>
+<span><span class="co"># For your own CSV, use all_reviews &lt;- read.csv("customer_reviews.csv")$text</span></span>
 <span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_classify_batch.html">hf_classify_batch</a></span><span class="op">(</span></span>
 <span>  <span class="va">all_reviews</span>,</span>

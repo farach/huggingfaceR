@@ -1,3 +1,19 @@
+# huggingfaceR 2.5.3
+
+## Inference and Hub fixes
+
+* `hf_transcribe()` now defaults to `openai/whisper-large-v3-turbo`.
+  To request a start and end time for each word, use
+  `return_timestamps = "word"` with `api = "router"`. The task API
+  can omit the last word's end time.
+* `hf_delete_repo()` handles plain text, JSON and empty success responses.
+  An empty success returns `TRUE` invisibly. HTTP errors still raise errors.
+* Local embeddings pass the text to Sentence Transformers by position.
+  This works with both names of the first argument, `sentences` and `inputs`.
+* The chat guide updates model and provider choices. The batch examples
+  now use the sample texts in the guides. See
+  [#87](https://github.com/farach/huggingfaceR/pull/87).
+
 # huggingfaceR 2.5.2
 
 ## Hub discovery and Python compatibility

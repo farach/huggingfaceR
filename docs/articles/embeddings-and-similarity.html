@@ -37,7 +37,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -446,8 +446,9 @@ parallel, which can reduce elapsed time within provider rate limits. The
 <code>max_active</code> parameter controls how many concurrent requests
 to allow.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Read your own corpus and embed its lines in parallel</span></span>
-<span><span class="va">large_corpus</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="st">"corpus.txt"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="co"># Try the twelve articles above before sending your own data.</span></span>
+<span><span class="va">large_corpus</span> <span class="op">&lt;-</span> <span class="va">articles</span><span class="op">$</span><span class="va">text</span></span>
+<span><span class="co"># For one text per line, use large_corpus &lt;- readLines("corpus.txt")</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_embed_batch.html">hf_embed_batch</a></span><span class="op">(</span></span>
 <span> <span class="va">large_corpus</span>,</span>
 <span> batch_size <span class="op">=</span> <span class="fl">100</span>,   <span class="co"># texts per API request</span></span>

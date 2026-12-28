@@ -10,7 +10,7 @@
 #' @param model Character string. Model ID from Hugging Face Hub.
 #'   Default: "meta-llama/Llama-3.1-8B-Instruct". Append `:fastest` for
 #'   throughput, `:cheapest` for price, or a `:provider` suffix to select
-#'   a specific provider (e.g., "meta-llama/Llama-3.1-8B-Instruct:together").
+#'   a specific provider (e.g., "meta-llama/Llama-3.1-8B-Instruct:groq").
 #' @param max_tokens Integer. Maximum tokens to generate. Default: 500.
 #' @param temperature Numeric. Sampling temperature (0-2). Default: 0.7.
 #' @param token Character string or NULL. API token for authentication.
@@ -52,7 +52,7 @@
 #' )
 #'
 #' # Use a specific provider
-#' hf_chat("Hello!", model = "meta-llama/Llama-3-8B-Instruct:together")
+#' hf_chat("Hello!", model = "meta-llama/Llama-3.1-8B-Instruct:groq")
 #'
 #' # Stream response deltas
 #' hf_chat("Reply with exactly: OK", stream = TRUE)

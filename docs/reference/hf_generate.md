@@ -79,6 +79,6 @@ if (FALSE) { # \dontrun{
 hf_generate("Once upon a time in a land far away,")
 
 # With different model
-hf_generate("The future of AI is", model = "meta-llama/Llama-3-8B-Instruct:together")
+hf_generate("The future of AI is", model = "meta-llama/Llama-3.1-8B-Instruct:groq")
 } # }
 ```

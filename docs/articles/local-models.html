@@ -37,7 +37,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -372,8 +372,10 @@ example only records row counts:</p>
 refactored package on the same runner, using the same cached weights,
 Python environment, and two PyTorch CPU threads. It warms the models
 before measurement, records seven inference repetitions for batches of
-1, 32, and 256 texts, and checks that the public API, prediction code,
-and output values agree.</p>
+1, 32, and 256 texts, and compares the public API and prediction values.
+The code comparison allows one change. The encoder passes text by
+position so it works with both the old <code>sentences</code> argument
+and its newer name, <code>inputs</code>.</p>
 <p>The Python-native timing excludes transfer to R and tidy result
 construction. R allocation measurements do not include Python/PyTorch
 memory and are <strong>not</strong> peak process memory. Shared-runner

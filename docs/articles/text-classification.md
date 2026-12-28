@@ -269,8 +269,9 @@ can run several requests concurrently. Use a small trial to check
 provider limits, costs and the fraction of failed requests.
 
 \
-`# Classify 5000 customer reviews in parallel`\
-`all_reviews`` ``<-`` ``read_csv``(``"customer_reviews.csv"``)``$``text`\
+`# Try the six reviews above before sending your own data.`\
+`all_reviews`` ``<-`` ``customer_reviews``$``text`\
+`# For your own CSV, use all_reviews <- read.csv("customer_reviews.csv")$text`\
 \
 `results`` ``<-`` `[`hf_classify_batch`](https://farach.github.io/huggingfaceR/reference/hf_classify_batch.md)`(`\
 `  ``all_reviews``,`\
