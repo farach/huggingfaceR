@@ -6,12 +6,14 @@ on:
   pull_request:
   release:
     types: [published]
+  schedule:
+    - cron: '23 2,8,14,20 * * *'
   workflow_dispatch:
     inputs:
       target:
         description: Documentation to publish
         type: choice
-        options: [dev, stable]
+        options: [dev, stable, check]
         default: dev
       tag:
         description: Accepted CRAN release tag (required for stable, e.g. v2.4.0)
@@ -27,12 +29,35 @@ concurrency:
   queue: max
 
 jobs:
+  check-cran:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test CRAN publication decisions offline
+        run: python3 -B .github/test_cran_site.py
+      - name: Check the live site and CRAN source index
+        id: check
+        if: github.event_name == 'schedule' || inputs.target == 'check'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/cran_site.py | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
   build:
+    needs: check-cran
     outputs:
       deferred: ${{ steps.stable.outputs.deferred }}
     if: >-
-      github.event_name != 'release' ||
-      (!github.event.release.prerelease && !github.event.release.draft)
+      inputs.target != 'check' &&
+      (github.event_name != 'schedule' || needs.check-cran.outputs.tag != '') &&
+      (github.event_name != 'release' ||
+       (!github.event.release.prerelease && !github.event.release.draft))
     runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -45,8 +70,8 @@ jobs:
       HF_CASE_STUDY_RUN_INFERENCE: 'false'
       HF_CASE_STUDY_RUN_GEO: 'false'
       HF_CASE_STUDY_RUN_HEAVY_EMBEDDINGS: 'false'
-      TARGET: ${{ github.event_name == 'release' && 'stable' || inputs.target || 'dev' }}
-      RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+      TARGET: ${{ (github.event_name == 'release' || github.event_name == 'schedule') && 'stable' || inputs.target || 'dev' }}
+      RELEASE_TAG: ${{ needs.check-cran.outputs.tag || github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -142,7 +167,7 @@ jobs:
     outputs:
       pages-mode: ${{ steps.pages.outputs.mode }}
     env:
-      TARGET: ${{ github.event_name == 'release' && 'stable' || inputs.target || 'dev' }}
+      TARGET: ${{ (github.event_name == 'release' || github.event_name == 'schedule') && 'stable' || inputs.target || 'dev' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -190,6 +215,13 @@ jobs:
           folder: stable-seed
           clean: false
           force: false
+
+      - name: Recheck the staged version against CRAN before changing the root
+        if: env.TARGET == 'stable'
+        shell: Rscript {0}
+        run: |
+          source("scripts/pkgdown.R")
+          pkgdown_check_seed("site-output", pkgdown_cran_version())
 
       - name: Publish only the selected version
         if: github.event_name != 'pull_request'

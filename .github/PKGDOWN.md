@@ -20,41 +20,27 @@ persists credentials. Pull requests produce build artifacts only. A separate
 publish job consumes those artifacts with write permissions and never runs
 for pull requests.
 
-## First deployment and migration
+## Automatic publication after CRAN acceptance
 
-The existing Pages source is legacy `main:/docs`. Do not change it until a
-successful publishing run has populated `gh-pages`.
+GitHub Pages uses GitHub Actions. Every six hours, at 02:23, 08:23, 14:23
+and 20:23 UTC, the pkgdown workflow on main checks the CRAN source index and
+the live homepage. The first check after a new version appears on CRAN
+selects its published GitHub release. No deployment runs when the live
+version already matches.
 
-1. After the workflow is accepted on `main`, a main push or manual `dev` run
-   builds development documentation, including the dataset viewer pages.
-2. If `gh-pages` does not exist, the publish job verifies the committed
-   `docs/index.html` version against CRAN and copies the stable seed artifact
-   unchanged. The current committed root is labeled 2.4.0. A mismatch fails
-   explicitly rather than seeding stale or development docs.
-3. The same run stages development documentation at `gh-pages:dev/`.
-4. With explicit authorization, set Settings > Pages > Build and deployment >
-   Source to **GitHub Actions**, then rerun **dev**. Official Pages actions
-   publish the combined root and development directory at the existing URLs.
-   The workflow does not change Pages settings.
+The release must have the exact tag `vX.Y.Z`. If a CRAN submission workflow
+exists for that version, its pinned SHA-256 must match the release source
+archive. A missing release, a conflicting archive or an unreadable site
+stops publication. Resolve the mismatch before the next check. The workflow
+never selects a version older than the live site.
 
-The current publication scope is **dev only**. Preserve the live 2.4.0 root,
-including executed article output and figure assets, unchanged until the next
-release. Do not dispatch stable as part of this migration. The copied root
-does not gain the new version menu or notice. Those arrive when a maintainer
-builds and commits the next stable release site locally.
-
-Until migration, the workflow stages the branch and emits a notice while the
-legacy site remains served from `main:/docs`. Legacy branch publishing from
-`gh-pages:/(root)` is also a valid alternative: generated sites with
-`.nojekyll` can trigger GitHub's `pages-build-deployment` workflow when pushed
-by the deployment action using `GITHUB_TOKEN`. The chosen design uses explicit
-Pages artifact deployment instead. No PAT or deployment key is required.
-Keep `main:docs/` intact as a migration fallback.
-
-The `github-pages` environment currently allows only the `main` branch.
-Before publishing from release events, add an allowed **tag** rule `v*`.
-That permission change needs separate authorization. Manual stable dispatches
-on main can publish accepted tags without changing that rule.
+Run **pkgdown** on **main** with **target** set to **check** to see the
+decision without publishing. GitHub can delay scheduled checks or disable
+them after 60 days of inactivity in a public repository. See
+[scheduled workflow behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+The check leaves CRAN submissions, tags, Pages settings and branch protection
+unchanged. Deployments for the scheduled check run from main, which the
+GitHub Pages environment allows.
 
 ## Stable releases: publish committed docs, never rebuild in CI
 
@@ -77,9 +63,9 @@ remains untouched.
 
 If a GitHub release is newer than CRAN, the release job checks the tag,
 DESCRIPTION and documentation versions, records the deferral and skips
-publication. A premature manual stable dispatch still fails. After CRAN
-acceptance, manually run
-the workflow on **main**, **target: stable**, with the exact accepted **tag**.
+publication. A premature manual stable dispatch still fails. After acceptance, the scheduled run publishes automatically.
+For manual recovery, run the workflow on **main** with **target** set to
+**stable** and **tag** set to the exact accepted tag.
 Old tags cannot roll the root back to an older CRAN version. Older tags that
 lack the workflow can also be staged through a main dispatch, provided their
 committed docs pass the same checks.
@@ -93,6 +79,10 @@ publishing dev. No package release, tag, merge, or Pages configuration change
 is performed by this workflow.
 
 ## Local checks
+
+Run `python3 -B .github/test_cran_site.py` for the offline scheduling tests.
+Run `python3 -B .github/cran_site.py` to check the public site and CRAN.
+The live check uses GitHub CLI when an update is due.
 
 Run `Rscript -e 'source("scripts/test-pkgdown.R")'` for offline guards, including
 nonexistent stable destinations, execution from release-version checkouts, and
