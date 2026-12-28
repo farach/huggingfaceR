@@ -17,7 +17,7 @@ hf_delete_repo(repo_id, repo_type = "model", token = NULL, confirm = FALSE)
 }
 \value{
 The Hub response as text or parsed JSON, or invisible \code{TRUE}
-for an empty success response.
+  for an empty success response.
 }
 \description{
 Delete a model, dataset, or Space repository. This destructive operation is

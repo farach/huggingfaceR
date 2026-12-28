@@ -201,6 +201,20 @@ test_that("router speech and transcription use the expected wire formats", {
   expect_error(hf_text_to_speech(c("a", "b"), output = "same"), "distinct")
 })
 
+test_that("the word timing example requests Whisper Turbo and keeps the last interval", {
+  httr2::local_mocked_responses(function(req) {
+    expect_identical(req$body$data$model, "openai/whisper-large-v3-turbo")
+    expect_identical(req$body$data[["timestamp_granularities[]"]], "word")
+    router_json(list(text = "hello world", words = list(
+      list(word = "hello", start = 0, end = 0.5),
+      list(word = "world", start = 0.5, end = 1.25)
+    )))
+  })
+  result <- hf_transcribe(as.raw(1:3), content_type = "audio/flac",
+                          return_timestamps = "word", api = "router", token = "fake")
+  expect_equal(result$chunks[[1]][[2]], list(word = "world", start = 0.5, end = 1.25))
+})
+
 test_that("Fal jobs poll only the router and never forward credentials to a CDN", {
   testthat::local_mocked_bindings(
     hf_fetch_provider_mapping = function(...) list(

@@ -21,8 +21,8 @@ hf_transcribe(
 \item{audio}{Audio input: a local file path, URL, raw vector, or vector/list of
 paths/URLs.}
 
-\item{return_timestamps}{Logical or character. Use `FALSE` for text only,
-`TRUE` for chunk timestamps, or a model-supported value such as `"word"`.}
+\item{return_timestamps}{Logical or character. Use \code{FALSE} for text only,
+\code{TRUE} for chunk timestamps, or a model-supported value such as \code{"word"}.}
 
 \item{model}{Character string. Model ID from Hugging Face Hub. Default:
 "openai/whisper-large-v3-turbo".}
@@ -45,14 +45,17 @@ default for every per-input function.}
 
 \item{...}{Additional scalar multipart fields such as prompt or temperature.}
 
-\item{api}{Use `"router"` for multipart transcription or `"task"` for raw
+\item{api}{Use \code{"router"} for multipart transcription or \code{"task"} for raw
 audio. Auto keeps the task API for the default Whisper model and dedicated
 endpoints, and uses the router for other hosted models or router options.}
 
 \item{language}{Optional language code for router transcription.}
 }
 \value{
-A tibble with columns: audio, text, chunks.
+A tibble with columns \code{audio}, \code{text} and \code{chunks}. With
+\code{api = "router"} and \code{return_timestamps = "word"}, each entry of
+\code{chunks} holds a list of words with \code{word}, \code{start} and \code{end} fields.
+Times are in seconds. The task API can omit the final end time.
 }
 \description{
 Transcribe speech from an audio file, URL, or raw vector using automatic
@@ -61,7 +64,9 @@ speech recognition via the Hugging Face Inference Providers API.
 \examples{
 \dontrun{
 hf_transcribe("interview.flac")
-hf_transcribe("interview.flac", return_timestamps = "word")
+transcript <- hf_transcribe("interview.flac", return_timestamps = "word",
+                            api = "router")
+head(transcript$chunks[[1]], 3)
 }
 }
 \seealso{
