@@ -303,8 +303,10 @@ The developer profiler compares an installed baseline with the
 refactored package on the same runner, using the same cached weights,
 Python environment, and two PyTorch CPU threads. It warms the models
 before measurement, records seven inference repetitions for batches of
-1, 32, and 256 texts, and checks that the public API, prediction code,
-and output values agree.
+1, 32, and 256 texts, and compares the public API and prediction values.
+The code comparison allows one change. The encoder passes text by
+position so it works with both the old `sentences` argument and its
+newer name, `inputs`.
 
 The Python-native timing excludes transfer to R and tidy result
 construction. R allocation measurements do not include Python/PyTorch

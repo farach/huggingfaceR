@@ -7,7 +7,7 @@ use Python through `reticulate`.
 
 ## Installation
 
-The examples below use **huggingfaceR 2.5.2**. Install from
+The examples below use **huggingfaceR 2.5.3**. Install from
 [GitHub](https://farach.github.io/huggingfaceR/dev/) for the version on
 `main`. The [stable
 documentation](https://farach.github.io/huggingfaceR/) covers the
@@ -256,11 +256,15 @@ convo$history[[length(convo$history)]]$content
 
 ## Multimodal
 
+Use the router for word timestamps. The default transcription model is
+`openai/whisper-large-v3-turbo`. Inspect the first three words in
+`chunks[[1]]` to see their start and end times in seconds.
+
 ``` r
 
 # Audio transcription
 audio <- "https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"
-transcript <- hf_transcribe(audio, return_timestamps = "word")
+transcript <- hf_transcribe(audio, return_timestamps = "word", api = "router")
 substr(transcript$text, 1, 120)
 head(transcript$chunks[[1]], 3)
 
@@ -420,7 +424,7 @@ readme <- hf_hub_download(repo, "README.md")
 readLines(readme, n = 3)
 ```
 
-## Guides for 2.5.2
+## Guides for 2.5.3
 
 The [local model
 guide](https://farach.github.io/huggingfaceR/dev/articles/local-models.html)

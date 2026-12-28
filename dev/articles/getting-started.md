@@ -239,7 +239,7 @@ hf_extract(
 audio <- "https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"
 image <- "https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/cats.png"
 
-transcript <- hf_transcribe(audio, return_timestamps = "word")
+transcript <- hf_transcribe(audio, return_timestamps = "word", api = "router")
 substr(transcript$text, 1, 120)
 
 hf_classify_image(image, top_k = 3)

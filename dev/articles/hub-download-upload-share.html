@@ -38,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.2</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -212,13 +212,13 @@ that avoid accidental overwrites. The upload helper supports regular Git
 files and basic Git LFS transfers. Use a client with multipart LFS or
 Xet support when the repository requires it.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">repo_id</span> <span class="op">&lt;-</span> <span class="st">"your-username/analysis-results"</span></span>
+<code class="sourceCode R"><span><span class="va">repo_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="../reference/hf_whoami.html">hf_whoami</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">name</span>, <span class="st">"/"</span>, <span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"analysis-results-"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/hf_create_repo.html">hf_create_repo</a></span><span class="op">(</span></span>
 <span>  <span class="va">repo_id</span>,</span>
 <span>  repo_type <span class="op">=</span> <span class="st">"dataset"</span>,</span>
 <span>  private <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  exist_ok <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  exist_ok <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  confirm <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -234,8 +234,9 @@ Xet support when the repository requires it.</p>
 <span>  commit_message <span class="op">=</span> <span class="st">"Upload analysis results"</span>,</span>
 <span>  confirm <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Destructive deletes are more heavily guarded:
-<code><a href="../reference/hf_delete_repo.html">hf_delete_repo()</a></code> also refuses to run when
+<p>Only run the next chunk for the temporary dataset you just created.
+Check <code>repo_id</code> first. Deletion is permanent and
+<code><a href="../reference/hf_delete_repo.html">hf_delete_repo()</a></code> refuses to run when
 <code>CI=true</code>.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hf_delete_repo.html">hf_delete_repo</a></span><span class="op">(</span><span class="va">repo_id</span>, repo_type <span class="op">=</span> <span class="st">"dataset"</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>

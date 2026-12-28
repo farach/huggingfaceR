@@ -38,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.2</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -449,13 +449,13 @@ model for that task.</p>
 <code class="sourceCode R"><span><span class="co"># Choose a model after checking provider availability</span></span>
 <span><span class="fu"><a href="../reference/hf_chat.html">hf_chat</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Explain the bias-variance tradeoff"</span>,</span>
-<span>  model <span class="op">=</span> <span class="st">"mistralai/Mistral-7B-Instruct-v0.3"</span></span>
+<span>  model <span class="op">=</span> <span class="st">"Qwen/Qwen2.5-72B-Instruct"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Use a specific provider with the :provider suffix</span></span>
 <span><span class="fu"><a href="../reference/hf_chat.html">hf_chat</a></span><span class="op">(</span></span>
 <span>  <span class="st">"What is tidymodels?"</span>,</span>
-<span>  model <span class="op">=</span> <span class="st">"meta-llama/Llama-3-8B-Instruct:together"</span></span>
+<span>  model <span class="op">=</span> <span class="st">"meta-llama/Llama-3.1-8B-Instruct:groq"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">

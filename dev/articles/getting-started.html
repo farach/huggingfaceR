@@ -38,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.2</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -383,7 +383,7 @@ your session.</p>
 <code class="sourceCode R"><span><span class="va">audio</span> <span class="op">&lt;-</span> <span class="st">"https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"</span></span>
 <span><span class="va">image</span> <span class="op">&lt;-</span> <span class="st">"https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/cats.png"</span></span>
 <span></span>
-<span><span class="va">transcript</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_transcribe.html">hf_transcribe</a></span><span class="op">(</span><span class="va">audio</span>, return_timestamps <span class="op">=</span> <span class="st">"word"</span><span class="op">)</span></span>
+<span><span class="va">transcript</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_transcribe.html">hf_transcribe</a></span><span class="op">(</span><span class="va">audio</span>, return_timestamps <span class="op">=</span> <span class="st">"word"</span>, api <span class="op">=</span> <span class="st">"router"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">transcript</span><span class="op">$</span><span class="va">text</span>, <span class="fl">1</span>, <span class="fl">120</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/hf_classify_image.html">hf_classify_image</a></span><span class="op">(</span><span class="va">image</span>, top_k <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>

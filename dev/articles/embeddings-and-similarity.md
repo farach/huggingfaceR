@@ -337,8 +337,9 @@ many concurrent requests to allow.
 
 ``` r
 
-# Read your own corpus and embed its lines in parallel
-large_corpus <- readLines("corpus.txt")
+# Try the twelve articles above before sending your own data.
+large_corpus <- articles$text
+# For one text per line, use large_corpus <- readLines("corpus.txt")
 results <- hf_embed_batch(
  large_corpus,
  batch_size = 100,   # texts per API request

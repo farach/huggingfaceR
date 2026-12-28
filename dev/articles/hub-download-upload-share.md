@@ -134,13 +134,13 @@ when the repository requires it.
 
 ``` r
 
-repo_id <- "your-username/analysis-results"
+repo_id <- paste0(hf_whoami()$name, "/", basename(tempfile("analysis-results-")))
 
 hf_create_repo(
   repo_id,
   repo_type = "dataset",
   private = TRUE,
-  exist_ok = TRUE,
+  exist_ok = FALSE,
   confirm = TRUE
 )
 
@@ -158,9 +158,10 @@ hf_push_dataset(
 )
 ```
 
-Destructive deletes are more heavily guarded:
+Only run the next chunk for the temporary dataset you just created.
+Check `repo_id` first. Deletion is permanent and
 [`hf_delete_repo()`](https://farach.github.io/huggingfaceR/dev/reference/hf_delete_repo.md)
-also refuses to run when `CI=true`.
+refuses to run when `CI=true`.
 
 ``` r
 

@@ -16,7 +16,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.2</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,6 +74,18 @@
       <small>Source: <a href="https://github.com/farach/huggingfaceR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.5.3" id="huggingfacer-253">huggingfaceR 2.5.3<a class="anchor" aria-label="anchor" href="#huggingfacer-253"></a></h2>
+<div class="section level3">
+<h3 id="inference-and-hub-fixes-2-5-3">Inference and Hub fixes<a class="anchor" aria-label="anchor" href="#inference-and-hub-fixes-2-5-3"></a></h3>
+<ul><li>
+<code><a href="../reference/hf_transcribe.html">hf_transcribe()</a></code> now defaults to <code>openai/whisper-large-v3-turbo</code>. To request a start and end time for each word, use <code>return_timestamps = "word"</code> with <code>api = "router"</code>. The task API can omit the last word’s end time.</li>
+<li>
+<code><a href="../reference/hf_delete_repo.html">hf_delete_repo()</a></code> handles plain text, JSON and empty success responses. An empty success returns <code>TRUE</code> invisibly. HTTP errors still raise errors.</li>
+<li>Local embeddings pass the text to Sentence Transformers by position. This works with both names of the first argument, <code>sentences</code> and <code>inputs</code>.</li>
+<li>The chat guide updates model and provider choices. The batch examples now use the sample texts in the guides. See <a href="https://github.com/farach/huggingfaceR/pull/87" class="external-link">#87</a>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.5.2" id="huggingfacer-252">huggingfaceR 2.5.2<a class="anchor" aria-label="anchor" href="#huggingfacer-252"></a></h2>
 <div class="section level3">
