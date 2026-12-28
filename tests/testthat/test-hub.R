@@ -310,3 +310,24 @@ test_that("hf_push_dataset validates data frames before writing", {
     "data frame"
   )
 })
+
+test_that("deleting a repository accepts plain text, no content and JSON", {
+  withr::local_envvar(CI = "false")
+  response <- function(status, type, text) {
+    httr2::response(status, headers = list("Content-Type" = type),
+                    body = charToRaw(text))
+  }
+  reply <- response(200, "text/plain; charset=utf-8", "OK")
+  httr2::local_mocked_responses(function(req) reply)
+  remove_test_repo <- function() {
+    hf_delete_repo("me/test", repo_type = "dataset", token = "fake", confirm = TRUE)
+  }
+
+  expect_identical(remove_test_repo(), "OK")
+  reply <- response(204, "text/plain", "")
+  expect_true(remove_test_repo())
+  reply <- response(200, "application/json", '{"deleted":true}')
+  expect_identical(remove_test_repo(), list(deleted = TRUE))
+  reply <- response(403, "application/json", '{"error":"denied"}')
+  expect_error(remove_test_repo(), "denied")
+})

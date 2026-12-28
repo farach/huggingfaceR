@@ -206,7 +206,7 @@ hf_local_load_backend <- function(path, task, device) {
 hf_local_encode <- function(backend, text, batch_size, normalize, progress) {
   hf_local_to_r(hf_local_call(
     backend$encode,
-    sentences = hf_local_python_list(text),
+    hf_local_python_list(text),
     batch_size = batch_size,
     convert_to_numpy = TRUE,
     normalize_embeddings = normalize,

@@ -1023,7 +1023,8 @@ hf_push_dataset <- function(data,
 #' @param token Character string or NULL. API token with write scope.
 #' @param confirm Logical. Must be TRUE to delete the repository.
 #'
-#' @returns The parsed Hub API response.
+#' @returns The Hub response as text or parsed JSON, or invisible \code{TRUE}
+#'   for an empty success response.
 #' @export
 #'
 #' @examples
@@ -1048,7 +1049,7 @@ hf_delete_repo <- function(repo_id,
     type = repo_type
   ))
 
-  httr2::request("https://huggingface.co/api/repos/delete") |>
+  resp <- httr2::request("https://huggingface.co/api/repos/delete") |>
     httr2::req_auth_bearer_token(token) |>
     httr2::req_body_json(body) |>
     httr2::req_method("DELETE") |>
@@ -1056,8 +1057,13 @@ hf_delete_repo <- function(repo_id,
       body <- tryCatch(httr2::resp_body_json(resp), error = function(e) list())
       paste0("Failed to delete repo '", repo_id, "': ", body$error %||% "Unknown error")
     }) |>
-    httr2::req_perform() |>
-    httr2::resp_body_json()
+    httr2::req_perform()
+
+  if (!httr2::resp_has_body(resp)) return(invisible(TRUE))
+  if (identical(httr2::resp_content_type(resp), "text/plain")) {
+    return(httr2::resp_body_string(resp))
+  }
+  httr2::resp_body_json(resp)
 }
 
 

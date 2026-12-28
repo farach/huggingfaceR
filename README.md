@@ -252,7 +252,7 @@ convo$history[[length(convo$history)]]$content
 ``` r
 # Audio transcription
 audio <- "https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"
-transcript <- hf_transcribe(audio, return_timestamps = "word")
+transcript <- hf_transcribe(audio, return_timestamps = "word", api = "router")
 substr(transcript$text, 1, 120)
 head(transcript$chunks[[1]], 3)
 

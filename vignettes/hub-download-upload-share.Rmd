@@ -130,13 +130,13 @@ The upload helper supports regular Git files and basic Git LFS transfers.
 Use a client with multipart LFS or Xet support when the repository requires it.
 
 ```{r, eval = FALSE}
-repo_id <- "your-username/analysis-results"
+repo_id <- paste0(hf_whoami()$name, "/", basename(tempfile("analysis-results-")))
 
 hf_create_repo(
   repo_id,
   repo_type = "dataset",
   private = TRUE,
-  exist_ok = TRUE,
+  exist_ok = FALSE,
   confirm = TRUE
 )
 
@@ -154,8 +154,9 @@ hf_push_dataset(
 )
 ```
 
-Destructive deletes are more heavily guarded: `hf_delete_repo()` also refuses to
-run when `CI=true`.
+Only run the next chunk for the temporary dataset you just created. Check
+`repo_id` first. Deletion is permanent and `hf_delete_repo()` refuses to run
+when `CI=true`.
 
 ```{r, eval = FALSE}
 hf_delete_repo(repo_id, repo_type = "dataset", confirm = TRUE)

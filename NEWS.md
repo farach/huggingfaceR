@@ -1,5 +1,16 @@
 # huggingfaceR 2.5.2
 
+## Inference and Hub fixes
+
+* `hf_delete_repo()` accepts successful plain text and empty responses from
+  the Hub, as well as JSON.
+* `hf_transcribe()` now uses `openai/whisper-large-v3-turbo` by default.
+  The word timestamp examples use the router for complete time intervals.
+* The chat examples use available models. The batch examples reuse the
+  sample texts from each guide so you can run them without external files.
+* Local embeddings work with both the original and renamed input argument
+  in Sentence Transformers.
+
 ## Hub discovery and Python compatibility
 
 * Look up model IDs, authors, dataset tags, languages, libraries and

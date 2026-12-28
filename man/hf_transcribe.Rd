@@ -25,7 +25,7 @@ paths/URLs.}
 `TRUE` for chunk timestamps, or a model-supported value such as `"word"`.}
 
 \item{model}{Character string. Model ID from Hugging Face Hub. Default:
-"openai/whisper-large-v3".}
+"openai/whisper-large-v3-turbo".}
 
 \item{token}{Character string or NULL. API token for authentication.}
 

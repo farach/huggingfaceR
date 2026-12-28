@@ -909,9 +909,9 @@ test_that("the encoding boundary forwards a list and explicit numpy and normaliz
     },
     hf_local_call = local_test_call
   )
-  backend <- list(encode = function(sentences, batch_size, convert_to_numpy,
+  backend <- list(encode = function(inputs, batch_size, convert_to_numpy,
                                    normalize_embeddings, show_progress_bar) {
-    expect_identical(sentences, python_list)
+    expect_identical(inputs, python_list)
     expect_identical(batch_size, 8L)
     expect_true(convert_to_numpy)
     expect_true(normalize_embeddings)

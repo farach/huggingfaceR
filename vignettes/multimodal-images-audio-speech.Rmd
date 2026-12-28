@@ -29,12 +29,13 @@ media files are sent to the selected provider.
 
 `hf_transcribe()` accepts a local audio path, URL, or raw vector and returns a
 tibble with transcript text. Set `return_timestamps = "word"` when the model
-supports word-level chunks.
+supports word-level chunks. The router returns `word`, `start` and `end`
+for each word in this example. The task API can omit the final end time.
 
 ```{r}
 audio <- "https://huggingface.co/datasets/Narsil/asr_dummy/resolve/main/mlk.flac"
 
-transcript <- hf_transcribe(audio, return_timestamps = "word")
+transcript <- hf_transcribe(audio, return_timestamps = "word", api = "router")
 transcript$text
 transcript$chunks[[1]]
 ```

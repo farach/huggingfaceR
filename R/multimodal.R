@@ -8,7 +8,7 @@
 #' @param return_timestamps Logical or character. Use `FALSE` for text only,
 #'   `TRUE` for chunk timestamps, or a model-supported value such as `"word"`.
 #' @param model Character string. Model ID from Hugging Face Hub. Default:
-#'   "openai/whisper-large-v3".
+#'   "openai/whisper-large-v3-turbo".
 #' @param token Character string or NULL. API token for authentication.
 #' @param endpoint_url Character string or NULL. A custom Inference Endpoint URL.
 #' @param content_type Character string or NULL. MIME type to use for raw audio
