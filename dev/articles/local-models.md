@@ -57,6 +57,50 @@ successful-looking console output does not establish that the process
 finished successfully. The automated real-model runs for this workflow
 use native Linux CPU runners.
 
+## When do I need a Python model object?
+
+Use
+[`hf_list_models()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_models.md)
+to check a repository ID or
+[`hf_list_datasets()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_datasets.md)
+to look up dataset tags. Those lookups use the public Hub API directly
+from R. They require network access and leave the Python session alone.
+
+If you need the classification head or configuration, load a
+Transformers model. The first call can download the weights. Use a
+Python environment with Transformers and PyTorch installed, as described
+above.
+
+``` r
+
+model <- hf_load_AutoModel_for_task(
+  model_type = "AutoModelForSequenceClassification",
+  model_id = "cardiffnlp/twitter-roberta-base-sentiment-latest"
+)
+model$config$num_labels
+model$config$id2label
+```
+
+Inspect the label mapping before interpreting a class index. For a
+prediction table, follow the
+[`hf_classify_local()`](https://farach.github.io/huggingfaceR/dev/reference/hf_classify_local.md)
+workflow below.
+
+For a private model, keep the R argument `use_auth_token`. The helper
+passes it to Transformers as `token`. Read the value from the
+environment and use an ID you have permission to access.
+
+``` r
+
+id <- Sys.getenv("HF_PRIVATE_MODEL_ID")
+token <- Sys.getenv("HF_TOKEN")
+stopifnot(nzchar(id), nzchar(token))
+private_model <- hf_load_AutoModel_for_task(
+  model_type = "AutoModelForSequenceClassification",
+  model_id = id, use_auth_token = token
+)
+```
+
 ## Download reproducible model snapshots
 
 Pin a full commit revision rather than relying on a moving `main`

@@ -1,4 +1,4 @@
-# List Authors
+# List Model Authors on the Hub
 
 List authors of public models on the Hub. A plain search term can narrow
 the request. Omitting the pattern or using a complex regular expression
@@ -14,12 +14,17 @@ hf_list_authors(pattern = NULL)
 
 - pattern:
 
-  A search term or regular expression. Defaults to NULL (return all
-  results).
+  A case-insensitive regular expression, or `NULL` for all results. Use
+  `^` and `$` to match a complete value.
 
 ## Value
 
 A character vector of matching model authors.
+
+## Details
+
+This function queries public Hub metadata directly from R without
+Python.
 
 ## See also
 
@@ -29,6 +34,6 @@ A character vector of matching model authors.
 
 ``` r
 if (FALSE) { # \dontrun{
-hf_list_authors(pattern = "^sam")
+hf_list_authors(pattern = "^distilbert$")
 } # }
 ```

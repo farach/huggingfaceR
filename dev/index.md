@@ -7,7 +7,7 @@ use Python through `reticulate`.
 
 ## Installation
 
-The examples below use **huggingfaceR 2.5.1**. Install from
+The examples below use **huggingfaceR 2.5.2**. Install from
 [GitHub](https://farach.github.io/huggingfaceR/dev/) for the version on
 `main`. The [stable
 documentation](https://farach.github.io/huggingfaceR/) covers the
@@ -42,6 +42,30 @@ helps explain why the mean is so much higher than the median. Open
 [`vignette("offline-models", package = "huggingfaceR")`](https://farach.github.io/huggingfaceR/dev/articles/offline-models.md)
 to see how missing task tags change the share of models in each
 category.
+
+## Find a model or a dataset tag without Python
+
+To check a model ID, use
+[`hf_list_models()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_models.md).
+Its `model` column contains repository IDs. To look up a dataset tag
+used by model authors, use
+[`hf_list_datasets()`](https://farach.github.io/huggingfaceR/dev/reference/hf_list_datasets.md).
+Both calls read public Hub metadata.
+
+``` r
+
+library(huggingfaceR)
+ids <- hf_list_models("^distilbert/distilbert-base-uncased$")
+ids$model
+imdb_tags <- hf_list_datasets("imdb")
+imdb_tags
+```
+
+Keep the `dataset:` prefix when filtering models by tag. For dataset
+repositories, use `hf_search_datasets(search = "imdb", limit = 5)`. The
+[Hub
+guide](https://farach.github.io/huggingfaceR/dev/articles/hub-datasets-and-modeling.html)
+also covers authors, languages, libraries and licenses.
 
 ## Try a public dataset
 
@@ -396,7 +420,13 @@ readme <- hf_hub_download(repo, "README.md")
 readLines(readme, n = 3)
 ```
 
-## Guides for 2.5.1
+## Guides for 2.5.2
+
+The [local model
+guide](https://farach.github.io/huggingfaceR/dev/articles/local-models.html)
+shows how to load a task-specific Transformers model. Existing calls to
+[`hf_load_AutoModel_for_task()`](https://farach.github.io/huggingfaceR/dev/reference/hf_load_AutoModel_for_task.md)
+can keep the R argument `use_auth_token`.
 
 - [Getting
   started](https://farach.github.io/huggingfaceR/dev/articles/getting-started.html)

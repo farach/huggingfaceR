@@ -16,7 +16,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.1</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,6 +75,16 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.5.2" id="huggingfacer-252">huggingfaceR 2.5.2<a class="anchor" aria-label="anchor" href="#huggingfacer-252"></a></h2>
+<div class="section level3">
+<h3 id="hub-discovery-and-python-compatibility-2-5-2">Hub discovery and Python compatibility<a class="anchor" aria-label="anchor" href="#hub-discovery-and-python-compatibility-2-5-2"></a></h3>
+<ul><li>Look up model IDs, authors, dataset tags, languages, libraries and licenses directly from R. The six <code>hf_list_*()</code> helpers updated in <a href="https://github.com/farach/huggingfaceR/pull/85" class="external-link">#85</a> use the public Hub API and no longer depend on the retired Python class <code>ModelSearchArguments</code>. Use <code><a href="../reference/hf_list_datasets.html">hf_list_datasets()</a></code> for model tags and <code><a href="../reference/hf_search_datasets.html">hf_search_datasets()</a></code> for dataset repositories.</li>
+<li>
+<code><a href="../reference/hf_load_AutoModel_for_task.html">hf_load_AutoModel_for_task()</a></code> passes the model ID directly to Transformers. Existing R calls can keep using <code>use_auth_token</code>. The package passes its value as the Python argument <code>token</code>.</li>
+<li>The Hub and local model guides now show when Python is needed, how to inspect tag IDs and how to load a task-specific model.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.5.1" id="huggingfacer-251">huggingfaceR 2.5.1<a class="anchor" aria-label="anchor" href="#huggingfacer-251"></a></h2>
 <div class="section level3">
 <h3 id="documentation-2-5-1">Documentation<a class="anchor" aria-label="anchor" href="#documentation-2-5-1"></a></h3>
@@ -82,12 +92,6 @@
 <li>The IMDb workflow samples both sentiment classes in separate training and test splits. The Anthropic and GDPval guides identify the exact data revisions and check the reported results.</li>
 <li>The embedding guide and help pages show how to check cosine similarity, clustering and frequent terms using small examples. The topic example now describes the word counts returned by <code><a href="../reference/hf_extract_topics.html">hf_extract_topics()</a></code>.</li>
 <li>Website examples distinguish computed values from calls that require a provider.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="hub-and-python-fixes-2-5-1">Hub and Python fixes<a class="anchor" aria-label="anchor" href="#hub-and-python-fixes-2-5-1"></a></h3>
-<ul><li>The six Hub listing helpers for datasets, models, authors, libraries, languages and licenses now use the public Hub API. They no longer require Python or the retired <code>ModelSearchArguments</code> class.</li>
-<li>
-<code><a href="../reference/hf_load_AutoModel_for_task.html">hf_load_AutoModel_for_task()</a></code> now passes model IDs and tokens directly to Transformers and keeps the existing R argument <code>use_auth_token</code>.</li>
 </ul></div>
 </div>
     <div class="section level2">

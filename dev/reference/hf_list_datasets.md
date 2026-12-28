@@ -1,4 +1,4 @@
-# List Datasets
+# List Dataset Tags Used by Models
 
 List dataset tags used by models on the Hub. For dataset repositories,
 use
@@ -14,12 +14,17 @@ hf_list_datasets(pattern = NULL)
 
 - pattern:
 
-  A search term or regular expression. Defaults to NULL (return all
-  results).
+  A case-insensitive regular expression, or `NULL` for all results. Use
+  `^` and `$` to match a complete value.
 
 ## Value
 
 A character vector of matching tag IDs, including the `dataset:` prefix.
+
+## Details
+
+This function queries public Hub metadata directly from R without
+Python.
 
 ## See also
 

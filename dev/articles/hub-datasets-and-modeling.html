@@ -38,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huggingfaceR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.1</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,6 +130,57 @@ checks. The optional prediction steps require a compatible inference
 provider.</p>
 </div>
 <div class="section level2">
+<h2 id="which-identifier-do-you-need">Which identifier do you need?<a class="anchor" aria-label="anchor" href="#which-identifier-do-you-need"></a>
+</h2>
+<p>Suppose you want to find models that mention IMDb in their training
+metadata. First check the dataset tags. To read the reviews themselves,
+search for the dataset repository instead. These public lookups run in R
+without starting Python.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tags</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_list_datasets.html">hf_list_datasets</a></span><span class="op">(</span><span class="st">"imdb"</span><span class="op">)</span></span>
+<span><span class="va">tags</span></span>
+<span><span class="va">repos</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_search_datasets.html">hf_search_datasets</a></span><span class="op">(</span>search <span class="op">=</span> <span class="st">"imdb"</span>, limit <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">repos</span><span class="op">$</span><span class="va">dataset_id</span></span></code></pre></div>
+<p>A tag such as <code>dataset:stanfordnlp/imdb</code> belongs in a
+model filter. Use <code>stanfordnlp/imdb</code> as the repository ID in
+<code><a href="../reference/hf_load_dataset.html">hf_load_dataset()</a></code>. A tag records a metadata claim. You
+still need to check the model card for the split and preprocessing
+details.</p>
+<div class="section level3">
+<h3 id="look-up-a-model-and-its-author">Look up a model and its author<a class="anchor" aria-label="anchor" href="#look-up-a-model-and-its-author"></a>
+</h3>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">authors</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_list_authors.html">hf_list_authors</a></span><span class="op">(</span><span class="st">"^distilbert$"</span><span class="op">)</span></span>
+<span><span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_list_models.html">hf_list_models</a></span><span class="op">(</span><span class="st">"^distilbert/distilbert-base-uncased$"</span><span class="op">)</span></span>
+<span><span class="va">authors</span></span>
+<span><span class="va">ids</span><span class="op">$</span><span class="va">model</span></span></code></pre></div>
+<p>The author lookup returns a character vector. The model lookup
+returns a tibble with a <code>model</code> column. An omitted pattern or
+a complex regular expression may scan the whole model catalog. Use
+<code><a href="../reference/hf_search_models.html">hf_search_models()</a></code> with a limit if you only need a few
+matches.</p>
+</div>
+<div class="section level3">
+<h3 id="choose-language-library-and-license-filters">Choose language, library and license filters<a class="anchor" aria-label="anchor" href="#choose-language-library-and-license-filters"></a>
+</h3>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">languages</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_list_languages.html">hf_list_languages</a></span><span class="op">(</span><span class="st">"^English$"</span><span class="op">)</span></span>
+<span><span class="va">libraries</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_list_libraries.html">hf_list_libraries</a></span><span class="op">(</span><span class="st">"^Transformers$"</span><span class="op">)</span></span>
+<span><span class="va">licenses</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_list_licenses.html">hf_list_licenses</a></span><span class="op">(</span><span class="st">"^MIT$"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>languages <span class="op">=</span> <span class="va">languages</span>, libraries <span class="op">=</span> <span class="va">libraries</span>, licenses <span class="op">=</span> <span class="va">licenses</span><span class="op">)</span></span></code></pre></div>
+<p>The helpers match IDs and labels without regard to case. An exact
+label can match several IDs. Inspect <code>languages</code> before
+choosing a code. Preserve the prefix in a license ID such as
+<code>license:mit</code> when passing it to <code>tags</code>. Read the
+license for the model before using it.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_search_models.html">hf_search_models</a></span><span class="op">(</span></span>
+<span>  language <span class="op">=</span> <span class="st">"en"</span>, library <span class="op">=</span> <span class="st">"transformers"</span>, tags <span class="op">=</span> <span class="st">"license:mit"</span>, limit <span class="op">=</span> <span class="fl">5</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">models</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model_id"</span>, <span class="st">"task"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
 <h2 id="searching-models">Searching Models<a class="anchor" aria-label="anchor" href="#searching-models"></a>
 </h2>
 <div class="section level3">
@@ -140,7 +191,7 @@ of matching models. The <code>task</code> parameter filters by pipeline
 type. Counts and ordering can change between requests. For a
 reproducible comparison, record the query, retrieval date and returned
 rows.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Text classification models</span></span>
 <span><span class="fu"><a href="../reference/hf_search_models.html">hf_search_models</a></span><span class="op">(</span>task <span class="op">=</span> <span class="st">"text-classification"</span>, limit <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span></span>
@@ -153,7 +204,7 @@ rows.</p>
 <div class="section level3">
 <h3 id="by-author-or-search-term">By Author or Search Term<a class="anchor" aria-label="anchor" href="#by-author-or-search-term"></a>
 </h3>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Models from a specific organization</span></span>
 <span><span class="fu"><a href="../reference/hf_search_models.html">hf_search_models</a></span><span class="op">(</span>author <span class="op">=</span> <span class="st">"facebook"</span>, limit <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span></span>
@@ -173,7 +224,7 @@ rows.</p>
 </h3>
 <p>Results can be sorted by <code>"downloads"</code> or
 <code>"likes"</code>.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Most downloaded fill-mask models</span></span>
 <span><span class="fu"><a href="../reference/hf_search_models.html">hf_search_models</a></span><span class="op">(</span></span>
 <span>  task <span class="op">=</span> <span class="st">"fill-mask"</span>,</span>
@@ -195,7 +246,7 @@ rows.</p>
 look for a model served by a compatible provider and check availability
 first. The final call sends text to the provider and may incur a
 charge.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Find a model</span></span>
 <span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_search_models.html">hf_search_models</a></span><span class="op">(</span></span>
 <span>  task <span class="op">=</span> <span class="st">"text-classification"</span>, search <span class="op">=</span> <span class="st">"emotion"</span>,</span>
@@ -219,7 +270,7 @@ charge.</p>
 <p><code><a href="../reference/hf_model_info.html">hf_model_info()</a></code> returns detailed metadata for a single
 model, including its tags, library, pipeline type, and download
 statistics.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">info</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_model_info.html">hf_model_info</a></span><span class="op">(</span><span class="st">"BAAI/bge-small-en-v1.5"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Key fields</span></span>
@@ -234,7 +285,7 @@ statistics.</p>
 </h3>
 <p><code><a href="../reference/hf_list_tasks.html">hf_list_tasks()</a></code> returns all task types recognized by the
 Hub. Use the <code>pattern</code> parameter to filter by regex.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># All tasks</span></span>
 <span><span class="fu"><a href="../reference/hf_list_tasks.html">hf_list_tasks</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -247,7 +298,7 @@ Hub. Use the <code>pattern</code> parameter to filter by regex.</p>
 </h2>
 <p><code><a href="../reference/hf_search_datasets.html">hf_search_datasets()</a></code> queries the Hub’s dataset registry.
 The interface mirrors <code><a href="../reference/hf_search_models.html">hf_search_models()</a></code>.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Find sentiment datasets</span></span>
 <span><span class="fu"><a href="../reference/hf_search_datasets.html">hf_search_datasets</a></span><span class="op">(</span>search <span class="op">=</span> <span class="st">"sentiment"</span>, limit <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span></span>
@@ -263,7 +314,7 @@ The interface mirrors <code><a href="../reference/hf_search_models.html">hf_sear
 <p>Suppose you only need the labels in the IMDb test split. First find
 the configuration name and check the dataset’s row count. The Croissant
 record describes the dataset and its source.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dataset</span> <span class="op">&lt;-</span> <span class="st">"stanfordnlp/imdb"</span></span>
 <span><span class="va">splits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_dataset_size.html">hf_dataset_splits</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">)</span></span>
 <span><span class="va">splits</span></span>
@@ -275,7 +326,7 @@ record describes the dataset and its source.</p>
 <code>size</code> column to estimate the test split download in bytes.
 Check <code>attr(shards, "partial")</code> before treating the manifest
 as complete.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shards</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_dataset_size.html">hf_dataset_parquet</a></span><span class="op">(</span><span class="st">"stanfordnlp/imdb"</span>, config <span class="op">=</span> <span class="st">"plain_text"</span><span class="op">)</span></span>
 <span><span class="va">test_files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">shards</span>, <span class="va">split</span> <span class="op">==</span> <span class="st">"test"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">test_files</span><span class="op">$</span><span class="va">size</span><span class="op">)</span></span></code></pre></div>
@@ -283,7 +334,7 @@ as complete.</p>
 limits the fields converted to R and keeps the provenance columns. With
 <code>format = "parquet"</code> the client still downloads each required
 shard in full.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sample_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_load_dataset.html">hf_load_dataset</a></span><span class="op">(</span></span>
 <span>  <span class="st">"stanfordnlp/imdb"</span>, config <span class="op">=</span> <span class="st">"plain_text"</span>, split <span class="op">=</span> <span class="st">"test"</span>,</span>
 <span>  columns <span class="op">=</span> <span class="st">"label"</span>, limit <span class="op">=</span> <span class="fl">20</span></span>
@@ -299,7 +350,7 @@ shard in full.</p>
 <p><code><a href="../reference/hf_load_dataset.html">hf_load_dataset()</a></code> fetches dataset rows from the Hub’s
 Datasets Server API and returns them as a tibble. No Python or local
 downloads are required.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">imdb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_load_dataset.html">hf_load_dataset</a></span><span class="op">(</span><span class="st">"imdb"</span>, split <span class="op">=</span> <span class="st">"train"</span>, limit <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="va">imdb</span></span></code></pre></div>
 <p>The function automatically resolves short dataset names (e.g.,
@@ -312,7 +363,7 @@ the appropriate configuration.</p>
 <p>Some datasets have multiple configurations (subsets). The
 <code>config</code> parameter lets you specify which one to load. When
 omitted, the default config is auto-detected.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Explicitly specify a config</span></span>
 <span><span class="fu"><a href="../reference/hf_load_dataset.html">hf_load_dataset</a></span><span class="op">(</span><span class="st">"stanfordnlp/imdb"</span>, split <span class="op">=</span> <span class="st">"test"</span>, config <span class="op">=</span> <span class="st">"plain_text"</span>, limit <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
 <span></span>
@@ -323,7 +374,7 @@ omitted, the default config is auto-detected.</p>
 useful when you want the same subset notation used by the Python
 <code>datasets</code> package, while still loading through the API-first
 R interface.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># First 10% of the train split, capped by the package-level limit</span></span>
 <span><span class="va">train_sample</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_load_dataset.html">hf_load_dataset</a></span><span class="op">(</span><span class="st">"imdb"</span>, split <span class="op">=</span> <span class="st">"train[:10%]"</span>, limit <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span></span>
@@ -335,7 +386,7 @@ R interface.</p>
 </h3>
 <p>Use <code>offset</code> to paginate through large datasets in
 batches.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># First 1000 rows</span></span>
 <span><span class="va">batch1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_load_dataset.html">hf_load_dataset</a></span><span class="op">(</span><span class="st">"imdb"</span>, split <span class="op">=</span> <span class="st">"train"</span>, limit <span class="op">=</span> <span class="fl">1000</span>, offset <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span></span>
@@ -357,7 +408,7 @@ shortens the wait but does not reduce the number of requests.</p>
 <p>For more than a few thousand rows, read the split’s Parquet export
 instead. It needs the arrow package and usually one request per 500 MB
 shard.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">imdb_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_load_dataset.html">hf_load_dataset</a></span><span class="op">(</span><span class="st">"imdb"</span>, split <span class="op">=</span> <span class="st">"train"</span>, limit <span class="op">=</span> <span class="cn">Inf</span>,</span>
 <span>                            format <span class="op">=</span> <span class="st">"parquet"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -367,7 +418,7 @@ shard.</p>
 <p>The dataset viewer can also search, filter, and summarize a split on
 the server, so only the result is downloaded. Search and filter can
 refuse anonymous requests, so set a token first.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Which features work for these datasets?</span></span>
 <span><span class="fu"><a href="../reference/hf_dataset_validity.html">hf_dataset_validity</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stanfordnlp/imdb"</span>, <span class="st">"cornell-movie-review-data/rotten_tomatoes"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -390,7 +441,7 @@ refuse anonymous requests, so set a token first.</p>
 </h3>
 <p><code><a href="../reference/hf_dataset_info.html">hf_dataset_info()</a></code> returns metadata about a dataset
 without downloading any rows.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">info</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_dataset_info.html">hf_dataset_info</a></span><span class="op">(</span><span class="st">"imdb"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">info</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -407,7 +458,7 @@ converts text columns into embedding features during the
 replaced by numeric columns named <code>{column}_emb_1</code>,
 <code>{column}_emb_2</code>, …, <code>{column}_emb_384</code> (one per
 embedding dimension).</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidymodels.tidymodels.org" class="external-link">tidymodels</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Sample data</span></span>
@@ -445,7 +496,7 @@ never see a positive example.</p>
 before sampling. Sampling within labels gives each class equal weight in
 this example. Run these checks before spending anything on
 inference.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">sample_reviews</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">split</span>, <span class="va">per_label</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">reviews</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hf_load_dataset.html">hf_load_dataset</a></span><span class="op">(</span></span>
@@ -480,7 +531,7 @@ charges. The recipe estimates five principal components on the training
 data so the regression has fewer predictors than training observations.
 Five is an illustrative choice. Tune it using training resamples
 only.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidymodels.tidymodels.org" class="external-link">tidymodels</a></span><span class="op">)</span></span>
 <span><span class="va">embedding_recipe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://recipes.tidymodels.org/reference/recipe.html" class="external-link">recipe</a></span><span class="op">(</span><span class="va">sentiment</span> <span class="op">~</span> <span class="va">text</span>, data <span class="op">=</span> <span class="va">imdb_train</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/step_hf_embed.html">step_hf_embed</a></span><span class="op">(</span><span class="va">text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -506,7 +557,7 @@ cells separately to see which type of mistake the model makes.</p>
 <p>The <code>model</code> parameter in <code><a href="../reference/step_hf_embed.html">step_hf_embed()</a></code>
 specifies which embedding model to use. Different models may produce
 different feature quality depending on the domain.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Higher-dimensional embeddings</span></span>
 <span><span class="fu"><a href="https://recipes.tidymodels.org/reference/recipe.html" class="external-link">recipe</a></span><span class="op">(</span><span class="va">sentiment</span> <span class="op">~</span> <span class="va">text</span>, data <span class="op">=</span> <span class="va">train_data</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/step_hf_embed.html">step_hf_embed</a></span><span class="op">(</span><span class="va">text</span>, model <span class="op">=</span> <span class="st">"BAAI/bge-base-en-v1.5"</span><span class="op">)</span>  <span class="co"># 768 dims</span></span></code></pre></div>
@@ -516,7 +567,7 @@ different feature quality depending on the domain.</p>
 </h3>
 <p><code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> extracts the step’s configuration, and
 <code><a href="https://generics.r-lib.org/reference/tunable.html" class="external-link">tunable()</a></code> reports which parameters support tuning.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># View step configuration</span></span>
 <span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">rec_prepped</span>, number <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
