@@ -34,7 +34,7 @@ read_page <- function(url) {
 check_cran <- function() {
   cran <- "https://cran.r-project.org/"
   policy <- httr2::resp_body_string(read_page(paste0(cran, "web/packages/policies.html")))
-  if (!grepl("Revision: 6985 ", policy, fixed = TRUE)) {
+  if (!grepl("Revision: 7036 ", policy, fixed = TRUE)) {
     stop("The CRAN policy has changed. Review it before submitting.")
   }
   index <- httr2::resp_body_raw(read_page(paste0(cran, "src/contrib/PACKAGES.gz")))
